@@ -36,28 +36,28 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  /* Core Backgrounds (Pure White System Background) */
-  --app-bg: #FFFFFF;
+  /* Core Backgrounds (Crisp Off-White Canvas + Elevated White Cards) */
+  --app-bg: #F4F7FA;
   --app-surface: #F8FAFC;
   --app-surface-card: #FFFFFF;
   --app-surface-elevated: #FFFFFF;
-  --app-surface-muted: #F1F5F9;
+  --app-surface-muted: #EEF2F6;
 
-  /* Text / Foregrounds */
+  /* Text / Foregrounds (WCAG AA+ Contrast) */
   --app-fg: #0F172A;
-  --app-fg-secondary: #334155;
-  --app-fg-muted: #64748B;
+  --app-fg-secondary: #1E293B;
+  --app-fg-muted: #475569;
 
   /* Borders */
-  --app-border: #E2E8F0;
-  --app-border-accent: rgba(13, 148, 136, 0.35);
+  --app-border: #CBD5E1;
+  --app-border-accent: rgba(15, 118, 110, 0.42);
 
   /* Brand / Accents */
-  --app-accent: #0D9488;
-  --app-accent-bright: #0F766E;
+  --app-accent: #0F766E;
+  --app-accent-bright: #115E59;
   --app-accent-fg: #FFFFFF;
 
   /* Scrollbar */
-  --app-scrollbar-thumb: rgba(13, 148, 136, 0.35);
-  --app-scrollbar-thumb-hover: rgba(13, 148, 136, 0.65);
+  --app-scrollbar-thumb: rgba(15, 118, 110, 0.40);
+  --app-scrollbar-thumb-hover: rgba(15, 118, 110, 0.70);
 }

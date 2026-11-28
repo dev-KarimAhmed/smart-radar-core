@@ -1,0 +1,231 @@
+/* ==========================================================================
+   Universal Light Mode Text, Semantic Color & Button Contrast Overrides
+   Ensures WCAG AA+ readability across normal text, opacity variants & hovers.
+   ========================================================================== */
+
+/* 1. Light foregrounds -> High-contrast dark text (exclude solid colored buttons) */
+[data-theme="light"] :is(
+  .text-white,
+  [class^="text-white/"],
+  [class*=" text-white/"],
+  .text-slate-50,
+  .text-slate-100,
+  [class*="text-slate-100/"],
+  .text-gray-100,
+  [class*="text-[#F8FAFC]"],
+  [class*="text-[#E2E8F0]"]
+):not(
+  :is(
+    .bg-red-500,
+    .bg-red-600,
+    .bg-rose-500,
+    .bg-rose-600,
+    .bg-emerald-600,
+    .bg-emerald-700,
+    .bg-green-600,
+    .bg-teal-600,
+    .bg-teal-700,
+    .bg-blue-500,
+    .bg-blue-600,
+    .bg-indigo-600,
+    .bg-cyan-600,
+    .bg-sky-600,
+    .bg-amber-600,
+    .bg-orange-600,
+    .bg-purple-600,
+    .bg-\[\#1877F2\],
+    .bg-\[\#3B82F6\],
+    .from-teal-500,
+    .from-emerald-500,
+    .from-amber-500,
+    .from-indigo-600,
+    .from-blue-600,
+    .from-rose-600,
+    .from-red-600,
+    .bg-red-500 *,
+    .bg-red-600 *,
+    .bg-rose-500 *,
+    .bg-rose-600 *,
+    .bg-emerald-600 *,
+    .bg-emerald-700 *,
+    .bg-green-600 *,
+    .bg-teal-600 *,
+    .bg-teal-700 *,
+    .bg-blue-500 *,
+    .bg-blue-600 *,
+    .bg-indigo-600 *,
+    .bg-cyan-600 *,
+    .bg-sky-600 *,
+    .bg-amber-600 *,
+    .bg-orange-600 *,
+    .bg-purple-600 *,
+    .bg-\[\#1877F2\] *,
+    .bg-\[\#3B82F6\] *,
+    .from-teal-500 *,
+    .from-emerald-500 *,
+    .from-indigo-600 *,
+    .from-blue-600 *
+  )
+) {
+  color: var(--app-fg) !important;
+}
+
+/* Hover light text on non-solid surfaces stays dark */
+[data-theme="light"] [class*="hover:text-white"]:not(
+  :is(
+    .bg-red-500,
+    .bg-red-600,
+    .bg-rose-500,
+    .bg-rose-600,
+    .bg-emerald-600,
+    .bg-emerald-700,
+    .bg-green-600,
+    .bg-teal-600,
+    .bg-teal-700,
+    .bg-blue-500,
+    .bg-blue-600,
+    .bg-indigo-600,
+    .bg-\[\#1877F2\],
+    [class*="hover:bg-red-"],
+    [class*="hover:bg-rose-"],
+    [class*="hover:bg-emerald-6"],
+    [class*="hover:bg-emerald-7"],
+    [class*="hover:bg-teal-6"],
+    [class*="hover:bg-indigo-"],
+    [class*="hover:bg-blue-"]
+  )
+):hover {
+  color: var(--app-fg) !important;
+}
+
+/* 2. Secondary & muted text readability (including opacity variants like /80, /90) */
+[data-theme="light"] :is(
+  [class*="text-slate-200"],
+  [class*="text-slate-300"],
+  [class*="text-gray-200"],
+  [class*="text-gray-300"],
+  [class*="text-zinc-300"],
+  [class*="text-neutral-300"]
+) {
+  color: var(--app-fg-secondary) !important;
+}
+
+[data-theme="light"] :is(
+  [class*="text-slate-400"],
+  [class*="text-slate-500"],
+  [class*="text-gray-400"],
+  [class*="text-gray-500"],
+  [class*="text-zinc-400"],
+  [class*="text-zinc-500"],
+  [class*="text-neutral-400"],
+  [class*="text-[#94A3B8]"],
+  [class*="text-[#64748B]"]
+) {
+  color: var(--app-fg-muted) !important;
+}
+
+[data-theme="light"] :is(input, textarea)::placeholder {
+  color: var(--app-fg-muted) !important;
+  opacity: 0.9;
+}
+
+/* 3. Teal, emerald, cyan & green semantic text -> Deep WCAG AA+ teal/emerald */
+[data-theme="light"] :is(
+  [class*="text-[#14B8A6]"],
+  [class*="text-[#14b8a6]"],
+  [class*="text-[#14F5D5]"],
+  [class*="text-[#00ffcc]"],
+  [class*="text-[#2DD4BF]"],
+  [class*="text-[#5eead4]"],
+  [class*="text-[#BFFCF2]"],
+  [class*="text-[#D8FDF8]"],
+  [class*="text-[#10B981]"],
+  [class*="text-teal-200"],
+  [class*="text-teal-300"],
+  [class*="text-teal-400"],
+  [class*="text-teal-500"],
+  [class*="text-emerald-100"],
+  [class*="text-emerald-200"],
+  [class*="text-emerald-300"],
+  [class*="text-emerald-400"],
+  [class*="text-emerald-500"],
+  [class*="text-green-400"],
+  [class*="text-green-500"],
+  [class*="text-cyan-200"],
+  [class*="text-cyan-300"],
+  [class*="text-cyan-400"],
+  [class*="text-cyan-500"]
+):not(:is(.bg-emerald-600, .bg-emerald-700, .bg-green-600, .bg-teal-600, .bg-teal-700, .bg-emerald-600 *, .bg-teal-600 *)) {
+  color: var(--app-accent) !important;
+}
+
+[data-theme="light"] :is(
+  [class*="hover:text-teal-200"],
+  [class*="hover:text-cyan-200"],
+  [class*="hover:text-cyan-300"],
+  [class*="hover:text-emerald-300"]
+):hover {
+  color: var(--app-accent-bright) !important;
+}
+
+/* 4. Error / Rose / Red */
+[data-theme="light"] :is(
+  [class*="text-red-100"],
+  [class*="text-red-200"],
+  [class*="text-red-300"],
+  [class*="text-red-400"],
+  [class*="text-red-500"],
+  [class*="text-rose-100"],
+  [class*="text-rose-200"],
+  [class*="text-rose-300"],
+  [class*="text-rose-400"],
+  [class*="text-rose-500"],
+  [class*="text-[#ffb3bf]"],
+  [class*="text-[#ff3366]"]
+):not(:is(.bg-red-500, .bg-red-600, .bg-rose-500, .bg-rose-600, .bg-red-500 *, .bg-red-600 *, .bg-rose-500 *, .bg-rose-600 *)) {
+  color: #B91C1C !important;
+}
+
+/* 5. Warning / Amber / Yellow / Orange */
+[data-theme="light"] :is(
+  [class*="text-orange-200"],
+  [class*="text-orange-300"],
+  [class*="text-orange-400"],
+  [class*="text-amber-100"],
+  [class*="text-amber-200"],
+  [class*="text-amber-300"],
+  [class*="text-amber-400"],
+  [class*="text-amber-500"],
+  [class*="text-yellow-200"],
+  [class*="text-yellow-300"],
+  [class*="text-yellow-400"],
+  [class*="text-yellow-500"],
+  [class*="text-[#ffe0b3]"]
+):not(:is(.from-amber-500, .bg-amber-600, .bg-orange-600, .from-amber-500 *)) {
+  color: #92400E !important;
+}
+
+/* 6. Info / Blue / Indigo / Sky */
+[data-theme="light"] :is(
+  [class*="text-blue-200"],
+  [class*="text-blue-300"],
+  [class*="text-blue-400"],
+  [class*="text-sky-200"],
+  [class*="text-sky-300"],
+  [class*="text-sky-400"],
+  [class*="text-indigo-200"],
+  [class*="text-indigo-300"],
+  [class*="text-indigo-400"]
+):not(:is(.bg-blue-500, .bg-blue-600, .bg-indigo-600, .bg-sky-600, .bg-blue-600 *, .bg-indigo-600 *)) {
+  color: #1D4ED8 !important;
+}
+
+/* 7. Purple / Pink accents */
+[data-theme="light"] :is(
+  [class*="text-purple-300"],
+  [class*="text-purple-400"],
+  [class*="text-pink-300"],
+  [class*="text-[#eed4ff]"]
+) {
+  color: #6D28D9 !important;
+}

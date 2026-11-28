@@ -22,7 +22,7 @@ export function RidersStatsBar({ stats, isArabic, t }: RidersStatsBarProps) {
           {t('kpiTotal')}
         </p>
         <p className="text-2xl font-black text-white font-mono">{stats.total}</p>
-        <span className="text-[10px] text-slate-500 mt-1 block">{t('kpiTotalSub')}</span>
+        <span className="text-[10px] text-slate-400 mt-1 block">{t('kpiTotalSub')}</span>
       </div>
 
       {/* 2. Online */}
@@ -33,7 +33,7 @@ export function RidersStatsBar({ stats, isArabic, t }: RidersStatsBarProps) {
           {isArabic ? 'النشطون بالرادار' : 'Active on Radar'}
         </p>
         <p className="text-2xl font-black text-emerald-400 font-mono">{stats.online}</p>
-        <span className="text-[10px] text-slate-500 mt-1 block">{isArabic ? 'متصلون ويطلبون الآن' : 'Online & requesting now'}</span>
+        <span className="text-[10px] text-slate-400 mt-1 block">{isArabic ? 'متصلون ويطلبون الآن' : 'Online & requesting now'}</span>
       </div>
 
       {/* 3. Completed Trips */}
@@ -44,7 +44,7 @@ export function RidersStatsBar({ stats, isArabic, t }: RidersStatsBarProps) {
           {isArabic ? 'الرحلات المنفذة بنجاح' : 'Completed Trips'}
         </p>
         <p className="text-2xl font-black text-[#14B8A6] font-mono">{stats.completedTrips}</p>
-        <span className="text-[10px] text-slate-500 mt-1 block">{isArabic ? 'إجمالي الرحلات المكتملة' : 'Total successful trips'}</span>
+        <span className="text-[10px] text-slate-400 mt-1 block">{isArabic ? 'إجمالي الرحلات المكتملة' : 'Total successful trips'}</span>
       </div>
 
       {/* 4. Suspended */}
@@ -55,7 +55,7 @@ export function RidersStatsBar({ stats, isArabic, t }: RidersStatsBarProps) {
           {isArabic ? 'حسابات معلقة وموقوفة' : 'Suspended Accounts'}
         </p>
         <p className="text-2xl font-black text-rose-400 font-mono">{stats.suspended}</p>
-        <span className="text-[10px] text-slate-500 mt-1 block">{isArabic ? 'ممنوعون من بث العوامة' : 'Blocked from radar beacon'}</span>
+        <span className="text-[10px] text-slate-400 mt-1 block">{isArabic ? 'ممنوعون من بث العوامة' : 'Blocked from radar beacon'}</span>
       </div>
 
       {/* 5. Behavioral Watch */}
@@ -66,9 +66,8 @@ export function RidersStatsBar({ stats, isArabic, t }: RidersStatsBarProps) {
           {isArabic ? 'تحت الرقابة السلوكية' : 'Under Behavioral Watch'}
         </p>
         <p className="text-2xl font-black text-amber-400 font-mono">{stats.atRisk}</p>
-        <span className="text-[10px] text-slate-500 mt-1 block">{isArabic ? 'دون 4.2 أو تكرار الإلغاء' : 'Below 4.2 or high cancellations'}</span>
+        <span className="text-[10px] text-slate-400 mt-1 block">{isArabic ? 'دون 4.2 أو تكرار الإلغاء' : 'Below 4.2 or high cancellations'}</span>
       </div>
     </div>
   );
 }
-
