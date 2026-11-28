@@ -130,6 +130,7 @@ export function purgeTransientFrontendCache(): void {
     'sovereign_gps_local_buffer',
     'radar_rider_local_reports',
     'radar_user_notifications_v1',
+    'radar_pending_whatsapp_group_code',
   ];
 
   for (const key of sessionKeys) {

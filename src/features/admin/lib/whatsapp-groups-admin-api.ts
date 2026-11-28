@@ -6,12 +6,6 @@ import type {
   UnlinkWhatsAppGroupOwnerResponse,
 } from '@/features/whatsapp-groups/contract';
 import { adminFetch } from './admin-api-client';
-import {
-  createPreviewWhatsAppGroup,
-  getPreviewWhatsAppGroupsResponse,
-  togglePreviewWhatsAppGroup,
-  unlinkPreviewWhatsAppGroup,
-} from './whatsapp-groups-preview-data';
 
 export const ADMIN_WHATSAPP_GROUPS_ENDPOINT = '/api/admin/whatsapp-groups';
 
@@ -54,15 +48,8 @@ export function createAdminWhatsAppGroupsGateway(
 ): AdminWhatsAppGroupsGateway {
   return {
     async fetchGroups(fallbackError: string): Promise<AdminWhatsAppGroupsResponse> {
-      try {
-        const res = await fetcher(endpoint);
-        if (res.status === 404) {
-          return getPreviewWhatsAppGroupsResponse();
-        }
-        return await parseAdminJson<AdminWhatsAppGroupsResponse>(res, fallbackError);
-      } catch {
-        return getPreviewWhatsAppGroupsResponse();
-      }
+      const res = await fetcher(endpoint);
+      return parseAdminJson<AdminWhatsAppGroupsResponse>(res, fallbackError);
     },
     async createGroup(payload: CreateWhatsAppGroupPayload, fallbackError: string): Promise<CreateWhatsAppGroupResult> {
       const res = await fetcher(endpoint, {
@@ -70,9 +57,6 @@ export function createAdminWhatsAppGroupsGateway(
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      if (res.status === 404) {
-        return { groupCode: createPreviewWhatsAppGroup(payload) };
-      }
       const data = await parseAdminJson<{ success?: boolean; error?: string; errorCode?: string; group?: { groupCode?: string } }>(res, fallbackError);
       return { groupCode: typeof data.group?.groupCode === 'string' ? data.group.groupCode : undefined };
     },
@@ -82,10 +66,6 @@ export function createAdminWhatsAppGroupsGateway(
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      if (res.status === 404) {
-        togglePreviewWhatsAppGroup(payload.id, payload.status);
-        return;
-      }
       await parseAdminJson<{ success?: boolean; error?: string; errorCode?: string }>(res, fallbackError);
     },
     async unlinkOwner(payload: UnlinkWhatsAppGroupOwnerPayload, fallbackError: string): Promise<UnlinkWhatsAppGroupOwnerResponse> {
@@ -94,10 +74,6 @@ export function createAdminWhatsAppGroupsGateway(
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: payload.id, action: 'UNLINK_OWNER' }),
       });
-      if (res.status === 404) {
-        const released = unlinkPreviewWhatsAppGroup(payload.id);
-        return { success: true, unlinked: true, releasedMembersCount: released };
-      }
       return parseAdminJson<UnlinkWhatsAppGroupOwnerResponse>(res, fallbackError);
     },
   };
@@ -105,3 +81,28 @@ export function createAdminWhatsAppGroupsGateway(
 
 export const defaultAdminWhatsAppGroupsGateway: AdminWhatsAppGroupsGateway =
   createAdminWhatsAppGroupsGateway();
+
+export function fetchAdminWhatsAppGroups(fallbackError: string): Promise<AdminWhatsAppGroupsResponse> {
+  return defaultAdminWhatsAppGroupsGateway.fetchGroups(fallbackError);
+}
+
+export function createAdminWhatsAppGroup(
+  payload: CreateWhatsAppGroupPayload,
+  fallbackError: string,
+): Promise<CreateWhatsAppGroupResult | void> {
+  return defaultAdminWhatsAppGroupsGateway.createGroup(payload, fallbackError);
+}
+
+export function toggleAdminWhatsAppGroupStatus(
+  payload: ToggleWhatsAppGroupStatusPayload,
+  fallbackError: string,
+): Promise<void> {
+  return defaultAdminWhatsAppGroupsGateway.toggleStatus(payload, fallbackError);
+}
+
+export function unlinkAdminWhatsAppGroupOwner(
+  payload: UnlinkWhatsAppGroupOwnerPayload,
+  fallbackError: string,
+): Promise<UnlinkWhatsAppGroupOwnerResponse> {
+  return defaultAdminWhatsAppGroupsGateway.unlinkOwner(payload, fallbackError);
+}

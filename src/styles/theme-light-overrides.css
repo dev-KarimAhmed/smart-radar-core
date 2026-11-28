@@ -1,9 +1,9 @@
 /* ==========================================================================
-   Universal Light Mode Surface, Gradient, Text & Border Mapping
+   Universal Light Mode Surface, Input, Gradient & Border Mapping
    Uses centralized variables from theme-tokens.css across all screens & roles.
    ========================================================================== */
 
-/* 1. Dark solid & translucent backgrounds -> Light system surfaces */
+/* 1. Outer Dark Canvases -> Crisp Off-White App Background */
 [data-theme="light"] :is(
   .bg-\[\#0A0F1D\],
   .bg-\[\#070B14\],
@@ -12,32 +12,84 @@
   background-color: var(--app-bg) !important;
 }
 
-[data-theme="light"] [class*="bg-[#0"]:not(.bg-\[\#0A0F1D\]):not(.bg-\[\#070B14\]):not(.bg-\[\#040812\]):not([class*="bg-[#00cc66"]):not([class*="bg-[#00e271"]):not([class*="bg-[#00ffcc"]):not([class*="bg-[#0D9488"]):not([class*="bg-[#0fa596"]) {
+/* 2. Dark Cards & Containers -> Pure White Card Surface (ignore hover:/focus: prefixes) */
+[data-theme="light"] :is([class^="bg-[#0"], [class*=" bg-[#0"]):not(
+  .bg-\[\#0A0F1D\]
+):not(.bg-\[\#070B14\]):not(.bg-\[\#040812\]):not([class*="bg-[#00cc66"]):not(
+  [class*="bg-[#00e271"]
+):not([class*="bg-[#00ffcc"]):not([class*="bg-[#0D9488"]):not([class*="bg-[#0fa596"]) {
   background-color: var(--app-surface-card) !important;
 }
 
+/* 3. Secondary / Elevated Dark Surfaces & Translucent White Chips */
 [data-theme="light"] :is(
-  [class*="bg-[#1"]:not([class*="bg-[#14B8A6"]):not([class*="bg-[#14F5D5"]):not([class*="bg-[#10B981"]):not([class*="bg-[#1877F2"]),
-  [class*="bg-slate-9"],
-  [class*="bg-slate-8"],
-  [class*="bg-slate-7"],
-  [class*="bg-zinc-9"],
-  [class*="bg-gray-9"],
-  [class*="bg-neutral-9"],
-  [class*="bg-black"]:not(.fixed.inset-0),
-  .bg-white\/5,
-  [class^="bg-white/[0."],
-  [class*=" bg-white/[0."]
+  [class^="bg-[#1"]:not([class*="bg-[#14B8A6"]):not([class*="bg-[#14b8a6"]):not([class*="bg-[#14F5D5"]):not([class*="bg-[#10B981"]):not([class*="bg-[#10b981"]):not([class*="bg-[#1877F2"]),
+  [class*=" bg-[#1"]:not([class*="bg-[#14B8A6"]):not([class*="bg-[#14b8a6"]):not([class*="bg-[#14F5D5"]):not([class*="bg-[#10B981"]):not([class*="bg-[#10b981"]):not([class*="bg-[#1877F2"]),
+  [class^="bg-slate-9"],
+  [class*=" bg-slate-9"],
+  [class^="bg-slate-8"],
+  [class*=" bg-slate-8"],
+  [class^="bg-slate-7"],
+  [class*=" bg-slate-7"],
+  [class^="bg-zinc-9"],
+  [class*=" bg-zinc-9"],
+  [class^="bg-gray-9"],
+  [class*=" bg-gray-9"],
+  [class^="bg-black"]:not(.fixed.inset-0),
+  [class*=" bg-black"]:not(.fixed.inset-0),
+  [class^="bg-white/"],
+  [class*=" bg-white/"]
 ) {
   background-color: var(--app-surface-muted) !important;
 }
 
-/* Decorative ambient blur & radial-gradient orbs -> hidden in Light mode for a pure white background */
+/* Nested #0B0F19/#05080f tiles inside white cards -> subtle tinted well for depth */
+[data-theme="light"] :is(
+  [class*="bg-[#090e1a]"],
+  [class*="bg-[#0B0F19]"],
+  [class*="bg-[#0F172A]"],
+  [class*="bg-[#050A0F]"]
+) :is(
+  [class^="bg-[#0B0F19]"],
+  [class*=" bg-[#0B0F19]"],
+  [class^="bg-[#05080f]"],
+  [class*=" bg-[#05080f]"]
+) {
+  background-color: var(--app-surface) !important;
+}
+
+/* Form Controls: Inputs, Selects & Textareas always stay distinct from white cards */
+[data-theme="light"] :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea
+) {
+  background-color: var(--app-surface) !important;
+  border-color: var(--app-border) !important;
+  color: var(--app-fg) !important;
+}
+
+[data-theme="light"] select option {
+  background-color: var(--app-surface-card);
+  color: var(--app-fg);
+}
+
+/* Interactive hover surfaces (only apply when actually hovered) */
+[data-theme="light"] :is(
+  [class*="hover:bg-white/"],
+  [class*="hover:bg-[#1"],
+  [class*="hover:bg-slate-8"],
+  [class*="hover:bg-slate-9"]
+):hover {
+  background-color: #E2E8F0 !important;
+}
+
+/* Decorative ambient blur & radial-gradient orbs -> hidden in Light mode */
 [data-theme="light"] .pointer-events-none:is(.blur-3xl, [class*="blur-[1"], [class*="bg-[radial-gradient"]) {
   display: none !important;
 }
 
-/* Modal / Popup backdrops: always translucent + blurred so the underlying page stays visible */
+/* Modal / Popup backdrops */
 .fixed.inset-0:is([class*="bg-black"], [class*="bg-[#0"]) {
   background-color: rgba(0, 0, 0, 0.50) !important;
   backdrop-filter: blur(8px) !important;
@@ -45,7 +97,7 @@
 }
 
 [data-theme="light"] .fixed.inset-0:is([class*="bg-black"], [class*="bg-[#0"]) {
-  background-color: rgba(15, 23, 42, 0.24) !important;
+  background-color: rgba(15, 23, 42, 0.28) !important;
   backdrop-filter: blur(8px) !important;
   -webkit-backdrop-filter: blur(8px) !important;
 }
@@ -58,18 +110,18 @@
   [class*="bg-sky-950"],
   [class*="bg-blue-950"]
 ) {
-  background-color: #f0fdfa !important;
+  background-color: #CCFBF1 !important;
 }
 
 [data-theme="light"] :is([class*="bg-amber-950"], [class*="bg-orange-950"]) {
-  background-color: #fffbeb !important;
+  background-color: #FEF3C7 !important;
 }
 
 [data-theme="light"] :is([class*="bg-rose-950"], [class*="bg-red-950"]) {
-  background-color: #fff1f2 !important;
+  background-color: #FFE4E6 !important;
 }
 
-/* 2. Dark gradient containers -> Clean light surface (keeps bright button gradients intact) */
+/* Dark gradient containers -> Clean light surface (keeps bright button gradients intact) */
 [data-theme="light"] [class*="bg-gradient-"]:is(
   [class*="from-slate-9"],
   [class*="from-slate-8"],
@@ -88,142 +140,25 @@
   [class*="to-[#1"],
   [class*="to-slate-9"],
   [class*="from-orange-500/"]
-) {
+):not([class*="from-[#14B8A6]"]):not([class*="from-[#14F5D5]"]) {
   background-image: none !important;
   background-color: var(--app-surface) !important;
 }
 
-/* 3. Light text on light surfaces -> Dark high-contrast text (exclude solid action buttons) */
-[data-theme="light"] :is(
-  .text-white,
-  [class*="text-white/"],
-  .text-slate-50,
-  .text-slate-100,
-  .text-gray-100,
-  [class*="text-[#F8FAFC]"]
-):not(
-  :is(
-    .bg-red-600,
-    .bg-rose-600,
-    .bg-rose-500,
-    .bg-emerald-600,
-    .bg-teal-600,
-    .bg-blue-600,
-    .from-teal-500,
-    .from-emerald-500,
-    .from-amber-500,
-    .bg-red-600 *,
-    .bg-rose-600 *,
-    .bg-rose-500 *,
-    .bg-emerald-600 *,
-    .bg-teal-600 *,
-    .bg-blue-600 *,
-    .from-teal-500 *,
-    .from-emerald-500 *
-  )
-) {
-  color: var(--app-fg) !important;
-}
-
-[data-theme="light"] :is(
-  [class*="text-slate-200"],
-  [class*="text-slate-300"],
-  [class*="text-gray-200"],
-  [class*="text-gray-300"],
-  [class*="text-zinc-300"]
-) {
-  color: var(--app-fg-secondary) !important;
-}
-
-[data-theme="light"] :is(
-  [class*="text-slate-400"],
-  [class*="text-slate-500"],
-  [class*="text-gray-400"],
-  [class*="text-zinc-400"],
-  [class*="text-[#94A3B8]"]
-) {
-  color: var(--app-fg-muted) !important;
-}
-
-[data-theme="light"] :is(input, textarea)::placeholder {
-  color: var(--app-fg-muted) !important;
-  opacity: 0.85;
-}
-
-/* 4. Semantic & accent text readability on light backgrounds (matches opacity modifiers like /80, /90) */
-[data-theme="light"] :is(
-  [class*="text-[#14F5D5]"],
-  [class*="text-[#00ffcc]"],
-  [class*="text-[#2DD4BF]"],
-  [class*="text-[#5eead4]"],
-  [class*="text-[#BFFCF2]"],
-  [class*="text-[#D8FDF8]"],
-  [class*="text-teal-200"],
-  [class*="text-teal-300"],
-  [class*="text-teal-400"],
-  [class*="text-emerald-100"],
-  [class*="text-emerald-200"],
-  [class*="text-emerald-300"],
-  [class*="text-emerald-400"],
-  [class*="text-cyan-200"],
-  [class*="text-cyan-300"],
-  [class*="text-cyan-400"]
-):not(:is(.bg-emerald-600, .bg-teal-600, .bg-emerald-600 *, .bg-teal-600 *)) {
-  color: var(--app-accent) !important;
-}
-
-[data-theme="light"] :is(
-  [class*="text-red-100"],
-  [class*="text-red-200"],
-  [class*="text-red-300"],
-  [class*="text-red-400"],
-  [class*="text-rose-100"],
-  [class*="text-rose-200"],
-  [class*="text-rose-300"],
-  [class*="text-rose-400"],
-  [class*="text-[#ffb3bf]"]
-):not(:is(.bg-red-600, .bg-rose-600, .bg-rose-500, .bg-red-600 *, .bg-rose-600 *, .bg-rose-500 *)) {
-  color: #b91c1c !important;
-}
-
-[data-theme="light"] :is(
-  [class*="text-orange-200"],
-  [class*="text-orange-300"],
-  [class*="text-orange-400"],
-  [class*="text-amber-100"],
-  [class*="text-amber-200"],
-  [class*="text-amber-300"],
-  [class*="text-amber-400"],
-  [class*="text-[#ffe0b3]"]
-):not(:is(.from-amber-500, .from-amber-500 *)) {
-  color: #b45309 !important;
-}
-
-[data-theme="light"] :is(
-  [class*="text-blue-200"],
-  [class*="text-blue-300"],
-  [class*="text-blue-400"],
-  [class*="text-sky-400"],
-  [class*="text-indigo-200"],
-  [class*="text-indigo-300"],
-  [class*="text-indigo-400"]
-):not(:is(.bg-blue-600, .bg-blue-600 *)) {
-  color: #1d4ed8 !important;
-}
-
-[data-theme="light"] :is(
-  [class*="text-purple-300"],
-  [class*="text-purple-400"],
-  [class*="text-[#eed4ff]"]
-) {
-  color: #6d28d9 !important;
-}
-
-/* 5. Borders */
+/* Borders: crisp dark-slate borders instead of invisible white/5 or dark navy */
 [data-theme="light"] :is(
   [class*="border-white/"],
   [class*="border-slate-8"],
-  [class*="border-slate-7"]
+  [class*="border-slate-7"],
+  [class*="border-[#243249]"],
+  [class*="border-[#1e293b]"]
 ) {
   border-color: var(--app-border) !important;
+}
+
+[data-theme="light"] :is(
+  [class*="border-[#14F5D5]"],
+  [class*="border-[#00ffcc]"]
+) {
+  border-color: var(--app-border-accent) !important;
 }

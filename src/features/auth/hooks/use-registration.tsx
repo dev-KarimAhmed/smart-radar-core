@@ -11,6 +11,7 @@ import React, {
 import type { AffiliationType } from '@/core/types';
 import { shouldRememberSupabaseSession } from '@/lib/supabase-client';
 import { useDashboardLanguage } from '@/hooks/use-dashboard-language';
+import { capturePendingWhatsAppGroupFromUrl } from '@/features/whatsapp-groups/contract';
 import type { RegistrationRole } from '../utils/registration-helpers';
 import { useTranslations } from 'next-intl';
 
@@ -69,6 +70,7 @@ export function RegistrationProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setRememberMe(shouldRememberSupabaseSession());
+    capturePendingWhatsAppGroupFromUrl();
   }, []);
 
   const {

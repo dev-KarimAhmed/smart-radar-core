@@ -1,1 +1,129 @@
-if(!self.define){let e,s={};const n=(n,a)=>(n=new URL(n+".js",a).href,s[n]||new Promise(s=>{if("document"in self){const e=document.createElement("script");e.src=n,e.onload=s,document.head.appendChild(e)}else e=n,importScripts(n),s()}).then(()=>{let e=s[n];if(!e)throw new Error(`Module ${n} didn’t register its module`);return e}));self.define=(a,t)=>{const i=e||("document"in self?document.currentScript.src:"")||location.href;if(s[i])return;let c={};const r=e=>n(e,i),o={module:{uri:i},exports:c,require:r};s[i]=Promise.all(a.map(e=>o[e]||r(e))).then(e=>(t(...e),c))}}define(["./workbox-f1770938"],function(e){"use strict";importScripts(),self.skipWaiting(),e.clientsClaim(),e.precacheAndRoute([{url:"/_next/static/R4hB0Fo-cLp85RJIru-4U/_buildManifest.js",revision:"d182dcc7709fce6a89760c60b84ae153"},{url:"/_next/static/R4hB0Fo-cLp85RJIru-4U/_ssgManifest.js",revision:"b6652df95db52feb4daf4eca35380933"},{url:"/_next/static/chunks/4bd1b696-215e5051988c3dde.js",revision:"215e5051988c3dde"},{url:"/_next/static/chunks/589-8490bb461f59ba4d.js",revision:"8490bb461f59ba4d"},{url:"/_next/static/chunks/899.1813981119fa1f8a.js",revision:"1813981119fa1f8a"},{url:"/_next/static/chunks/928-e6ea4512ead128b4.js",revision:"e6ea4512ead128b4"},{url:"/_next/static/chunks/966.1775eb621d8d3e09.js",revision:"1775eb621d8d3e09"},{url:"/_next/static/chunks/app/(auth)/register/page-c23610471817191d.js",revision:"c23610471817191d"},{url:"/_next/static/chunks/app/_global-error/page-a3d4f8e832675edd.js",revision:"a3d4f8e832675edd"},{url:"/_next/static/chunks/app/_not-found/page-e74585275b6095b7.js",revision:"e74585275b6095b7"},{url:"/_next/static/chunks/app/layout-14c022e80f8a1863.js",revision:"14c022e80f8a1863"},{url:"/_next/static/chunks/app/page-bd2f4eaf472f47f3.js",revision:"bd2f4eaf472f47f3"},{url:"/_next/static/chunks/framework-228d67440a9d5288.js",revision:"228d67440a9d5288"},{url:"/_next/static/chunks/main-app-2ccaa2e0c30c763e.js",revision:"2ccaa2e0c30c763e"},{url:"/_next/static/chunks/main-ff5c7540a16bb100.js",revision:"ff5c7540a16bb100"},{url:"/_next/static/chunks/next/dist/client/components/builtin/app-error-a3d4f8e832675edd.js",revision:"a3d4f8e832675edd"},{url:"/_next/static/chunks/next/dist/client/components/builtin/forbidden-a3d4f8e832675edd.js",revision:"a3d4f8e832675edd"},{url:"/_next/static/chunks/next/dist/client/components/builtin/global-error-7595bc4c61c70e44.js",revision:"7595bc4c61c70e44"},{url:"/_next/static/chunks/next/dist/client/components/builtin/not-found-a3d4f8e832675edd.js",revision:"a3d4f8e832675edd"},{url:"/_next/static/chunks/next/dist/client/components/builtin/unauthorized-a3d4f8e832675edd.js",revision:"a3d4f8e832675edd"},{url:"/_next/static/chunks/polyfills-42372ed130431b0a.js",revision:"846118c33b2c0e922d7b3a7676f81f6f"},{url:"/_next/static/chunks/webpack-4c9e6c08dcc7a301.js",revision:"4c9e6c08dcc7a301"},{url:"/_next/static/css/8b00bfcdffefac20.css",revision:"8b00bfcdffefac20"},{url:"/firebase-messaging-sw.js",revision:"b5d6754e3748a8b7fa634575116065bf"},{url:"/manifest.json",revision:"e2440b91fcc27cd9f76eebf7da681a89"},{url:"/swe-worker-5c72df51bb1f6ee0.js",revision:"76fdd3369f623a3edcf74ce2200bfdd0"}],{ignoreURLParametersMatching:[/^utm_/,/^fbclid$/]}),e.cleanupOutdatedCaches(),e.registerRoute("/",new e.NetworkFirst({cacheName:"start-url",plugins:[{cacheWillUpdate:async({response:e})=>e&&"opaqueredirect"===e.type?new Response(e.body,{status:200,statusText:"OK",headers:e.headers}):e}]}),"GET"),e.registerRoute(/^https:\/\/fonts\.(?:gstatic)\.com\/.*/i,new e.CacheFirst({cacheName:"google-fonts-webfonts",plugins:[new e.ExpirationPlugin({maxEntries:4,maxAgeSeconds:31536e3})]}),"GET"),e.registerRoute(/^https:\/\/fonts\.(?:googleapis)\.com\/.*/i,new e.StaleWhileRevalidate({cacheName:"google-fonts-stylesheets",plugins:[new e.ExpirationPlugin({maxEntries:4,maxAgeSeconds:604800})]}),"GET"),e.registerRoute(/\.(?:eot|otf|ttc|ttf|woff|woff2|font.css)$/i,new e.StaleWhileRevalidate({cacheName:"static-font-assets",plugins:[new e.ExpirationPlugin({maxEntries:4,maxAgeSeconds:604800})]}),"GET"),e.registerRoute(/\.(?:jpg|jpeg|gif|png|svg|ico|webp)$/i,new e.StaleWhileRevalidate({cacheName:"static-image-assets",plugins:[new e.ExpirationPlugin({maxEntries:64,maxAgeSeconds:2592e3})]}),"GET"),e.registerRoute(/\/_next\/static.+\.js$/i,new e.CacheFirst({cacheName:"next-static-js-assets",plugins:[new e.ExpirationPlugin({maxEntries:64,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\/_next\/image\?url=.+$/i,new e.StaleWhileRevalidate({cacheName:"next-image",plugins:[new e.ExpirationPlugin({maxEntries:64,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\.(?:mp3|wav|ogg)$/i,new e.CacheFirst({cacheName:"static-audio-assets",plugins:[new e.RangeRequestsPlugin,new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\.(?:mp4|webm)$/i,new e.CacheFirst({cacheName:"static-video-assets",plugins:[new e.RangeRequestsPlugin,new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\.(?:js)$/i,new e.StaleWhileRevalidate({cacheName:"static-js-assets",plugins:[new e.ExpirationPlugin({maxEntries:48,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\.(?:css|less)$/i,new e.StaleWhileRevalidate({cacheName:"static-style-assets",plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\/_next\/data\/.+\/.+\.json$/i,new e.StaleWhileRevalidate({cacheName:"next-data",plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\.(?:json|xml|csv)$/i,new e.NetworkFirst({cacheName:"static-data-assets",plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(({sameOrigin:e,url:{pathname:s}})=>!(!e||s.startsWith("/api/auth/callback")||!s.startsWith("/api/")),new e.NetworkFirst({cacheName:"apis",networkTimeoutSeconds:10,plugins:[new e.ExpirationPlugin({maxEntries:16,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(({request:e,url:{pathname:s},sameOrigin:n})=>"1"===e.headers.get("RSC")&&"1"===e.headers.get("Next-Router-Prefetch")&&n&&!s.startsWith("/api/"),new e.NetworkFirst({cacheName:"pages-rsc-prefetch",plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(({request:e,url:{pathname:s},sameOrigin:n})=>"1"===e.headers.get("RSC")&&n&&!s.startsWith("/api/"),new e.NetworkFirst({cacheName:"pages-rsc",plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(({url:{pathname:e},sameOrigin:s})=>s&&!e.startsWith("/api/"),new e.NetworkFirst({cacheName:"pages",plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/(?:tiles\.openfreemap\.org|demotiles\.maplibre\.org|\.tile\.openstreetmap\.org|\/tiles\/|\.(?:pbf|mvt)$)/i,new e.StaleWhileRevalidate({cacheName:"map-vector-tiles",plugins:[new e.ExpirationPlugin({maxEntries:500,maxAgeSeconds:2592e3})]}),"GET"),e.registerRoute(({sameOrigin:e})=>!e,new e.NetworkFirst({cacheName:"cross-origin",networkTimeoutSeconds:10,plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:3600})]}),"GET"),self.__WB_DISABLE_DEV_LOGS=!0});
+// bynkcom Standalone Sovereign Service Worker (V3.0 - Zero External Worker Dependency)
+const CACHE_VERSION = 'bynkcom-pwa-v3';
+const SHELL_CACHE = `${CACHE_VERSION}-shell`;
+const STATIC_CACHE = `${CACHE_VERSION}-static`;
+const PAGES_CACHE = `${CACHE_VERSION}-pages`;
+const OFFLINE_FALLBACK_URL = '/offline.html';
+
+const PRECACHE_URLS = [
+  OFFLINE_FALLBACK_URL,
+  '/manifest.json',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
+  '/icons/logo-square.png',
+];
+
+const STATIC_ASSET_PATTERN = /^\/(?:_next\/static\/|icons\/|assets\/|sounds\/)/;
+const NEVER_CACHE_PREFIXES = ['/api/', '/admin'];
+
+function isNeverCachedPath(pathname) {
+  return NEVER_CACHE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(prefix),
+  );
+}
+
+function isCacheableSuccess(response) {
+  if (!response || response.status !== 200) return false;
+  if (response.type !== 'basic' && response.type !== 'cors') return false;
+  const cacheControl = (response.headers.get('Cache-Control') || '').toLowerCase();
+  if (cacheControl.includes('no-store') || cacheControl.includes('private')) return false;
+  return true;
+}
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches
+      .open(SHELL_CACHE)
+      .then((cache) =>
+        Promise.all(
+          PRECACHE_URLS.map((url) =>
+            cache.add(new Request(url, { cache: 'reload' })).catch(() => undefined),
+          ),
+        ),
+      )
+      .then(() => self.skipWaiting()),
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  const activeCaches = new Set([SHELL_CACHE, STATIC_CACHE, PAGES_CACHE]);
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => !activeCaches.has(key))
+            .map((key) => caches.delete(key)),
+        ),
+      )
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
+async function handleNavigationRequest(request, url) {
+  const pathnameKey = new Request(url.origin + url.pathname, { method: 'GET' });
+  try {
+    const networkResponse = await fetch(request);
+    if (networkResponse && networkResponse.ok && !isNeverCachedPath(url.pathname)) {
+      const copy = networkResponse.clone();
+      caches
+        .open(PAGES_CACHE)
+        .then((cache) => cache.put(pathnameKey, copy))
+        .catch(() => undefined);
+    }
+    return networkResponse;
+  } catch {
+    const pagesCache = await caches.open(PAGES_CACHE);
+    const exactMatch = await pagesCache.match(request);
+    if (exactMatch) return exactMatch;
+
+    const pathnameMatch = await pagesCache.match(pathnameKey);
+    if (pathnameMatch) return pathnameMatch;
+
+    const shellCache = await caches.open(SHELL_CACHE);
+    const offlinePage = await shellCache.match(OFFLINE_FALLBACK_URL);
+    if (offlinePage) return offlinePage;
+
+    return new Response('Offline', {
+      status: 503,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    });
+  }
+}
+
+async function handleStaticAssetRequest(request) {
+  const staticCache = await caches.open(STATIC_CACHE);
+  const cached = await staticCache.match(request);
+  if (cached) return cached;
+
+  const networkResponse = await fetch(request);
+  if (isCacheableSuccess(networkResponse)) {
+    staticCache.put(request, networkResponse.clone()).catch(() => undefined);
+  }
+  return networkResponse;
+}
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+  if (isNeverCachedPath(url.pathname)) return;
+
+  if (request.mode === 'navigate') {
+    event.respondWith(handleNavigationRequest(request, url));
+    return;
+  }
+
+  if (STATIC_ASSET_PATTERN.test(url.pathname)) {
+    event.respondWith(handleStaticAssetRequest(request));
+  }
+});

@@ -7,6 +7,7 @@ import { navigateAuth } from '@/lib/auth-routing';
 import { cn } from '@/lib/utils';
 import { useDashboardLanguage } from '@/hooks/use-dashboard-language';
 import { LegalDataAccuracyModal } from '@/shared/components/legal-data-accuracy-modal';
+import { capturePendingWhatsAppGroupFromUrl } from '@/features/whatsapp-groups/contract';
 import { CaptainPersonalStep } from './captain-personal-step';
 import { CaptainAffiliationStep } from './captain-affiliation-step';
 import { CaptainVehicleStep } from './captain-vehicle-step';
@@ -22,6 +23,7 @@ export function CaptainOnboarding() {
 
   React.useEffect(() => {
     setIsHydrated(true);
+    capturePendingWhatsAppGroupFromUrl();
   }, []);
 
   const {

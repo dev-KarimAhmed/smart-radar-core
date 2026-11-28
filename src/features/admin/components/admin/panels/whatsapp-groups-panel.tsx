@@ -11,7 +11,6 @@ import type { AdminWhatsAppGroupLinkItem, WhatsAppGroupActivityFilter, WhatsAppG
 import { cn } from '@/lib/utils';
 import { WhatsappGroupCard } from './whatsapp-group-card';
 import { WhatsappGroupCreateModal } from './whatsapp-group-create-modal';
-import { WhatsappGroupUiPreviewBar } from './whatsapp-group-ui-preview-bar';
 
 const styles = {
   rootRtl: 'space-y-6 font-sans text-right',
@@ -80,8 +79,6 @@ export function WhatsappGroupsPanel() {
 
   return (
     <div className={isArabic ? styles.rootRtl : styles.rootLtr} dir={direction}>
-      <WhatsappGroupUiPreviewBar isArabic={isArabic} direction={direction === 'ltr' ? 'ltr' : 'rtl'} />
-
       <div className={styles.headerCard}>
         <div className={styles.headerInfo}>
           <div className={styles.headerTitleRow}>
