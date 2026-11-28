@@ -12,6 +12,7 @@ import { DestinationConfirmedLocationCard } from './destination-confirmed-locati
 import { DestinationSearchResults } from './destination-search-results';
 import { styles } from './destination-search/destination-search-styles';
 import { DestinationAccuracyAccordion } from './destination-search/destination-accuracy-accordion';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 export interface DestinationSearchPanelProps {
   search: ReturnType<typeof useDestinationTextSearch>;
@@ -46,10 +47,11 @@ export function DestinationSearchPanel({
           <div>
             <div className={styles.step1Header}>
               <span className={styles.stepBadge}>1</span>
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className={styles.stepTitle}>{isArabic ? '1. حدد نقطة وصولك' : locationCopy('step_search_title')}</p>
                 <p className={styles.stepHelper}>{locationCopy('step_search_helper')}</p>
               </div>
+              <CqmHelpButton topic="riderDestinationStep1" size="xs" />
             </div>
             <a
               href={mapPicker.googleMapsUrl}
@@ -71,10 +73,11 @@ export function DestinationSearchPanel({
           <div className={styles.step2Wrapper}>
             <div className={styles.step2Header}>
               <span className={styles.stepBadge}>2</span>
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className={styles.stepTitle}>{isArabic ? '2. شارك الإحداثيات' : locationCopy('step_confirm_title')}</p>
                 <p className={styles.stepHelper}>{locationCopy('step_confirm_helper')}</p>
               </div>
+              <CqmHelpButton topic="riderDestinationStep2" size="xs" />
             </div>
             <button
               type="button"

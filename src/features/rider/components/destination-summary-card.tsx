@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 import { formatDurationLabel } from '../services/rider-view-format';
 import type { RiderLocation } from './rider-map';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 const styles = {
   card: "overflow-hidden rounded-2xl border bg-[#111827]/90 shadow-xl shadow-black/20 transition-colors",
@@ -83,7 +84,10 @@ export function DestinationSummaryCard({
             <h3 className={styles.title}>{locationCopy('trip_summary_title')}</h3>
           </div>
         </div>
-        {isServerFareLoading || isDestinationPinMoving ? <Loader2 className={styles.loadingIcon} /> : null}
+        <div className="flex items-center gap-2">
+          {isServerFareLoading || isDestinationPinMoving ? <Loader2 className={styles.loadingIcon} /> : null}
+          <CqmHelpButton topic="riderTripSummary" size="xs" />
+        </div>
       </div>
 
       <div className={styles.body}>

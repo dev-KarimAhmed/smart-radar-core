@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { ExternalLink, MapPin } from 'lucide-react';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 export interface TripDestinationCardProps {
   isArabic: boolean;
@@ -33,18 +34,21 @@ export function TripDestinationCard({
             </h3>
           </div>
         </div>
-        {destinationMapsUrl ? (
-          <a
-            href={destinationMapsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#14B8A6]/35 bg-[#14B8A6]/15 hover:bg-[#14B8A6]/25 px-2.5 sm:px-3 py-2 text-xs font-black text-[#14F5D5] transition-all cursor-pointer shadow-sm active:scale-95"
-            title={isArabic ? 'افتح في خرائط Google' : 'Open in Google Maps'}
-          >
-            <ExternalLink className="h-3.5 w-3.5" />
-            <span className="whitespace-nowrap">{isArabic ? 'خرائط Google' : 'Google Maps'}</span>
-          </a>
-        ) : null}
+        <div className="flex items-center gap-2 shrink-0">
+          {destinationMapsUrl ? (
+            <a
+              href={destinationMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#14B8A6]/35 bg-[#14B8A6]/15 hover:bg-[#14B8A6]/25 px-2.5 sm:px-3 py-2 text-xs font-black text-[#14F5D5] transition-all cursor-pointer shadow-sm active:scale-95"
+              title={isArabic ? 'افتح في خرائط Google' : 'Open in Google Maps'}
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              <span className="whitespace-nowrap">{isArabic ? 'خرائط Google' : 'Google Maps'}</span>
+            </a>
+          ) : null}
+          <CqmHelpButton topic="riderActiveDestination" size="xs" />
+        </div>
       </div>
     </div>
   );

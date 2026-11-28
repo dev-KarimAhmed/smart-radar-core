@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useNotifications } from '@/shared/hooks/use-notifications';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 export type HistoryCategoryKey = 'all' | 'financial' | 'legal' | 'activity' | 'customers' | 'ranks';
 
@@ -100,7 +101,13 @@ export function HistoryFilterBar({
     : HISTORY_CATEGORIES;
 
   return (
-    <div className="w-full">
+    <div className="w-full space-y-2">
+      <div className="flex items-center justify-between px-1">
+        <span className="text-[11px] font-bold text-slate-400">
+          {isArabic ? 'تصنيف السجلات' : 'Record Categories'}
+        </span>
+        <CqmHelpButton topic="riderHistoryFilter" size="xs" />
+      </div>
       <div
         className={cn(
           'grid gap-2 w-full select-none',

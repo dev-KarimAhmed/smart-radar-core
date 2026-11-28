@@ -15,6 +15,7 @@ import { useTranslations, useLocale } from 'next-intl';
 import { cn } from '@/lib/utils';
 import type { RiderLocation } from './rider-map';
 import { DestinationSummaryCard } from './destination-summary-card';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 const styles = {
   dataError: "rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs leading-relaxed text-rose-200",
@@ -146,7 +147,10 @@ export function DestinationTripSummary({
             <Users className={styles.passengerIconGlyph} />
           </span>
           <div className={styles.passengerTextCol}>
-            <span className={styles.passengerLabel}>{locationCopy('passengers_label')}</span>
+            <div className="flex items-center gap-1.5">
+              <span className={styles.passengerLabel}>{locationCopy('passengers_label')}</span>
+              <CqmHelpButton topic="riderPassengerCount" size="xs" />
+            </div>
             {isPassengerCountZero ? (
               <span className={styles.passengerRequiredBadge}>
                 {locationCopy('passengers_required')}

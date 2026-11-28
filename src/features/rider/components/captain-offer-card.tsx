@@ -28,6 +28,7 @@ import { OfferCardCaptain } from './offer-card/offer-card-captain';
 import { OfferCardCountdownBar } from './offer-card/offer-card-countdown-bar';
 import { resolveOfferAffiliationAndPricing } from './offer-card/offer-card-pricing-label';
 import { CaptainTripAdsViewer } from './captain-trip-ads-viewer';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 interface CaptainOfferCardProps {
   offer: CaptainOffer;
@@ -119,6 +120,7 @@ function CaptainOfferCardBase({
                 <span>({rating}/5)</span>
               </span>
             </span>
+            <CqmHelpButton topic="riderOfferCard" size="xs" />
             {completedTrips > 0 ? (
               <span className="text-[11px] text-slate-400 font-semibold">
                 ({completedTrips} {t('trips')})

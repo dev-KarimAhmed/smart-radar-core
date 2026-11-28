@@ -3,6 +3,7 @@
 import React from 'react';
 import { Clock, Heart } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 export interface TripActiveHeaderProps {
   isArabic: boolean;
@@ -38,18 +39,21 @@ export function TripActiveHeader({
       <div className="flex items-center justify-between gap-3">
         {/* بيانات السائق وحالة المسار */}
         <div className="min-w-0 flex-1 space-y-1 sm:space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#14B8A6]/35 bg-[#14B8A6]/10 px-2.5 py-0.5 shadow-sm">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#14F5D5] opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#14F5D5]" />
-            </span>
-            <span className="text-[10px] font-black text-[#14F5D5]">
-              {activeTripStatus === 'ARRIVED'
-                ? (isArabic ? 'وصل السائق إلى موقعك' : t('trip.driverArrivedTitle'))
-                : tripHasStarted
-                ? (isArabic ? 'الرحلة جارية الآن' : t('trip.started'))
-                : (isArabic ? 'السائق في الطريق إليك' : 'Driver on the way')}
-            </span>
+          <div className="flex items-center gap-1.5">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#14B8A6]/35 bg-[#14B8A6]/10 px-2.5 py-0.5 shadow-sm">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#14F5D5] opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#14F5D5]" />
+              </span>
+              <span className="text-[10px] font-black text-[#14F5D5]">
+                {activeTripStatus === 'ARRIVED'
+                  ? (isArabic ? 'وصل السائق إلى موقعك' : t('trip.driverArrivedTitle'))
+                  : tripHasStarted
+                  ? (isArabic ? 'الرحلة جارية الآن' : t('trip.started'))
+                  : (isArabic ? 'السائق في الطريق إليك' : 'Driver on the way')}
+              </span>
+            </div>
+            <CqmHelpButton topic="riderActiveTripHeader" size="xs" />
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">

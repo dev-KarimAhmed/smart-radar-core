@@ -5454,6 +5454,364 @@
           "desc": "Copy your link or share it directly via WhatsApp."
         }
       ]
+    },
+    "riderIdleMap": {
+      "title": "Rider Home Map",
+      "summary": "Check your current pickup area, trust rating, and start a ride request.",
+      "items": [
+        {
+          "label": "Your Area",
+          "desc": "Detected via GPS so your request reaches nearby captains."
+        },
+        {
+          "label": "Your Rating",
+          "desc": "Your behavioral trust score on the platform."
+        },
+        {
+          "label": "Request a Ride",
+          "desc": "Opens destination selection to review details before sending."
+        }
+      ]
+    },
+    "riderDestinationSearch": {
+      "title": "Select Destination",
+      "summary": "Pick your drop-off on Google Maps, then lock or paste the coordinates.",
+      "items": [
+        {
+          "label": "Step 1: Google Maps",
+          "desc": "Search your destination on Google Maps and copy the location link."
+        },
+        {
+          "label": "Step 2: Lock Coordinates",
+          "desc": "Tap to read the copied link automatically or paste it manually."
+        }
+      ]
+    },
+    "riderAccuracyGuidance": {
+      "title": "Coordinate Accuracy",
+      "summary": "Verifying your pin on the map prevents arrival disputes with the captain.",
+      "items": [
+        {
+          "label": "90% Accuracy",
+          "desc": "Double-checking the Google Maps pin ensures accurate fare and routing."
+        }
+      ]
+    },
+    "riderTripSummary": {
+      "title": "Trip Summary & Passengers",
+      "summary": "Review destination, distance, estimated fare, and passenger count before ordering.",
+      "items": [
+        {
+          "label": "Fare & Distance",
+          "desc": "Reference estimate before receiving competing captain offers."
+        },
+        {
+          "label": "Passenger Count",
+          "desc": "Set the exact number of riders so captains see accurate details."
+        },
+        {
+          "label": "Request Now",
+          "desc": "Broadcasts your request silently to nearby captains."
+        }
+      ]
+    },
+    "riderScanningRadar": {
+      "title": "Captain Search Radar",
+      "summary": "Scans nearby zones across 5 expanding stages over 3 minutes to collect offers.",
+      "items": [
+        {
+          "label": "Timer & Stages",
+          "desc": "Gradually expands search radius if no captain responds nearby."
+        },
+        {
+          "label": "Live Offers",
+          "desc": "Once an offer arrives, you can open the offers list and choose immediately."
+        }
+      ]
+    },
+    "riderOfferCard": {
+      "title": "Captain Offer Card",
+      "summary": "Compare offers by price, captain rating, rank, and arrival time.",
+      "items": [
+        {
+          "label": "Rating & Rank",
+          "desc": "Reflects past rider feedback and captain tier."
+        },
+        {
+          "label": "Offer Validity Timer",
+          "desc": "Time remaining before this offer expires automatically."
+        },
+        {
+          "label": "Accept Offer",
+          "desc": "Confirms the ride with this captain and opens live tracking."
+        }
+      ]
+    },
+    "riderActiveTripHeader": {
+      "title": "Active Trip Status",
+      "summary": "Shows captain arrival progress, serial number, and remaining time.",
+      "items": [
+        {
+          "label": "Trip Status",
+          "desc": "Updates live from On the Way to Arrived and In Progress."
+        },
+        {
+          "label": "Countdown Timer",
+          "desc": "Estimated time remaining for pickup or destination arrival."
+        }
+      ]
+    },
+    "riderActiveVehicle": {
+      "title": "Verify Vehicle Details",
+      "summary": "Match the plate number, car model, and color before boarding.",
+      "items": [
+        {
+          "label": "License Plate",
+          "desc": "Primary identifier to verify the arriving vehicle."
+        },
+        {
+          "label": "Model & Color",
+          "desc": "Confirm the car model and color match the captain profile."
+        }
+      ]
+    },
+    "riderActiveActions": {
+      "title": "Contact & Safety Controls",
+      "summary": "Call the captain, trigger SOS emergency, or request cancellation.",
+      "items": [
+        {
+          "label": "Call Captain",
+          "desc": "Quickly coordinate pickup details by phone."
+        },
+        {
+          "label": "SOS Emergency",
+          "desc": "Available after trip start to send an immediate alert with trip details."
+        },
+        {
+          "label": "Cancel / Mutual Cancel",
+          "desc": "Direct before trip start; requires mutual agreement after trip start."
+        }
+      ]
+    },
+    "riderSidebarNav": {
+      "title": "Rider Quick Navigation",
+      "summary": "Switch between Map, Notifications, History, Vault, and Profile.",
+      "items": [
+        {
+          "label": "Request New Ride",
+          "desc": "Opens destination selection immediately to start a new trip."
+        },
+        {
+          "label": "History & Favorites",
+          "desc": "Access your past trips and saved favorite captains."
+        }
+      ]
+    },
+    "riderRecentTrips": {
+      "title": "Recent Trips",
+      "summary": "Review completed trips, call for lost items, or save a captain.",
+      "items": [
+        {
+          "label": "Heart Icon",
+          "desc": "Save or remove the captain from your favorites list."
+        },
+        {
+          "label": "Call for Lost Items",
+          "desc": "Contact the captain directly if you left something behind."
+        }
+      ]
+    },
+    "riderSavedCaptains": {
+      "title": "Favorite Captains",
+      "summary": "Your personal list of trusted captains you enjoyed riding with.",
+      "items": [
+        {
+          "label": "Priority & Direct Call",
+          "desc": "Their offers appear first on new requests and you can call them directly."
+        },
+        {
+          "label": "Manage List",
+          "desc": "Categorize or remove captains from favorites at any time."
+        }
+      ]
+    },
+    "riderDestinationStep1": {
+      "title": "Step 1: Search on Google Maps",
+      "summary": "Start by locating your exact destination on Google Maps and copying its link.",
+      "items": [
+        {
+          "label": "Open Google Maps",
+          "desc": "Opens Google Maps so you can select your drop-off point and copy the location link."
+        }
+      ]
+    },
+    "riderDestinationStep2": {
+      "title": "Step 2: Share & Lock Coordinates",
+      "summary": "Read the copied link from clipboard or paste it manually to lock your destination.",
+      "items": [
+        {
+          "label": "Auto-Lock Coordinates",
+          "desc": "Reads the copied link from your clipboard and pins your destination on the map."
+        },
+        {
+          "label": "Manual Paste",
+          "desc": "Lets you paste a Google Maps link manually if clipboard access is unavailable."
+        }
+      ]
+    },
+    "riderPassengerCount": {
+      "title": "Passenger Count",
+      "summary": "Select the exact number of passengers before sending your request.",
+      "items": [
+        {
+          "label": "Stepper Controls",
+          "desc": "Choose from 1 up to 6 passengers to match vehicle capacity."
+        }
+      ]
+    },
+    "riderActiveDestination": {
+      "title": "Trip Destination",
+      "summary": "Displays the confirmed drop-off address with quick Google Maps access.",
+      "items": [
+        {
+          "label": "Google Maps",
+          "desc": "View your destination directly on Google Maps."
+        }
+      ]
+    },
+    "riderTripAds": {
+      "title": "Captain Trip Ads",
+      "summary": "Promotional showcase of services and offers linked to your captain.",
+      "items": [
+        {
+          "label": "Playback & Favorites",
+          "desc": "Pause or resume the ad stream, or save the captain to your favorites."
+        }
+      ]
+    },
+    "riderArchiveVault": {
+      "title": "Archive & Vault",
+      "summary": "Completed trips are stored temporarily for 72 hours alongside your saved captains portfolio.",
+      "items": [
+        {
+          "label": "72-Hour Auto-Delete",
+          "desc": "Trip records are automatically purged after 72 hours for privacy and speed."
+        },
+        {
+          "label": "Captains Portfolio",
+          "desc": "Opens your permanent list of saved favorite captains."
+        }
+      ]
+    },
+    "riderHistoryFilter": {
+      "title": "Record Categories",
+      "summary": "Filter records by All, Legal Log, Your Activity, or Captain Logs.",
+      "items": [
+        {
+          "label": "Quick Filter Tabs",
+          "desc": "Select any category to view only its matching records."
+        }
+      ]
+    },
+    "riderHistoryTrips": {
+      "title": "Rider Trip History",
+      "summary": "View past trips with route details, fare, rating, and blocking options.",
+      "items": [
+        {
+          "label": "Route & Rating",
+          "desc": "Inspect trip details, rate the captain, or add them to favorites."
+        },
+        {
+          "label": "Block & Privacy",
+          "desc": "Block a specific captain so they no longer receive your future requests."
+        }
+      ]
+    },
+    "riderProfileHeader": {
+      "title": "Account Identity Card",
+      "summary": "Displays your account role, serial ID, rating, and language switcher.",
+      "items": [
+        {
+          "label": "Serial ID & Rating",
+          "desc": "Shows your unique platform identifier and trust score."
+        },
+        {
+          "label": "Language Switcher",
+          "desc": "Switch instantly between Arabic and English."
+        }
+      ]
+    },
+    "riderProfileForm": {
+      "title": "Edit Personal Details",
+      "summary": "Update your full name, phone, emergency WhatsApp, location, and recovery email.",
+      "items": [
+        {
+          "label": "Emergency WhatsApp",
+          "desc": "Used to send instant SOS alerts when triggered during an active trip."
+        },
+        {
+          "label": "Save Changes",
+          "desc": "Applies your updated profile details immediately."
+        }
+      ]
+    },
+    "riderBlockedCaptains": {
+      "title": "Blocked Captains",
+      "summary": "List of captains you blocked from appearing on your map or receiving your requests.",
+      "items": [
+        {
+          "label": "Unblock",
+          "desc": "Remove a captain from your block list at any time."
+        }
+      ]
+    },
+    "riderSecurity": {
+      "title": "Security & Password",
+      "summary": "Change your password directly or send a password recovery link via email.",
+      "items": [
+        {
+          "label": "Update Password",
+          "desc": "Set a new password to secure your account."
+        },
+        {
+          "label": "Email Recovery",
+          "desc": "Send a secure reset link to your recovery email if needed."
+        }
+      ]
+    },
+    "riderLegalLog": {
+      "title": "Electronic Legal Log",
+      "summary": "Records all digitally certified declarations and official agreements with PDF export.",
+      "items": [
+        {
+          "label": "Certified Deed Details",
+          "desc": "Displays the deed ID, exact timestamp, and digitally verified declaration text."
+        },
+        {
+          "label": "Download Document (PDF)",
+          "desc": "Downloads an official PDF copy of the privacy policy or certified agreement."
+        }
+      ]
+    },
+    "riderSovereignLogs": {
+      "title": "Activity & Events Log",
+      "summary": "Tracks field updates, connection status, and timestamped account events.",
+      "items": [
+        {
+          "label": "Chronological Events",
+          "desc": "Displays recorded account events with exact timestamps."
+        }
+      ]
+    },
+    "riderTripNotifications": {
+      "title": "Trip Notifications Log",
+      "summary": "Collects ride requests, offers, trip updates, and status alerts.",
+      "items": [
+        {
+          "label": "Mark Read / Clear Log",
+          "desc": "Mark unread alerts as read or clear the notification list at any time."
+        }
+      ]
     }
   }
 }

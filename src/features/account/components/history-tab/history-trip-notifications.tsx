@@ -11,6 +11,7 @@ import { resolveNotificationForDisplay } from '@/shared/utils/notification-i18n'
 import { styles } from './notifications/history-trip-notifications-styles';
 import { HistoryTripNotificationItem } from './notifications/history-trip-notification-item';
 import { useHistoryTripNotifications } from './notifications/use-history-trip-notifications';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 interface HistoryTripNotificationsProps {
   isArabic: boolean;
@@ -98,6 +99,8 @@ export function HistoryTripNotifications({ isArabic }: HistoryTripNotificationsP
                     <span className="opacity-75"> ({tripUnreadCount} {isArabic ? 'جديد' : 'new'})</span>
                   )}
                 </Badge>
+
+                <CqmHelpButton topic="riderTripNotifications" size="xs" />
 
                 <div className={styles.chevronBox}>
                   <ChevronDown className={cn(styles.chevronIcon, isExpanded && styles.chevronRotated)} />

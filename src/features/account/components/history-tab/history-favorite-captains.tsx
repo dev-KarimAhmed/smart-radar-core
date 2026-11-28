@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Sparkles, Phone, Trash2, Heart, Car, UserCheck } from 'lucide-react';
 import { useTranslations } from "next-intl";
 import { formatTelUri } from '@/lib/utils';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 interface HistoryFavoriteCaptainsProps {
   favoriteCaptains: any[];
@@ -82,6 +83,7 @@ export function HistoryFavoriteCaptains({
               <span>{favoriteCaptains.length}</span>
               <span>{isArabic ? tAuto('key_603ab93b') : 'drivers'}</span>
             </span>
+            <CqmHelpButton topic="riderSavedCaptains" size="xs" />
           </div>
         </div>
       </CardHeader>

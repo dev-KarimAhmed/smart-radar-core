@@ -4,6 +4,7 @@ import React from 'react';
 import { Car, Palette, ShieldAlert } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { sanitizeVehicleField } from '../../services/rider-offer-fields';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 export interface TripVehicleCardProps {
   isArabic: boolean;
@@ -25,15 +26,18 @@ export function TripVehicleCard({
   return (
     <div className="relative overflow-hidden rounded-2xl border-2 border-amber-500/40 bg-gradient-to-b from-amber-500/15 via-[#0B1220] to-[#050912] p-4 sm:p-5 shadow-xl shadow-amber-500/10">
       {/* شريط التنبيه البارز */}
-      <div className="flex items-center gap-2.5 pb-3 border-b border-amber-500/25">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/20 text-amber-400">
-          <ShieldAlert className="h-5 w-5 text-amber-400 animate-pulse" />
+      <div className="flex items-center justify-between gap-2.5 pb-3 border-b border-amber-500/25">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/20 text-amber-400">
+            <ShieldAlert className="h-5 w-5 text-amber-400 animate-pulse" />
+          </div>
+          <div>
+            <p className="text-[10px] sm:text-xs font-bold text-amber-200/80 mt-0.5">
+              {isArabic ? 'تحقق من مصداقية البيانات المعروضة في الخدمة' : 'Verify the authenticity of the data displayed in the service'}
+            </p>
+          </div>
         </div>
-        <div>
-          <p className="text-[10px] sm:text-xs font-bold text-amber-200/80 mt-0.5">
-            {isArabic ? 'تحقق من مصداقية البيانات المعروضة في الخدمة' : 'Verify the authenticity of the data displayed in the service'}
-          </p>
-        </div>
+        <CqmHelpButton topic="riderActiveVehicle" size="xs" />
       </div>
 
       {/* رقم اللوحة بعرض الكارد بالكامل */}

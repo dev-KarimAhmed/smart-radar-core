@@ -3,6 +3,7 @@ import { Clock, Radio, Users, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { Offer } from '@/core/types';
 import { STAGE_DURATION_SECONDS, type RadarStage } from './receiving-offers-types';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 interface ReceivingOffersScanningViewProps {
   isArabic: boolean;
@@ -33,6 +34,9 @@ export function ReceivingOffersScanningView({
     <>
       <div className="relative overflow-hidden rounded-3xl border border-[#14B8A6]/30 bg-gradient-to-b from-[#0C1527] via-[#080E1C] to-[#040812] p-4 sm:p-5 shadow-2xl shadow-black/50">
         <div className="pointer-events-none absolute -top-14 left-1/2 -translate-x-1/2 h-36 w-64 rounded-full bg-[#14F5D5]/10 blur-3xl" />
+        <div className="absolute top-3 end-3 z-20">
+          <CqmHelpButton topic="riderScanningRadar" size="xs" />
+        </div>
 
         {/* Center Graphic */}
         <div className="relative z-10 my-3 flex flex-col items-center justify-center">
@@ -211,14 +215,7 @@ export function ReceivingOffersScanningView({
               </div>
             </div>
 
-            <span
-              className={cn(
-                "relative z-10 font-black tracking-wide whitespace-nowrap",
-                activeOffers.length > 0
-                  ? "text-white drop-shadow-[0_0_8px_rgba(20,245,213,0.4)]"
-                  : "text-slate-400"
-              )}
-            >
+            <span className={cn("relative z-10 font-black tracking-wide whitespace-nowrap", activeOffers.length > 0 ? "text-white drop-shadow-[0_0_8px_rgba(20,245,213,0.4)]" : "text-slate-400")}>
               {isArabic ? 'معاينة العروض' : 'Preview Offers'}
             </span>
 

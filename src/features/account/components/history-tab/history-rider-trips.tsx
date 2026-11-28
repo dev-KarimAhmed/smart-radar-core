@@ -7,6 +7,7 @@ import { RatingModal } from '@/components/dashboard/shared/rating-modal';
 import { supabase } from '@/lib/supabase-client';
 import { useBlockedCaptains } from '../../hooks/use-blocked-captains';
 import { HistoryRiderTripCard } from './history-rider-trip-card';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 interface HistoryRiderTripsProps {
   riderHistoricalTrips: HistoricalTrip[];
@@ -81,6 +82,7 @@ export function HistoryRiderTrips({
             <span className="shrink-0 rounded-full border border-[#14B8A6]/30 bg-[#14B8A6]/10 px-2.5 sm:px-3 py-1 text-xs font-bold text-[#14F5D5] shadow-sm font-mono">
               {riderHistoricalTrips.length} {t('tripCount')}
             </span>
+            <CqmHelpButton topic="riderHistoryTrips" size="xs" />
           </div>
         </div>
       </CardHeader>

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { styles, formatDashboardMoney, HistoricalTrip } from './dashboard-shared';
 import { useDashboardLanguage } from '@/hooks/use-dashboard-language';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 interface RecentTripsSectionProps {
   activeArchive: any[];
@@ -34,7 +35,10 @@ export function RecentTripsSection({
 
   return (
     <section className={styles.style394_14}>
-      <h4 className={styles.style395_15}>{t('recent.recentTrips')}</h4>
+      <div className="flex items-center justify-between gap-2">
+        <h4 className={styles.style395_15}>{t('recent.recentTrips')}</h4>
+        <CqmHelpButton topic="riderRecentTrips" size="xs" />
+      </div>
 
       {activeArchive.length === 0 ? (
         <div className={styles.style398_16}>

@@ -15,6 +15,7 @@ import {
   type HistoryLegalDeclarationsProps,
 } from './legal/legal-declarations-styles';
 import { LegalDeclarationCard } from './legal/legal-declaration-card';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 export * from './legal/legal-declarations-styles';
 export * from './legal/legal-declarations-helpers';
@@ -112,6 +113,7 @@ export function HistoryLegalDeclarations({ isArabic = true }: HistoryLegalDeclar
                 <span className={styles.countBadge}>
                   {declarations.length} {isArabic ? 'إقرار موثق' : 'verified deeds'}
                 </span>
+                <CqmHelpButton topic="riderLegalLog" size="xs" />
                 <div className={styles.chevronBox}>
                   <ChevronDown className={cn(styles.chevronIcon, isExpanded && styles.chevronRotated)} />
                 </div>

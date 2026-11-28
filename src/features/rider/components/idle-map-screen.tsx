@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 import { Metric } from './rider-view-primitives';
 import type { RiderLocationStatus } from './rider-map';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 const styles = {
   wrapper: "space-y-3.5",
@@ -104,7 +105,10 @@ export function IdleMapScreen({ isArabic, isGeocoding, currentAddressName, locat
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
       <div className={cn(styles.wrapper, isArabic ? styles.rtl : styles.ltr)} dir={isArabic ? 'rtl' : 'ltr'}>
         <div className={styles.header}>
-          <p className={styles.eyebrow}>{t('panel.readyQuestion')}</p>
+          <div className="flex items-center justify-between gap-2">
+            <p className={styles.eyebrow}>{t('panel.readyQuestion')}</p>
+            <CqmHelpButton topic="riderIdleMap" size="xs" />
+          </div>
           <h2 className={styles.title}>{t('panel.whereTo')}</h2>
           <p className={styles.subtitle}>
             {t('panel.homeSubtitle')}

@@ -3,6 +3,7 @@
 import React from 'react';
 import { BrandLogo } from '@/shared/components/brand-logo';
 import { ThemeToggleButton } from '@/shared/components/theme/theme-toggle-button';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 import { Archive, Bell, History, Home, LogOut, PlusCircle, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useDashboardLanguage } from '@/hooks/use-dashboard-language';
@@ -135,8 +136,11 @@ export function DesktopRiderSidebar({
       {!isFlowActive && !isCritical && (
         <div className={styles.actionCard}>
           <div className={styles.actionBox}>
-            <div className={styles.actionSectorTitle}>
-              {text.captainSector}
+            <div className="flex items-center justify-between gap-2">
+              <div className={styles.actionSectorTitle}>
+                {text.captainSector}
+              </div>
+              <CqmHelpButton topic="riderSidebarNav" size="xs" />
             </div>
             <Button
               className={styles.request}

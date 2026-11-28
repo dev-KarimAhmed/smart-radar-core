@@ -815,7 +815,7 @@ async function startServer() {
     return nextHandler(req, res);
   });
 
-  app.listen(PORT, '0.0.0.0', async () => {
+  const httpServer = app.listen(PORT, '0.0.0.0', async () => {
     console.log(`Server running on http://0.0.0.0:${PORT}`);
     try {
       const { initSovereign72hPurgeWorker } = await import('./src/server/cron/purge-72h-ledger');
@@ -824,6 +824,26 @@ async function startServer() {
       console.error('[Purge Worker Init Error]:', err);
     }
   });
+
+  let isShuttingDown = false;
+  const handleShutdown = async (signal: string) => {
+    if (isShuttingDown) return;
+    isShuttingDown = true;
+    console.log(`\n[Shutdown] Received ${signal}. Logging out active sessions...`);
+    try {
+      const { clearAllActiveSessionsOnShutdown } = await import('./src/server/api/shutdown-sessions');
+      const cleared = await clearAllActiveSessionsOnShutdown();
+      console.log(`[Shutdown] Cleared ${cleared} active session(s).`);
+    } catch (err) {
+      console.error('[Shutdown Session Cleanup Error]:', err);
+    } finally {
+      httpServer.close(() => process.exit(0));
+      setTimeout(() => process.exit(0), 500);
+    }
+  };
+
+  process.on('SIGINT', () => void handleShutdown('SIGINT'));
+  process.on('SIGTERM', () => void handleShutdown('SIGTERM'));
 }
 
 startServer();

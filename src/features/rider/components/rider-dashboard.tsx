@@ -13,6 +13,7 @@ import { useRiderDashboardState } from '../hooks/use-rider-dashboard-state';
 import { RecentTripsSection } from './dashboard/recent-trips-section';
 import { SavedCaptainsSection } from './dashboard/saved-captains-section';
 import { PortfolioModal } from './dashboard/portfolio-modal';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 interface RiderDashboardProps {
   riderProfile: {
@@ -66,6 +67,7 @@ export function RiderDashboard({ riderProfile, tripsWithin72Hours = [], systemMe
             <Briefcase className="h-4 w-4 text-[#14B8A6]" />
             {t('recent.openPortfolio')}
           </Button>
+          <CqmHelpButton topic="riderArchiveVault" size="xs" />
         </div>
         <p className={styles.style377_9}>
           <History className={styles.style378_10} />

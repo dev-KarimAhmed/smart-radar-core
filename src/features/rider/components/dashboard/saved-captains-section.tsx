@@ -2,6 +2,7 @@ import React from 'react';
 import { Heart, Trash2, Phone } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { styles, FavoriteCaptain } from './dashboard-shared';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 interface SavedCaptainsSectionProps {
   uniqueFavoriteCaptains: FavoriteCaptain[];
@@ -18,9 +19,12 @@ export function SavedCaptainsSection({
     <section className={styles.style482_42}>
       <h4 className={styles.style483_43}>
         <span>{t('recent.savedCaptains')}</span>
-        <span className={styles.style485_44}>
-          {uniqueFavoriteCaptains.length}
-        </span>
+        <div className="flex items-center gap-1.5">
+          <span className={styles.style485_44}>
+            {uniqueFavoriteCaptains.length}
+          </span>
+          <CqmHelpButton topic="riderSavedCaptains" size="xs" />
+        </div>
       </h4>
 
       {uniqueFavoriteCaptains.length === 0 ? (

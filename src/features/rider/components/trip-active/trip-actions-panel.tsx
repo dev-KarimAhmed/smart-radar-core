@@ -12,6 +12,7 @@ import {
 } from '@/shared/services/supabase-auth-headers';
 import type { UseTripMutualCancellationReturn } from '@/shared/hooks/use-trip-mutual-cancellation';
 import type { RiderActiveTrip } from '../../state/rider-state-machine';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 export interface TripActionsPanelProps {
   isArabic: boolean;
@@ -119,6 +120,12 @@ export function TripActionsPanel({
 
   return (
     <div className="space-y-2.5 pt-1">
+      <div className="flex items-center justify-between px-1">
+        <span className="text-[11px] font-bold text-slate-400">
+          {isArabic ? 'التواصل والأمان' : 'Contact & Safety'}
+        </span>
+        <CqmHelpButton topic="riderActiveActions" size="xs" />
+      </div>
       {/* زر الاتصال بالكابتن */}
       <a
         href={captainPhone ? formatTelUri(captainPhone) : '#'}

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { styles, FavoriteCaptain, formatDashboardMoney, buildWhatsappUrl } from './dashboard-shared';
 import { useDashboardLanguage } from '@/hooks/use-dashboard-language';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 interface PortfolioModalProps {
   isPortfolioOpen: boolean;
@@ -41,13 +42,16 @@ export function PortfolioModal({
           <Briefcase className={styles.style557_71} />
           <h3 className={styles.style558_72}>{t('recent.portfolioTitle')}</h3>
         </div>
-        <button
-          onClick={() => setIsPortfolioOpen(false)}
-          className={styles.style562_73}
-          type="button"
-        >
-          <X className={styles.style565_74} />
-        </button>
+        <div className="flex items-center gap-2">
+          <CqmHelpButton topic="riderSavedCaptains" size="xs" />
+          <button
+            onClick={() => setIsPortfolioOpen(false)}
+            className={styles.style562_73}
+            type="button"
+          >
+            <X className={styles.style565_74} />
+          </button>
+        </div>
       </div>
 
       <div className={styles.style569_75}>

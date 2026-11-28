@@ -8,6 +8,7 @@ import { RecoveryEmailField } from '@/features/auth/components/recovery-email-fi
 import type { CountryRow, GovernorateRow, DistrictRow } from './profile-shared';
 import { ProfileLocationSelects } from './parts/profile-location-selects';
 import { ProfilePhoneInputs } from './parts/profile-phone-inputs';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 export * from './parts/profile-location-selects';
 export * from './parts/profile-phone-inputs';
@@ -94,18 +95,21 @@ export function ProfileFormSection({
       <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#14F5D5]/60 to-transparent" />
 
       <CardHeader className="p-5 pb-3">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#14B8A6]/30 bg-[#14B8A6]/10 text-[#14F5D5] shadow-sm">
-            <User className="h-5 w-5" />
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#14B8A6]/30 bg-[#14B8A6]/10 text-[#14F5D5] shadow-sm">
+              <User className="h-5 w-5" />
+            </div>
+            <div>
+              <CardTitle className="text-base font-black text-white flex items-center gap-2">
+                {t('editTitle')}
+              </CardTitle>
+              <CardDescription className="text-xs text-slate-400 mt-0.5 leading-relaxed">
+                {t('editDescription')}
+              </CardDescription>
+            </div>
           </div>
-          <div>
-            <CardTitle className="text-base font-black text-white flex items-center gap-2">
-              {t('editTitle')}
-            </CardTitle>
-            <CardDescription className="text-xs text-slate-400 mt-0.5 leading-relaxed">
-              {t('editDescription')}
-            </CardDescription>
-          </div>
+          <CqmHelpButton topic="riderProfileForm" size="xs" />
         </div>
       </CardHeader>
 

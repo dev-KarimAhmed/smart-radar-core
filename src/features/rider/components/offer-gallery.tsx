@@ -12,6 +12,7 @@ import { useDashboardLanguage } from '@/hooks/use-dashboard-language';
 import { styles } from './offer-gallery/offer-gallery-shared';
 import { OfferCard } from './offer-gallery/offer-card';
 import { isPreferredOffer } from '../services/rider-offer-ranking';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 export function OfferGallery({
   offers,
@@ -69,10 +70,13 @@ export function OfferGallery({
     <div className={styles.style285_47} dir={isArabic ? 'rtl' : 'ltr'}>
       <Card className={styles.style286_48}>
         <div className={styles.style287_49}>
-          <h2 className={styles.style288_50}>
-            <ShieldCheck className={styles.style289_51} />
-            {t('captainsOffers')}
-          </h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className={styles.style288_50}>
+              <ShieldCheck className={styles.style289_51} />
+              {t('captainsOffers')}
+            </h2>
+            <CqmHelpButton topic="riderOfferCard" size="xs" />
+          </div>
           <p className={styles.style292_52}>
             {t('offersCountText', { count: offers.length })}
           </p>

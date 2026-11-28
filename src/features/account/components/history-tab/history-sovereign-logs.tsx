@@ -8,6 +8,7 @@ import { HistorySkeleton } from './history-skeleton';
 import { formatReadableDateTime } from '@/shared/utils/date-format';
 import { sovereignLogsStyles as styles, type HistorySovereignLogsProps } from './sovereign/sovereign-logs-styles';
 import { SovereignDiagnosticsCard } from './sovereign/sovereign-diagnostics-card';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 export * from './sovereign/sovereign-logs-styles';
 export * from './sovereign/sovereign-diagnostics-card';
@@ -106,6 +107,7 @@ export function HistorySovereignLogs({
                 <Badge variant="outline" className={styles.countBadge}>
                   {sovereignLogs.length} {t('movement')}
                 </Badge>
+                <CqmHelpButton topic="riderSovereignLogs" size="xs" />
                 <div className={styles.chevronBox}>
                   <ChevronDown className={cn(styles.chevronIcon, isExpanded && styles.chevronRotated)} />
                 </div>

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Loader2, ShieldAlert, ShieldCheck, UserX, Star, Phone, Ban, ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useBlockedCaptains } from '../../hooks/use-blocked-captains';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 interface BlockedCaptainsSectionProps {
   isArabic: boolean;
@@ -64,6 +65,7 @@ export function BlockedCaptainsSection({ isArabic }: BlockedCaptainsSectionProps
                 <Ban className="h-3 w-3 text-rose-400 shrink-0" />
                 <span>{blockedCaptains.length} {isArabic ? 'محظور' : 'blocked'}</span>
               </span>
+              <CqmHelpButton topic="riderBlockedCaptains" size="xs" />
               <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-rose-500/20 bg-rose-500/10 text-rose-400 transition-all hover:bg-rose-500/20 shrink-0">
                 <ChevronDown className={cn("h-4 w-4 transition-transform duration-200", isExpanded && "rotate-180")} />
               </div>

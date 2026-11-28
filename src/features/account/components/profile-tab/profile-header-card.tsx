@@ -3,6 +3,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Languages, MapPin, Phone, ShieldCheck, Star, User } from 'lucide-react';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 interface ProfileHeaderCardProps {
   isArabic: boolean;
@@ -61,15 +62,18 @@ export function ProfileHeaderCard({
             ) : null}
           </div>
 
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={toggleLanguage}
-            className="h-8 gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-bold text-slate-300 hover:border-[#14B8A6]/30 hover:bg-[#14B8A6]/10 hover:text-[#14F5D5] transition-all cursor-pointer"
-          >
-            <Languages className="h-3.5 w-3.5 text-[#14F5D5]" />
-            <span>{isArabic ? 'English' : 'العربية'}</span>
-          </Button>
+          <div className="flex items-center gap-2">
+            <CqmHelpButton topic="riderProfileHeader" size="xs" />
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={toggleLanguage}
+              className="h-8 gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-bold text-slate-300 hover:border-[#14B8A6]/30 hover:bg-[#14B8A6]/10 hover:text-[#14F5D5] transition-all cursor-pointer"
+            >
+              <Languages className="h-3.5 w-3.5 text-[#14F5D5]" />
+              <span>{isArabic ? 'English' : 'العربية'}</span>
+            </Button>
+          </div>
         </div>
 
         {/* Hero User Identity Row */}

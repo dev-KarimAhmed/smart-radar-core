@@ -9,6 +9,7 @@ import { useCaptainTripAds } from './trip-ads/use-captain-trip-ads';
 import { TripJumpAdCard } from './trip-ads/trip-jump-ad-card';
 import { TripRiverAdsTrack } from './trip-ads/trip-river-ads-track';
 import { TripAdLightbox } from './trip-ads/trip-ad-lightbox';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 export interface CaptainTripAdsViewerProps {
   captainId: string;
@@ -82,6 +83,7 @@ export function CaptainTripAdsViewer({
         </div>
 
         <div className={styles.headerControlsRow}>
+          <CqmHelpButton topic="riderTripAds" size="xs" />
           <button
             type="button"
             onClick={handleTogglePlayPause}

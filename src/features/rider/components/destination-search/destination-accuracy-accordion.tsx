@@ -1,6 +1,7 @@
 import React from 'react';
 import { ChevronDown, ShieldAlert, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 interface DestinationAccuracyAccordionProps {
   isArabic: boolean;
@@ -39,14 +40,17 @@ export function DestinationAccuracyAccordion({ isArabic }: DestinationAccuracyAc
           </span>
         </div>
 
-        {/* Left side: Squircle glowing chevron */}
-        <div className="flex h-6 w-6 items-center justify-center rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-300 transition-all duration-300 group-hover:border-rose-500/60 group-hover:bg-rose-500/20 group-hover:scale-105 shrink-0">
-          <ChevronDown
-            className={cn(
-              "h-3.5 w-3.5 transition-transform duration-300",
-              isAccordionOpen && "rotate-180"
-            )}
-          />
+        {/* Left side: Help + Squircle glowing chevron */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <CqmHelpButton topic="riderAccuracyGuidance" size="xs" />
+          <div className="flex h-6 w-6 items-center justify-center rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-300 transition-all duration-300 group-hover:border-rose-500/60 group-hover:bg-rose-500/20 group-hover:scale-105 shrink-0">
+            <ChevronDown
+              className={cn(
+                "h-3.5 w-3.5 transition-transform duration-300",
+                isAccordionOpen && "rotate-180"
+              )}
+            />
+          </div>
         </div>
       </button>
 

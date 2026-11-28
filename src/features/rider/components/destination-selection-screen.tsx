@@ -16,6 +16,7 @@ import { DestinationTripSummary } from './destination-trip-summary';
 import { useDestinationSelectionLocation } from './destination-selection/use-destination-selection-location';
 import { DestinationWelcomeModal } from './destination-selection/destination-welcome-modal';
 import { DestinationLocationNotice } from './destination-selection/destination-location-notice';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 const SAME_LOCATION_THRESHOLD_KM = 0.1;
 
@@ -134,11 +135,14 @@ export function DestinationSelectionScreen({
           <div className={styles.headerText}>
             <p className={styles.eyebrow}>{t('destination.eyebrow')}</p>
           </div>
-          {countryConfig?.name_ar || countryConfig?.name_en ? (
-            <span className={styles.countryBadge}>
-              {isArabic ? countryConfig.name_ar || countryConfig.name_en : countryConfig.name_en || countryConfig.name_ar}
-            </span>
-          ) : null}
+          <div className="flex items-center gap-2 shrink-0">
+            {countryConfig?.name_ar || countryConfig?.name_en ? (
+              <span className={styles.countryBadge}>
+                {isArabic ? countryConfig.name_ar || countryConfig.name_en : countryConfig.name_en || countryConfig.name_ar}
+              </span>
+            ) : null}
+            <CqmHelpButton topic="riderDestinationSearch" size="xs" />
+          </div>
         </div>
       </div>
 
