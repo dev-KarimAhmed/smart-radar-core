@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import Image from 'next/image';
+import { BrandLogo } from '@/shared/components/brand-logo';
+import { ThemeToggleButton } from '@/shared/components/theme/theme-toggle-button';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Languages, UserPlus } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -21,7 +22,7 @@ export function PersonalLanguageToggle({
   onToggle: () => void;
 }) {
   return (
-    <div className="flex w-full items-center justify-start mb-3 pt-1 sm:pt-0 z-20">
+    <div className="flex w-full items-center justify-between gap-2 mb-3 pt-1 sm:pt-0 z-20">
       <button
         type="button"
         onClick={onToggle}
@@ -31,6 +32,7 @@ export function PersonalLanguageToggle({
         <Languages className={styles.style341_6} />
         <span>{languageButton}</span>
       </button>
+      <ThemeToggleButton />
     </div>
   );
 }
@@ -60,8 +62,7 @@ export function PersonalBrandHeader({
     <header className={styles.style347_9}>
       <div className={styles.style348_10}>
         <a href={getLandingPageUrl()} className="inline-block transition hover:opacity-90">
-          <Image
-            src="/icons/logo-header.png"
+          <BrandLogo
             alt={isArabic ? 'شعار بينكم' : 'Bynkcom logo'}
             width={585}
             height={152}

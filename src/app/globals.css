@@ -1,8 +1,23 @@
 @import "tailwindcss";
+@import "../styles/theme-tokens.css";
+@import "../styles/theme-light-overrides.css";
 
 @theme inline {
   --font-sans: var(--font-almarai);
   --font-mono: var(--font-geist-mono);
+  --color-app-bg: var(--app-bg);
+  --color-app-surface: var(--app-surface);
+  --color-app-card: var(--app-surface-card);
+  --color-app-elevated: var(--app-surface-elevated);
+  --color-app-muted: var(--app-surface-muted);
+  --color-app-fg: var(--app-fg);
+  --color-app-secondary: var(--app-fg-secondary);
+  --color-app-fg-muted: var(--app-fg-muted);
+  --color-app-border: var(--app-border);
+  --color-app-border-accent: var(--app-border-accent);
+  --color-app-accent: var(--app-accent);
+  --color-app-accent-bright: var(--app-accent-bright);
+  --color-app-accent-fg: var(--app-accent-fg);
 }
 
 /* Arabic (default, dir="rtl") reads in Almarai; English (dir="ltr", toggled
@@ -14,6 +29,9 @@ html[dir="ltr"] {
 
 body {
   font-family: var(--font-sans), system-ui, sans-serif;
+  background-color: var(--app-bg);
+  color: var(--app-fg);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 @keyframes ad-river-rtl {
@@ -53,7 +71,7 @@ body {
 /* Firefox */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(20, 184, 166, 0.45) transparent;
+  scrollbar-color: var(--app-scrollbar-thumb) transparent;
 }
 
 /* WebKit / Chromium / Safari */
@@ -67,7 +85,7 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: rgba(20, 184, 166, 0.45);
+  background-color: var(--app-scrollbar-thumb);
   /* transparent border + padding-box clip gives the thumb inset breathing room */
   border: 2px solid transparent;
   background-clip: padding-box;
@@ -76,7 +94,7 @@ body {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(45, 212, 191, 0.75);
+  background-color: var(--app-scrollbar-thumb-hover);
 }
 
 ::-webkit-scrollbar-thumb:active {

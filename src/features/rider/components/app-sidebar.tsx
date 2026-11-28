@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
+import { BrandLogo } from '@/shared/components/brand-logo';
 import { Clock, Download, Heart, Languages, LogOut, UserCircle, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -40,9 +40,7 @@ export function AppSidebar({ isCritical = false }: { isCritical?: boolean } = {}
             href={getLandingPageUrl()}
             className="inline-flex items-center cursor-pointer hover:opacity-90 transition-opacity"
           >
-            <Image
-              src="/icons/logo-header.png"
-              alt="Radar"
+            <BrandLogo
               width={585}
               height={152}
               priority

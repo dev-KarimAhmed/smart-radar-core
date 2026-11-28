@@ -1,5 +1,5 @@
 import React from 'react';
-import Image from 'next/image';
+import { BrandLogo } from '@/shared/components/brand-logo';
 import { Lock, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { getSafeLandingPageUrl } from '@/shared/services/supabase-auth-headers';
 import { styles } from './track-styles';
@@ -18,7 +18,7 @@ export function TrackErrorView({ errorState, isArabic }: TrackErrorViewProps) {
       <header className={styles.header}>
         <div className={styles.headerBrand}>
           <a href={getSafeLandingPageUrl()} className={styles.headerLink}>
-            <Image src="/icons/logo-header.png" alt="Radar" width={585} height={152} priority className={styles.headerLogo} />
+            <BrandLogo width={585} height={152} priority className={styles.headerLogo} />
           </a>
         </div>
         <div className={styles.endedPill}>

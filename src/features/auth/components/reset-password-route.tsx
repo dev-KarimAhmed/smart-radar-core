@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { KeyRound, Loader2, Mail, ShieldCheck } from 'lucide-react';
 
 import { useDashboardLanguage } from '@/shared/hooks/use-dashboard-language';
+import { ThemeToggleButton } from '@/shared/components/theme/theme-toggle-button';
 import {
   completeEmailRecovery,
   completePasswordReset,
@@ -83,6 +84,9 @@ export function ResetPasswordRoute() {
   return (
     <main dir={direction} className={styles.page}>
       <div className={styles.card}>
+        <div className="mb-2 flex justify-end">
+          <ThemeToggleButton />
+        </div>
         <span className={styles.iconWrap}>
           {isDone ? <ShieldCheck className={styles.icon} /> : <KeyRound className={styles.icon} />}
         </span>

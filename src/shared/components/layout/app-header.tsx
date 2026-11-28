@@ -1,6 +1,7 @@
 'use client';
 
-import Image from 'next/image';
+import { BrandLogo } from '@/shared/components/brand-logo';
+import { ThemeToggleButton } from '@/shared/components/theme/theme-toggle-button';
 import { useState, useEffect, type ReactNode } from 'react';
 import { Bell, Languages } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -146,9 +147,7 @@ export function AppHeader({ sidebar }: { sidebar?: ReactNode }) {
               href={getLandingPageUrl()}
               className="inline-flex items-center cursor-pointer hover:opacity-90 transition-opacity"
             >
-              <Image
-                src="/icons/logo-header.png"
-                alt="Radar"
+              <BrandLogo
                 width={585}
                 height={152}
                 priority
@@ -159,6 +158,7 @@ export function AppHeader({ sidebar }: { sidebar?: ReactNode }) {
         )}
 
         <div className="flex items-center gap-2">
+          <ThemeToggleButton />
           <Button
             type="button"
             variant="ghost"

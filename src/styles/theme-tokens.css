@@ -1,0 +1,63 @@
+/* ==========================================================================
+   Centralized Theme Variables (Single Source of Truth)
+   Edit colors here once to update both Dark & Light modes across the entire app.
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Core Backgrounds */
+  --app-bg: #0A0F1D;
+  --app-surface: #05080f;
+  --app-surface-card: #0B0F19;
+  --app-surface-elevated: #0F172A;
+  --app-surface-muted: rgba(255, 255, 255, 0.04);
+
+  /* Text / Foregrounds */
+  --app-fg: #F8FAFC;
+  --app-fg-secondary: #CBD5E1;
+  --app-fg-muted: #94A3B8;
+
+  /* Borders */
+  --app-border: rgba(255, 255, 255, 0.10);
+  --app-border-accent: rgba(20, 184, 166, 0.30);
+
+  /* Brand / Accents */
+  --app-accent: #14B8A6;
+  --app-accent-bright: #14F5D5;
+  --app-accent-fg: #06111f;
+
+  /* Scrollbar */
+  --app-scrollbar-thumb: rgba(20, 184, 166, 0.45);
+  --app-scrollbar-thumb-hover: rgba(45, 212, 191, 0.75);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Core Backgrounds (Pure White System Background) */
+  --app-bg: #FFFFFF;
+  --app-surface: #F8FAFC;
+  --app-surface-card: #FFFFFF;
+  --app-surface-elevated: #FFFFFF;
+  --app-surface-muted: #F1F5F9;
+
+  /* Text / Foregrounds */
+  --app-fg: #0F172A;
+  --app-fg-secondary: #334155;
+  --app-fg-muted: #64748B;
+
+  /* Borders */
+  --app-border: #E2E8F0;
+  --app-border-accent: rgba(13, 148, 136, 0.35);
+
+  /* Brand / Accents */
+  --app-accent: #0D9488;
+  --app-accent-bright: #0F766E;
+  --app-accent-fg: #FFFFFF;
+
+  /* Scrollbar */
+  --app-scrollbar-thumb: rgba(13, 148, 136, 0.35);
+  --app-scrollbar-thumb-hover: rgba(13, 148, 136, 0.65);
+}

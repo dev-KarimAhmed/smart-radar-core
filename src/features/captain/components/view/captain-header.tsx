@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import Image from 'next/image';
 import { Bell, History, Languages, Loader2, LogOut, User, Wallet } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { User as UserType } from '@/core/types';
@@ -11,6 +10,8 @@ import type { CaptainScreen } from '../../state/captain-state-machine';
 import { MarketStatusIndicator } from '../market-status-indicator';
 import { CaptainReferralCopyButton } from './captain-referral-copy-button';
 import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
+import { BrandLogo } from '@/shared/components/brand-logo';
+import { ThemeToggleButton } from '@/shared/components/theme/theme-toggle-button';
 
 const styles = {
   headerCard: 'flex flex-col gap-2 rounded-2xl border border-emerald-500/20 bg-[#05080f] p-2 sm:p-2.5 shadow-xl',
@@ -31,11 +32,11 @@ const styles = {
   logoutBtn: 'inline-flex items-center justify-center rounded-xl border border-red-500/30 bg-red-600/15 px-2.5 py-1.5 text-red-100 transition hover:bg-red-600/25 cursor-pointer sm:rounded-2xl sm:px-3 sm:py-2',
   statusRow: 'flex items-center gap-1.5 sm:gap-2.5 w-full',
   statusBtnBase: 'relative inline-flex w-full sm:w-auto sm:flex-[1.8] sm:grow-[2] items-center justify-center gap-2 rounded-xl px-3 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-black transition-all shadow-lg active:scale-95 cursor-pointer disabled:opacity-50 select-none',
-  statusBtnActive: 'border-2 border-emerald-400 bg-gradient-to-r from-emerald-500/25 via-emerald-500/35 to-teal-500/25 text-emerald-200 shadow-[0_0_25px_rgba(16,185,129,0.35)] hover:bg-emerald-500/40 ring-1 ring-emerald-400/50',
+  statusBtnActive: 'border-2 border-emerald-500 bg-emerald-600 text-white shadow-[0_0_20px_rgba(16,185,129,0.35)] hover:bg-emerald-500 ring-1 ring-emerald-400/50',
   statusBtnIdle: 'border-2 border-slate-600/80 bg-slate-800/90 text-slate-200 hover:bg-slate-700/90 hover:border-slate-500 shadow-md',
   statusActiveDotContainer: 'relative flex h-2.5 w-2.5 shrink-0',
-  statusActiveDotPing: 'absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75',
-  statusActiveDotCore: 'relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]',
+  statusActiveDotPing: 'absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-200 opacity-75',
+  statusActiveDotCore: 'relative inline-flex h-2.5 w-2.5 rounded-full bg-white shadow-[0_0_10px_#a7f3d0]',
   statusIdleDot: 'h-2.5 w-2.5 shrink-0 rounded-full bg-rose-500 ring-2 ring-rose-500/30',
   statusUpdatingSpinner: 'h-4 w-4 animate-spin text-emerald-400',
   navBtn: 'relative hidden sm:inline-flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-black transition sm:gap-2 sm:px-3 sm:py-2.5 sm:text-sm sm:flex-1 sm:basis-0',
@@ -103,9 +104,7 @@ export function CaptainHeader({
               rel="noopener noreferrer"
               className="inline-flex items-center cursor-pointer hover:opacity-90 transition-opacity"
             >
-              <Image
-                src="/icons/logo-header.png"
-                alt="Radar"
+              <BrandLogo
                 width={110}
                 height={28}
                 priority
@@ -124,6 +123,7 @@ export function CaptainHeader({
 
         <div className={styles.actionsWrap}>
           <CqmHelpButton topic="captainHeader" />
+          <ThemeToggleButton />
           <CaptainReferralCopyButton user={user} isArabic={isRtl} />
           <button
             type="button"

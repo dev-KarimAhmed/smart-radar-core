@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import Image from 'next/image';
+import { BrandLogo } from '@/shared/components/brand-logo';
 
 import { UserCheck, Car, Key, Megaphone, Users } from 'lucide-react';
 import { RegistrationProvider, useRegistration } from '../hooks/use-registration';
@@ -58,8 +58,8 @@ const styles = {
 const isStrictDevelopment = process.env.NODE_ENV === 'development';
 
 function LoginOrchestrator() {
-    const tAuto = useTranslations('auto');
-    const t = useTranslations('auto');
+  const tAuto = useTranslations('auto');
+  const t = useTranslations('auto');
   const { setRole, setAuthMode, handleLogoTap } = useRegistration();
   const { loginAsMockUser } = useAuth();
   const location = useAuthLocation();
@@ -185,16 +185,14 @@ function LoginOrchestrator() {
 
       {/* Login card */}
       <div className={styles.style134_4}>
-        
+
         {/* Logo */}
         <div className={styles.style137_5} onClick={handleLogoTap}>
           <div className="inline-flex items-center cursor-pointer hover:opacity-90 transition-opacity">
 
 
 
-            <Image
-              src="/icons/logo-header.png"
-              alt="Radar"
+            <BrandLogo
               width={585}
               height={152}
               priority
@@ -207,10 +205,10 @@ function LoginOrchestrator() {
         <div className={styles.style162_14}>
           <h2 className={styles.style163_15}>
             {tAuto('key_99bbe84a')}
-                                </h2>
+          </h2>
           <p className={styles.style166_16}>
             {tAuto('key_97503f81')}
-                                </p>
+          </p>
         </div>
 
         <div>

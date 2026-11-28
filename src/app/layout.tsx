@@ -71,13 +71,19 @@ export default function RootLayout({
 }: Readonly<{
   children: ReactNode;
 }>) {
+  const themeInitScript = `(function(){try{var t=localStorage.getItem('radar_theme')==='light'?'light':'dark';var r=document.documentElement;r.setAttribute('data-theme',t);r.classList.remove('dark','light');r.classList.add(t);r.style.colorScheme=t;}catch(e){}})();`;
+
   return (
     <html
       lang="ar"
       dir="rtl"
-      className={`${geistSans.variable} ${geistMono.variable} ${almarai.variable}`}
+      data-theme="dark"
+      className={`${geistSans.variable} ${geistMono.variable} ${almarai.variable} dark`}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body
         suppressHydrationWarning
         style={{
@@ -85,15 +91,15 @@ export default function RootLayout({
           minHeight: '100vh',
           width: '100%',
           overflowX: 'hidden',
-          background: '#0A0F1D',
-          color: '#F8FAFC',
+          background: 'var(--app-bg)',
+          color: 'var(--app-fg)',
         }}
       >
         <div
           style={{
             minHeight: '100vh',
             width: '100%',
-            background: '#0A0F1D',
+            background: 'var(--app-bg)',
           }}
         >
           <Providers>

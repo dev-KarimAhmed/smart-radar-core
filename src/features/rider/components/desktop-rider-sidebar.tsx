@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import Image from 'next/image';
+import { BrandLogo } from '@/shared/components/brand-logo';
+import { ThemeToggleButton } from '@/shared/components/theme/theme-toggle-button';
 import { Archive, Bell, History, Home, LogOut, PlusCircle, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useDashboardLanguage } from '@/hooks/use-dashboard-language';
@@ -93,19 +94,21 @@ export function DesktopRiderSidebar({
     <aside aria-label={tAuto('key_5cbbdfd5')} className={styles.root} dir={language === 'ar' ? 'rtl' : 'ltr'}>
       {/* Brand Header with Distinct Teal 'بينكم' Coloring */}
       <div className={styles.header}>
-        <a
-          href={getLandingPageUrl()}
-          className="inline-flex items-center cursor-pointer hover:opacity-90 transition-opacity"
-        >
-          <Image
-            src="/icons/logo-header.png"
-            alt="بينكم"
-            width={120}
-            height={32}
-            priority
-            className={styles.brandLogo}
-          />
-        </a>
+        <div className="flex items-center justify-between w-full gap-2">
+          <a
+            href={getLandingPageUrl()}
+            className="inline-flex items-center cursor-pointer hover:opacity-90 transition-opacity"
+          >
+            <BrandLogo
+              alt="بينكم"
+              width={120}
+              height={32}
+              priority
+              className={styles.brandLogo}
+            />
+          </a>
+          <ThemeToggleButton />
+        </div>
         <h2 className={styles.brandTitle}>
           {isArabic ? (
             <>

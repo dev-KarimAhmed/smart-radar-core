@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   CarTaxiFront,
@@ -20,6 +19,8 @@ import { copy, type Lang, type RoleKey } from './role-step.copy';
 import { RoleStepCard } from './role-step-card';
 import { EarlyLaunchAdModal, type EarlyLaunchCardType } from './early-launch-ad-modal';
 import { SocialLinks } from '@/components/social-links';
+import { BrandLogo } from '@/shared/components/brand-logo';
+import { ThemeToggleButton } from '@/shared/components/theme/theme-toggle-button';
 
 export { demoUsers } from './role-step-demo-users';
 
@@ -75,6 +76,7 @@ export function RoleStep() {
           <span>{content.switchLabel}</span>
         </motion.button>
 
+        <ThemeToggleButton />
         <SocialLinks variant="header" isArabic={isArabic} />
       </div>
 
@@ -99,9 +101,7 @@ export function RoleStep() {
               href={getLandingPageUrl()}
               className="inline-flex items-center cursor-pointer hover:opacity-90 transition-opacity"
             >
-              <Image
-                src="/icons/logo-header.png"
-                alt="Radar"
+              <BrandLogo
                 width={585}
                 height={152}
                 priority

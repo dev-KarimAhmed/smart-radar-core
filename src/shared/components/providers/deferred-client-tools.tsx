@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { PwaInstallBanner } from '@/components/PwaInstallBanner';
 import { SystemPermissionsModal } from '@/components/system-permissions-modal';
 import { PromoReferralTracker } from '@/shared/components/promo-referral-tracker';
+import { FloatingThemeToggle } from '@/shared/components/theme/floating-theme-toggle';
 import { useTranslations } from "next-intl";
 
 const styles = {
@@ -120,6 +121,7 @@ export function DeferredClientTools() {
       <Toaster />
       <NumberInputWheelGuard />
       <PromoReferralTracker />
+      <FloatingThemeToggle />
       <PwaUpdater />
       <PwaInstallBanner />
       <SystemPermissionsModal />

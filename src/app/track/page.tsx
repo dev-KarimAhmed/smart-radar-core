@@ -1,7 +1,7 @@
 'use client';
 
 import React, { Suspense, useRef } from 'react';
-import Image from 'next/image';
+import { BrandLogo } from '@/shared/components/brand-logo';
 import { useSearchParams } from 'next/navigation';
 import { ShieldAlert } from 'lucide-react';
 import { useMaplibreInstance } from '@/shared/hooks/use-maplibre-instance';
@@ -65,7 +65,7 @@ function TrackContent() {
       <header className={styles.header}>
         <div className={styles.headerBrand}>
           <a href={getSafeLandingPageUrl()} className={styles.headerLink}>
-            <Image src="/icons/logo-header.png" alt="Radar" width={585} height={152} priority className={styles.headerLogo} />
+            <BrandLogo width={585} height={152} priority className={styles.headerLogo} />
           </a>
         </div>
         <div className={styles.livePill}>

@@ -2,7 +2,8 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Image from 'next/image';
+import { BrandLogo } from '@/shared/components/brand-logo';
+import { ThemeToggleButton } from '@/shared/components/theme/theme-toggle-button';
 import { ArrowRight, Languages } from 'lucide-react';
 import { useDashboardLanguage } from '@/hooks/use-dashboard-language';
 import { cn } from '@/lib/utils';
@@ -87,15 +88,18 @@ export function RegisterRoute({
               <span>{isArabic ? 'رجوع' : 'Back'}</span>
             </button>
 
-            <button
-              type="button"
-              aria-label={t.languageAria}
-              onClick={() => setLanguage(isArabic ? 'en' : 'ar')}
-              className={styles.style169_3}
-            >
-              <Languages className={styles.style173_6} aria-hidden="true" />
-              <span>{t.languageButton}</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <ThemeToggleButton />
+              <button
+                type="button"
+                aria-label={t.languageAria}
+                onClick={() => setLanguage(isArabic ? 'en' : 'ar')}
+                className={styles.style169_3}
+              >
+                <Languages className={styles.style173_6} aria-hidden="true" />
+                <span>{t.languageButton}</span>
+              </button>
+            </div>
           </div>
 
           <header className={styles.style179_9}>
@@ -104,9 +108,7 @@ export function RegisterRoute({
                 href={getLandingPageUrl()}
                 className="inline-flex items-center cursor-pointer hover:opacity-90 transition-opacity"
               >
-                <Image
-                  src="/icons/logo-header.png"
-                  alt="Radar"
+                <BrandLogo
                   width={585}
                   height={152}
                   priority

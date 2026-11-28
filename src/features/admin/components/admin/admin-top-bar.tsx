@@ -13,6 +13,7 @@ import { useDashboardLanguage } from '@/hooks/use-dashboard-language';
 import { AdminChangePasswordDialog } from './top-bar/admin-change-password-dialog';
 import { AdminLogoutDialog } from './top-bar/admin-logout-dialog';
 import { AdminIdentityBadge } from './top-bar/admin-identity-badge';
+import { ThemeToggleButton } from '@/shared/components/theme/theme-toggle-button';
 
 export function AdminTopBar() {
   const t = useTranslations('adminTopBar');
@@ -96,6 +97,8 @@ export function AdminTopBar() {
 
           {/* Sovereign Notification Center */}
           <AdminNotificationCenter />
+
+          <ThemeToggleButton />
 
           {/* Language Switcher */}
           <Button

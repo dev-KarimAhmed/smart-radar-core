@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useState, Suspense } from 'react';
-import Image from 'next/image';
+import { BrandLogo } from '@/shared/components/brand-logo';
+import { ThemeToggleButton } from '@/shared/components/theme/theme-toggle-button';
 import { useSearchParams } from 'next/navigation';
 import { Loader2, ShieldCheck } from 'lucide-react';
 import { supabase } from '@/lib/supabase-client';
@@ -151,14 +152,16 @@ function ConfirmContent() {
       <div className="pointer-events-none absolute w-[400px] h-[400px] bg-[#3B82F6]/10 rounded-full blur-[120px] bottom-1/4 right-1/4" />
 
       <div className="w-full max-w-md bg-[#0D1424]/90 border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl relative z-10 text-center space-y-6">
+        <div className="flex justify-end">
+          <ThemeToggleButton />
+        </div>
         {/* Brand header */}
         <div className="flex items-center justify-center gap-2">
           <a
             href={getLandingPageUrl()}
             className="inline-flex items-center cursor-pointer hover:opacity-90 transition-opacity"
           >
-            <Image
-              src="/icons/logo-header.png"
+            <BrandLogo
               alt="بينكم - bynkcom"
               width={180}
               height={50}
