@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import type { Trip } from '@/core/types';
 import type { CaptainTripStep } from '../../state/captain-state-machine';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 interface ActiveTripActionsPanelProps {
   step: CaptainTripStep;
@@ -58,7 +59,10 @@ export function ActiveTripActionsPanel({
   t,
 }: ActiveTripActionsPanelProps) {
   return (
-    <div className="mt-5">
+    <div className="relative mt-5">
+      <div className="flex justify-end mb-2">
+        <CqmHelpButton topic="captainActiveTripActions" size="xs" />
+      </div>
       {/* STEP 1: ACCEPTED */}
       {step === 'ACCEPTED' && (
         <button

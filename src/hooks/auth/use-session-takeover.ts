@@ -56,7 +56,7 @@ export function useSessionTakeover(
     };
 
     void sendHeartbeat();
-    const heartbeatInterval = setInterval(sendHeartbeat, 25000);
+    const heartbeatInterval = setInterval(sendHeartbeat, 15000);
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Loader2, ShieldAlert, ShieldCheck, UserX, Star, Phone, Ban, ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useBlockedRiders } from '../../hooks/use-blocked-riders';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 const styles = {} as const;
 
@@ -45,8 +46,9 @@ export function BlockedRidersSection({ isArabic }: BlockedRidersSectionProps) {
               <ShieldAlert className="h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">
-              <CardTitle className="text-base font-black text-white font-sans">
-                {isArabic ? 'الركاب المحظورون' : 'Blocked Riders'}
+              <CardTitle className="flex items-center gap-2 text-base font-black text-white font-sans">
+                <span>{isArabic ? 'الركاب المحظورون' : 'Blocked Riders'}</span>
+                <CqmHelpButton topic="captainBlockedRiders" size="xs" />
               </CardTitle>
               <CardDescription className="hidden sm:block text-xs text-slate-400 mt-0.5 leading-relaxed font-sans">
                 {isArabic

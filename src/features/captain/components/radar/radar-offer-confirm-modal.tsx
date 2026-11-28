@@ -6,6 +6,7 @@ import type { ConfirmModalTripState } from './radar-map.types';
 import { styles } from './radar-map.styles';
 import { formatLocalizedNumber } from './radar-map.helpers';
 import type { RadarCopyType } from './radar-copy';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 interface RadarOfferConfirmModalProps {
   language: 'ar' | 'en';
@@ -63,13 +64,16 @@ export function RadarOfferConfirmModal({
               {copy.confirmOfferSubtitle}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl border border-white/10 p-2 text-slate-400 hover:bg-white/10 hover:text-white transition-colors"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <CqmHelpButton topic="captainOfferConfirm" size="xs" />
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-xl border border-white/10 p-2 text-slate-400 hover:bg-white/10 hover:text-white transition-colors"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
         {/* Offered Price Summary */}

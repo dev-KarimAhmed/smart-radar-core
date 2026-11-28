@@ -20,7 +20,7 @@ export function DriverTariffPanel({ state }: { state: any }) {
   };
 
   return (
-    <Panel icon={<Wallet className={styles.style439_63} />} title={t('tariffTitle')}>
+    <Panel icon={<Wallet className={styles.style439_63} />} title={t('tariffTitle')} helpTopic="captainProfileTariff">
           <EditableField
             label={t('tariffBaseFare')}
             value={firstString(baseFare, t('notProvided'))}

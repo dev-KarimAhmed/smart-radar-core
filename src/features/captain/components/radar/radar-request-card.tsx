@@ -10,6 +10,7 @@ import { resolveCardPricingContext } from './radar-request-card-helpers';
 import { RadarCoordsAccordion } from './radar-coords-accordion';
 import { RadarBroadcastAccordion } from './radar-broadcast-accordion';
 import { RadarCardActions } from './radar-card-actions';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 interface RadarRequestCardProps {
   request: Trip;
@@ -101,11 +102,13 @@ export function RadarRequestCard({
   return (
     <article
       className={cn(
+        'relative',
         styles.style219_32,
         isOwnPendingOffer ? styles.cardPendingOffer : '',
         isFavorite && !isOwnPendingOffer && 'border-amber-400/50 shadow-[0_0_20px_rgba(251,191,36,0.18)] bg-gradient-to-b from-[#131b2e] to-[#070c18]',
       )}
     >
+      <CqmHelpButton topic="captainRadarRequestCard" size="xs" className="absolute top-2.5 end-2.5 z-10" />
       {/* Favorite Captain Prominent Banner */}
       {isFavorite && (
         <div className="mb-3 flex items-center justify-center gap-2 rounded-2xl border border-amber-400/40 bg-gradient-to-r from-amber-500/25 via-yellow-500/20 to-amber-500/25 px-4 py-2 text-xs sm:text-sm font-black text-amber-200 shadow-[0_0_16px_rgba(251,191,36,0.2)]">

@@ -11,6 +11,7 @@ import { BiddingPricingSelector } from './bidding/bidding-pricing-selector';
 import { BiddingOfferStepper } from './bidding/bidding-offer-stepper';
 import { useBiddingProposal, roundMoney } from '../hooks/use-bidding-proposal';
 import { MIN_OFFER_WAIT_SECONDS, MAX_OFFER_WAIT_SECONDS, DEFAULT_OFFER_WAIT_SECONDS } from '../hooks/use-driver-transactions';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 const styles = {
   container: "mx-auto max-w-3xl rounded-3xl border border-emerald-500/20 bg-[#05080f] p-5 text-white shadow-2xl",
@@ -105,9 +106,12 @@ export function BiddingProposalSheet({
           </div>
           <p className={styles.subtitle}>{t('subtitle')}</p>
         </div>
-        <button onClick={onIgnore} className={styles.ignoreBtn} aria-label={t('ignore')}>
-          <X className={styles.closeIcon} />
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <CqmHelpButton topic="captainBiddingSheet" />
+          <button onClick={onIgnore} className={styles.ignoreBtn} aria-label={t('ignore')}>
+            <X className={styles.closeIcon} />
+          </button>
+        </div>
       </div>
 
       {/* 1. Trip Summary Component */}

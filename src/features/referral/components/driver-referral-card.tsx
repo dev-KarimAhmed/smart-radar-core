@@ -8,6 +8,7 @@ import { buildCaptainReferralLink, getCaptainReferredRiders, type ReferredRiderI
 import { ReferredRidersModal } from './referred-riders-modal';
 import type { User } from '@/core/types';
 import { useAuth } from '@/hooks/use-auth';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 function WhatsAppIcon({ className = 'h-4 w-4' }: { className?: string }) {
   return (
@@ -120,8 +121,9 @@ export function DriverReferralCard({ user, isArabic = true }: DriverReferralCard
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#14F5D5]/30 bg-[#14F5D5]/10 text-[#14F5D5]">
               <Link2 className="h-4.5 w-4.5" />
             </div>
-            <h4 className="text-base sm:text-lg font-black text-white">
-              {isArabic ? 'رابط المعلن' : t('title')}
+            <h4 className="flex items-center gap-2 text-base sm:text-lg font-black text-white">
+              <span>{isArabic ? 'رابط المعلن' : t('title')}</span>
+              <CqmHelpButton topic="captainReferralCard" size="xs" />
             </h4>
           </div>
 

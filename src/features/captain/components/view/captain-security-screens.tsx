@@ -3,21 +3,22 @@
 import React from 'react';
 import { AlertTriangle, Mail, ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 const styles = {
   root: 'flex min-h-screen items-center justify-center bg-[#0B0F19] p-6 text-center text-white',
-  cardTamper: 'max-w-sm space-y-3 rounded-3xl border border-red-500/30 bg-[#170808] p-6',
+  cardTamper: 'relative max-w-sm space-y-3 rounded-3xl border border-red-500/30 bg-[#170808] p-6',
   iconTamper: 'mx-auto h-10 w-10 text-red-400',
   titleTamper: 'text-lg font-black text-red-200',
   bodyTamper: 'text-sm leading-6 text-red-100/80',
   btnTamper: 'mt-4 inline-flex items-center justify-center rounded-2xl bg-rose-500/20 border border-rose-500/50 px-6 py-2.5 text-xs font-black text-rose-300 hover:bg-rose-500/30 transition shadow-lg',
-  cardBanned: 'max-w-md space-y-4 rounded-3xl border border-rose-500/40 bg-[#160808] p-6 text-center text-white shadow-2xl',
+  cardBanned: 'relative max-w-md space-y-4 rounded-3xl border border-rose-500/40 bg-[#160808] p-6 text-center text-white shadow-2xl',
   iconBanned: 'mx-auto h-12 w-12 text-rose-500 animate-pulse',
   titleBanned: 'text-xl font-black text-rose-200',
   bodyBanned: 'text-xs leading-6 text-rose-100/80',
   btnWrap: 'pt-2',
   btnBanned: 'inline-flex items-center justify-center rounded-2xl bg-rose-500/20 border border-rose-500/50 px-6 py-2.5 text-xs font-black text-rose-300 hover:bg-rose-500/30 transition shadow-lg cursor-pointer',
-  cardSuspended: 'max-w-md space-y-4 rounded-3xl border border-amber-500/40 bg-[#171208] p-6 text-center text-white shadow-2xl',
+  cardSuspended: 'relative max-w-md space-y-4 rounded-3xl border border-amber-500/40 bg-[#171208] p-6 text-center text-white shadow-2xl',
   iconSuspended: 'mx-auto h-12 w-12 text-amber-500 animate-pulse',
   titleSuspended: 'text-xl font-black text-amber-200',
   bodySuspended: 'text-xs leading-6 text-amber-100/80',
@@ -45,6 +46,7 @@ export function CaptainSecurityScreens({
     return (
       <div className={styles.root} dir={direction}>
         <div className={styles.cardTamper}>
+          <CqmHelpButton topic="captainSecurityTamper" size="xs" className="absolute top-4 end-4" />
           <ShieldAlert className={styles.iconTamper} />
           <h1 className={styles.titleTamper}>{t('timeTamperingTitle')}</h1>
           <p className={styles.bodyTamper}>{t('timeTamperingBody')}</p>
@@ -64,6 +66,7 @@ export function CaptainSecurityScreens({
     return (
       <div className={styles.root} dir={direction}>
         <div className={styles.cardBanned}>
+          <CqmHelpButton topic="captainSecurityBanned" size="xs" className="absolute top-4 end-4" />
           <ShieldAlert className={styles.iconBanned} />
           <h1 className={styles.titleBanned}>
             {direction === 'rtl' ? 'حساب الكابتن محظور نهائياً 🚫' : 'Captain Account Banned 🚫'}
@@ -100,6 +103,7 @@ export function CaptainSecurityScreens({
     return (
       <div className={styles.root} dir={direction}>
         <div className={styles.cardSuspended}>
+          <CqmHelpButton topic="captainSecuritySuspended" size="xs" className="absolute top-4 end-4" />
           <AlertTriangle className={styles.iconSuspended} />
           <h1 className={styles.titleSuspended}>
             {direction === 'rtl' ? 'حساب الكابتن معلق مؤقتاً ⚠️' : 'Captain Account Suspended ⚠️'}

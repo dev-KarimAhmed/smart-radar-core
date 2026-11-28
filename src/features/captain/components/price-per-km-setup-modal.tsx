@@ -17,6 +17,7 @@ import { useAuth } from '@/hooks/use-auth';
 import type { CaptainTariff, CaptainTariffSaveResult, MarketAverageTariff } from '../hooks/use-price-per-km-setup';
 import type { CaptainMarketIndicator } from '../hooks/use-captain-market-indicator';
 import { tariffModalStyles as styles } from './tariff/tariff-modal-styles';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 import { useTariffModalState } from '../hooks/use-tariff-modal-state';
 import { TariffModeSelector } from './tariff/tariff-mode-selector';
 import { TariffShortDistancesSection } from './tariff/tariff-short-distances-section';
@@ -100,12 +101,15 @@ export function PricePerKmSetupModal({
               <span className="sr-only">{t('tariffModalClose')}</span>
             </button>
           ) : null}
-          <AlertDialogTitle className={cn(styles.title, onClose && 'pe-10')}>
-            {isCountryChange
-              ? t('pricePerKmModalCountryChangeTitle')
-              : isActivationConfirm
-                ? t('tariffModalConfirmTitle')
-                : t('tariffModalTitle')}
+          <AlertDialogTitle className={cn(styles.title, 'flex items-center gap-2', onClose && 'pe-10')}>
+            <span>
+              {isCountryChange
+                ? t('pricePerKmModalCountryChangeTitle')
+                : isActivationConfirm
+                  ? t('tariffModalConfirmTitle')
+                  : t('tariffModalTitle')}
+            </span>
+            <CqmHelpButton topic="captainTariffSetup" size="xs" />
           </AlertDialogTitle>
           <AlertDialogDescription className={styles.description}>
             {isCountryChange

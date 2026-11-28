@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { EffectivePaymentChannel } from '../../types/driver-wallet-types';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 interface DriverWalletRechargeSectionProps {
   language: 'ar' | 'en';
@@ -48,11 +49,14 @@ export function DriverWalletRechargeSection({
     <div id="captain-recharge-section" className="space-y-6 rounded-3xl border border-slate-800 bg-[#070c18] p-5 sm:p-7 shadow-xl">
       {/* Step 1: Channels */}
       <div>
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <h2 className="text-base font-black text-white">{t('selectPaymentChannel')}</h2>
-          <span className="text-xs text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full">
-            {t('refillTitle')}
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full">
+              {t('refillTitle')}
+            </span>
+            <CqmHelpButton topic="captainWalletRecharge" size="xs" />
+          </div>
         </div>
         <p className="mt-1 text-xs text-slate-400">{t('refillHint')}</p>
 

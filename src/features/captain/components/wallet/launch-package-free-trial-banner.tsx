@@ -7,6 +7,7 @@ import type { CaptainAdPackage } from '../../services/captain-ads-types';
 import { checkAndDispatchPackageExpirationReminder } from '../../services/captain-package-reminder';
 import { useAdPackageCountdown } from './hooks/use-ad-package-countdown';
 import { navigateToLegalRecord } from '../../services/captain-package-activation-flow';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 interface LaunchPackageFreeTrialBannerProps {
   adPackage?: CaptainAdPackage;
@@ -183,7 +184,8 @@ export function LaunchPackageFreeTrialBanner({
         </div>
 
         {/* زرار الوثيقة الرسمية — أسفل العداد */}
-        <div className="mt-2 flex justify-end">
+        <div className="mt-2 flex items-center justify-between gap-2">
+          <CqmHelpButton topic="captainLaunchPackage" size="xs" />
           <button
             type="button"
             onClick={() => navigateToLegalRecord()}

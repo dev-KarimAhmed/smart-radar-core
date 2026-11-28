@@ -20,7 +20,7 @@ export function DriverAccountPanel({ state, user }: { state: any, user: any }) {
   };
 
   return (
-    <Panel icon={<IdCard className={styles.style431_62} />} title={t('account')}>
+    <Panel icon={<IdCard className={styles.style431_62} />} title={t('account')} helpTopic="captainProfileAccount">
           {/* Fixed at registration — matches the national ID card, so it never gets a pencil. */}
           <Field label={t('name')} value={fullName} />
           <EditableField

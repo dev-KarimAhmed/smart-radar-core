@@ -11,6 +11,7 @@ import { CaptainAdsSeatsGrid } from './ads-seats/captain-ads-seats-grid';
 import { CaptainAdEditModal } from './ads-seats/captain-ad-edit-modal';
 import { CaptainAdDeleteModal } from './ads-seats/captain-ad-delete-modal';
 import { CaptainAdPackageModal } from './ads-seats/captain-ad-package-modal';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 export * from './ads-seats/captain-ads-styles';
 export * from '../hooks/use-captain-ads-manager';
@@ -57,6 +58,7 @@ export function CaptainAdsSeatsManager({ user, language = 'ar', totalUsableMinut
         </div>
 
         <div className={styles.headerActionsRight}>
+          <CqmHelpButton topic="captainAdsSeats" size="xs" />
           <div className={styles.seatSummaryBadge}>
             <Sparkles className={styles.sparklesIcon} />
             <span>

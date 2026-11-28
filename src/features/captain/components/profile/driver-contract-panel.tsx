@@ -111,6 +111,7 @@ export function DriverContractPanel({
       <Panel
         icon={<FileCheck className={styles.style431_62} />}
         title={isArabic ? 'سياسة الخصوصية المعتمدة (السجل الإلكتروني)' : 'Certified Privacy Policy (Electronic Log)'}
+        helpTopic="captainProfilePrivacy"
       >
         <div className="flex items-center justify-between gap-2 p-3.5 mb-2 rounded-2xl border border-teal-500/20 bg-teal-950/20">
           <div className="flex items-center gap-2.5">

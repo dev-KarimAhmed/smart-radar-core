@@ -4993,5 +4993,467 @@
     "leaveConfirmHint": "You will unlink immediately while your account, rank, and favorites remain unchanged.",
     "leftSuccess": "You have left the group. All your account rights and records remain intact.",
     "leaveError": "Could not leave right now. Please try again."
+  },
+  "cqm": {
+    "captainHeader": {
+      "title": "Captain Header & Quick Controls",
+      "summary": "Manage your online availability, monitor local market demand, and switch between core sections.",
+      "items": [
+        {
+          "label": "Online / Offline Toggle",
+          "desc": "Starts or pauses receiving nearby ride requests after confirming your pricing."
+        },
+        {
+          "label": "Market Activity Indicator",
+          "desc": "Shows live waiting requests versus active captains in your governorate."
+        },
+        {
+          "label": "Wallet / History / Profile",
+          "desc": "Quick navigation to balance & top-up, trip & legal history, and account/vehicle settings."
+        },
+        {
+          "label": "Alerts, Language & Referral",
+          "desc": "Open notifications, switch language immediately, or copy your referral link."
+        }
+      ]
+    },
+    "captainBottomNav": {
+      "title": "Mobile Bottom Navigation",
+      "summary": "Quick mobile access to the main sections of your captain dashboard.",
+      "items": [
+        {
+          "label": "Wallet",
+          "desc": "View operating minutes, top-up methods, and your launch package."
+        },
+        {
+          "label": "History",
+          "desc": "Review past trips and your legal record."
+        },
+        {
+          "label": "Profile",
+          "desc": "Manage personal info, vehicle details, and pricing."
+        }
+      ]
+    },
+    "captainBannerActiveTrip": {
+      "title": "Active Trip Banner",
+      "summary": "Appears when you have an ongoing trip while viewing another tab.",
+      "items": [
+        {
+          "label": "Return to Trip",
+          "desc": "Jumps directly back to your active trip tracking screen."
+        }
+      ]
+    },
+    "captainBannerPendingOffer": {
+      "title": "Pending Offer Banner",
+      "summary": "Shown while waiting for a rider to respond to your submitted offer.",
+      "items": [
+        {
+          "label": "Return to Map",
+          "desc": "Tap the banner to go back to the radar map."
+        },
+        {
+          "label": "Cancel Offer",
+          "desc": "Withdraws your pending offer before acceptance so you can bid elsewhere."
+        }
+      ]
+    },
+    "captainSecurityTamper": {
+      "title": "Device Time Protection",
+      "summary": "The system verifies device clock accuracy to protect fare and offer timers.",
+      "items": [
+        {
+          "label": "Reload Page",
+          "desc": "After enabling automatic network time on your device, tap to resync."
+        }
+      ]
+    },
+    "captainSecurityBanned": {
+      "title": "Account Ban Notice",
+      "summary": "This account has been permanently restricted by administration.",
+      "items": [
+        {
+          "label": "Contact Support",
+          "desc": "Reach official support to inquire or submit an appeal."
+        },
+        {
+          "label": "Log Out",
+          "desc": "Safely close the current session."
+        }
+      ]
+    },
+    "captainSecuritySuspended": {
+      "title": "Temporary Suspension Notice",
+      "summary": "This account is temporarily suspended pending administrative review.",
+      "items": [
+        {
+          "label": "Refresh / Contact Support",
+          "desc": "Check if the suspension is lifted or contact support via email."
+        },
+        {
+          "label": "Log Out",
+          "desc": "Safely close the current session."
+        }
+      ]
+    },
+    "captainOnboardingCard": {
+      "title": "Captain Registration & Onboarding",
+      "summary": "A 4-step flow to set up your personal details, affiliation, vehicle info, and email activation.",
+      "items": [
+        {
+          "label": "1. Personal Info",
+          "desc": "Name, phone, email, location (Country/Governorate/District), and password."
+        },
+        {
+          "label": "2. Affiliation Type",
+          "desc": "Choose office taxi, smart app driver, or independent advertiser captain."
+        },
+        {
+          "label": "3. Vehicle Details",
+          "desc": "Vehicle make, model, year, plate number, and license details."
+        },
+        {
+          "label": "4. Activation",
+          "desc": "Verify your email with a 6-digit code to unlock the dashboard."
+        }
+      ]
+    },
+    "captainActivationStep": {
+      "title": "Email Verification & Activation",
+      "summary": "Final step to verify your email address and activate your captain account.",
+      "items": [
+        {
+          "label": "6-Digit Code Input",
+          "desc": "Enter the verification code sent to your email (valid for 15 minutes)."
+        },
+        {
+          "label": "Resend Code",
+          "desc": "If not received, wait for the countdown and request a new code."
+        },
+        {
+          "label": "Go to Login",
+          "desc": "Proceed to sign in once verification is complete."
+        }
+      ]
+    },
+    "captainMarketIndicator": {
+      "title": "Market Activity Indicator",
+      "summary": "Compares waiting ride requests against currently active captains in your governorate.",
+      "items": [
+        {
+          "label": "Waiting Requests",
+          "desc": "Riders currently looking for a captain in your governorate."
+        },
+        {
+          "label": "Active Captains Nearby",
+          "desc": "Other online captains currently available in your governorate."
+        },
+        {
+          "label": "Status (Balanced / High Supply)",
+          "desc": "Green indicates enough demand for captains; red means more captains than requests."
+        }
+      ]
+    },
+    "captainTariffSetup": {
+      "title": "Pricing Setup & Operating Modes",
+      "summary": "Choose how your trip fares are calculated before going online.",
+      "items": [
+        {
+          "label": "Free Pricing (Independent)",
+          "desc": "Set your own base fare, per-km, and per-min rates with live market average comparison."
+        },
+        {
+          "label": "App Pricing / Taxi",
+          "desc": "Use the app reference fare or official taxi meter tariff."
+        },
+        {
+          "label": "Short Distances Setup",
+          "desc": "Configure included km and opening fare for short trips."
+        },
+        {
+          "label": "Market Rule",
+          "desc": "Offers priced below market average have a 3-minute visibility delay to riders."
+        }
+      ]
+    },
+    "captainRadarQueue": {
+      "title": "Radar Requests Queue & Broadcast Quota",
+      "summary": "Shows nearby rider requests within range along with your available operating minutes.",
+      "items": [
+        {
+          "label": "Broadcast Quota",
+          "desc": "Remaining minutes available for radar dispatch; deducted only during active trips."
+        },
+        {
+          "label": "Request Counter",
+          "desc": "Number of active nearby ride requests currently open for offers."
+        }
+      ]
+    },
+    "captainRadarRequestCard": {
+      "title": "Ride Request Card",
+      "summary": "Displays pickup/dropoff details, broadcast duration, and pricing controls to submit an offer.",
+      "items": [
+        {
+          "label": "Trip Coordinates",
+          "desc": "Pickup, destination, distance, and estimated pickup time."
+        },
+        {
+          "label": "Broadcast Duration",
+          "desc": "Set how long your offer remains active awaiting rider acceptance."
+        },
+        {
+          "label": "Price Adjustment & Send",
+          "desc": "Review or adjust your offer price and submit it to the rider, or ignore."
+        }
+      ]
+    },
+    "captainBiddingSheet": {
+      "title": "Offer Proposal & Comparison",
+      "summary": "Review the trip summary and compare your fare against the market before submitting.",
+      "items": [
+        {
+          "label": "Trip Summary",
+          "desc": "Estimated distance, duration, and request timestamp."
+        },
+        {
+          "label": "Tariff Comparison",
+          "desc": "Shows your fare versus market average and tier limits."
+        },
+        {
+          "label": "Ignore (X)",
+          "desc": "Dismiss this request without submitting an offer."
+        }
+      ]
+    },
+    "captainBiddingStepper": {
+      "title": "Final Offer Price & Timer",
+      "summary": "Fine-tune your final offer price and set the offer validity window.",
+      "items": [
+        {
+          "label": "Fare Input / Stepper",
+          "desc": "Enter, paste, or step the offer price up or down."
+        },
+        {
+          "label": "Offer Summary",
+          "desc": "Displays the final price and market difference percentage."
+        },
+        {
+          "label": "Submit Offer",
+          "desc": "Dispatches your offer to the rider (or after 3 minutes if below market)."
+        }
+      ]
+    },
+    "captainWalletBalance": {
+      "title": "Operating Minutes Balance",
+      "summary": "Displays your available radar operating minutes and hourly rate.",
+      "items": [
+        {
+          "label": "Available Balance",
+          "desc": "Deducted only during active trips, never while waiting idle."
+        },
+        {
+          "label": "Hourly Rate",
+          "desc": "The operating rate configured for your governorate."
+        }
+      ]
+    },
+    "captainWalletRecharge": {
+      "title": "Wallet Top-Up & Receipt Upload",
+      "summary": "Follow these steps to transfer funds and submit your payment receipt.",
+      "items": [
+        {
+          "label": "1. Select Payment Channel",
+          "desc": "Choose a payment method and copy the transfer account number."
+        },
+        {
+          "label": "2. Amount & Receipt",
+          "desc": "Enter the transferred amount, attach the receipt image, and submit."
+        }
+      ]
+    },
+    "captainWalletDelegate": {
+      "title": "Assigned Financial Delegate",
+      "summary": "Direct contact options for the financial delegate covering your area.",
+      "items": [
+        {
+          "label": "Call / WhatsApp",
+          "desc": "Reach out directly for top-up assistance or receipt confirmation."
+        }
+      ]
+    },
+    "captainLaunchPackage": {
+      "title": "Launch Package (30 Days Free)",
+      "summary": "Grants 30 free days with zero operating fee and all 14 exclusive features.",
+      "items": [
+        {
+          "label": "Activate / Details",
+          "desc": "Review and accept the captain document to activate or inspect features."
+        },
+        {
+          "label": "Official Document (PDF)",
+          "desc": "Navigates to your legal record to download your certified PDF."
+        }
+      ]
+    },
+    "captainAdsSeats": {
+      "title": "Promotional Ad Seats",
+      "summary": "Manage up to 4 promotional ads shown to nearby riders.",
+      "items": [
+        {
+          "label": "Add / Edit Ad",
+          "desc": "Upload promotional content for your services or offers."
+        },
+        {
+          "label": "Eligibility",
+          "desc": "Requires an active launch package and sufficient balance."
+        }
+      ]
+    },
+    "captainProfileAccount": {
+      "title": "Personal Account Details",
+      "summary": "View and edit your verified personal account details.",
+      "items": [
+        {
+          "label": "Full Name",
+          "desc": "Locked to your national ID and cannot be edited."
+        },
+        {
+          "label": "Nickname & Phone",
+          "desc": "Tap the edit icon to update your nickname or phone number."
+        },
+        {
+          "label": "Recovery Email",
+          "desc": "Used to recover your password when needed."
+        }
+      ]
+    },
+    "captainProfileVehicle": {
+      "title": "Vehicle & Affiliation Info",
+      "summary": "Displays your vehicle specifications and work affiliation.",
+      "items": [
+        {
+          "label": "Plate, Make, Model & Color",
+          "desc": "Tap edit to update details shown to riders with your offers."
+        },
+        {
+          "label": "Affiliation & Links",
+          "desc": "Update your work mode and optional social links."
+        }
+      ]
+    },
+    "captainProfileTariff": {
+      "title": "Saved Meter Tariff",
+      "summary": "Rates used to automatically calculate your ride offers.",
+      "items": [
+        {
+          "label": "Base Fare & Included Km",
+          "desc": "Opening charge and distance included in it."
+        },
+        {
+          "label": "Per-Km & Per-Min Rates",
+          "desc": "Charged rates beyond the included distance."
+        }
+      ]
+    },
+    "captainProfilePrivacy": {
+      "title": "Privacy Policy & Documents",
+      "summary": "Read, preview, print, or download the Privacy Policy PDF.",
+      "items": [
+        {
+          "label": "Read / Preview / Download PDF",
+          "desc": "Review full terms or save an official PDF copy."
+        }
+      ]
+    },
+    "captainBlockedRiders": {
+      "title": "Blocked Riders",
+      "summary": "Riders you blocked will not send requests to your radar.",
+      "items": [
+        {
+          "label": "Unblock",
+          "desc": "Remove a block anytime to receive their requests again."
+        }
+      ]
+    },
+    "captainActiveTripHeader": {
+      "title": "Active Trip Details",
+      "summary": "Shows rider details, pickup/dropoff locations, and trip timer.",
+      "items": [
+        {
+          "label": "Google Maps",
+          "desc": "Launch turn-by-turn navigation directly."
+        },
+        {
+          "label": "Trip Stage",
+          "desc": "Indicates whether you are heading to pickup or on trip."
+        }
+      ]
+    },
+    "captainActiveTripActions": {
+      "title": "Trip Execution Actions",
+      "summary": "Step-by-step controls to manage the active trip.",
+      "items": [
+        {
+          "label": "Call / WhatsApp",
+          "desc": "Coordinate directly with the rider upon arrival."
+        },
+        {
+          "label": "Arrived / Start / Complete",
+          "desc": "Advance trip stages; completion unlocks near destination."
+        },
+        {
+          "label": "Cancel Trip",
+          "desc": "Use if the trip cannot be completed."
+        }
+      ]
+    },
+    "captainRatingModal": {
+      "title": "Rate Rider After Trip",
+      "summary": "Rate your trip experience to keep platform quality high.",
+      "items": [
+        {
+          "label": "Rating Criteria",
+          "desc": "Rate each criterion and add an optional comment."
+        },
+        {
+          "label": "Favorite / Block",
+          "desc": "Mark as favorite rider or block if necessary."
+        }
+      ]
+    },
+    "captainOfferConfirm": {
+      "title": "Confirm Offer & Wait Timer",
+      "summary": "Review your offered fare and set how many seconds to wait for the rider response.",
+      "items": [
+        {
+          "label": "Offered Fare",
+          "desc": "The final price shown to the rider for this trip."
+        },
+        {
+          "label": "Wait Duration (Seconds)",
+          "desc": "How long your offer stays active (e.g. 120s) before expiring."
+        },
+        {
+          "label": "Confirm & Submit Offer",
+          "desc": "Sends your offer to the rider (or after 3 minutes if below market)."
+        }
+      ]
+    },
+    "captainReferralCard": {
+      "title": "Advertiser Referral Link",
+      "summary": "Your personal link to invite riders and earn rewards.",
+      "items": [
+        {
+          "label": "Users Counter",
+          "desc": "Total riders who registered through your link."
+        },
+        {
+          "label": "Copy Link / Share on WhatsApp",
+          "desc": "Copy your link or share it directly via WhatsApp."
+        }
+      ]
+    }
   }
 }

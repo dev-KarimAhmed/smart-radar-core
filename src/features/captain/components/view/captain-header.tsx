@@ -10,6 +10,7 @@ import { getLandingPageUrl } from '@/lib/constants';
 import type { CaptainScreen } from '../../state/captain-state-machine';
 import { MarketStatusIndicator } from '../market-status-indicator';
 import { CaptainReferralCopyButton } from './captain-referral-copy-button';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 const styles = {
   headerCard: 'flex flex-col gap-2 rounded-2xl border border-emerald-500/20 bg-[#05080f] p-2 sm:p-2.5 shadow-xl',
@@ -122,6 +123,7 @@ export function CaptainHeader({
         </div>
 
         <div className={styles.actionsWrap}>
+          <CqmHelpButton topic="captainHeader" />
           <CaptainReferralCopyButton user={user} isArabic={isRtl} />
           <button
             type="button"

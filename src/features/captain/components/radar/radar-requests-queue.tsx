@@ -7,6 +7,7 @@ import { styles } from './radar-map.styles';
 import { StateCard, formatMinutes } from './radar-map.helpers';
 import { RadarRequestCard } from './radar-request-card';
 import type { RadarCopyType } from './radar-copy';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 interface RadarRequestsQueueProps {
   language: 'ar' | 'en';
@@ -84,11 +85,14 @@ export function RadarRequestsQueue({
               : `Broadcast Quota: ${formatMinutes(totalMinutes, language)}`}
           </span>
         </div>
-        {requests.length > 0 ? (
-          <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-xs font-black text-emerald-300">
-            {requests.length}
-          </span>
-        ) : null}
+        <div className="flex items-center gap-2">
+          {requests.length > 0 ? (
+            <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-xs font-black text-emerald-300">
+              {requests.length}
+            </span>
+          ) : null}
+          <CqmHelpButton topic="captainRadarQueue" size="xs" />
+        </div>
       </div>
 
       <div className={styles.style211_28}>

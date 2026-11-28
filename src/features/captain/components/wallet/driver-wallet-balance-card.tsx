@@ -14,6 +14,7 @@ import { toHoursMinutes } from '../../types/driver-wallet-types';
 import { resolveUserCurrency } from '@/shared/services/currency-label';
 import type { CaptainAdPackage } from '../../services/captain-ads-package';
 import { LaunchPackageFreeTrialBanner } from './launch-package-free-trial-banner';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 interface DriverWalletBalanceCardProps {
   user: User | null;
@@ -55,6 +56,7 @@ export function DriverWalletBalanceCard({
         isBalanceOpen ? 'p-5 sm:p-7 space-y-6' : 'p-4 sm:p-5'
       )}
     >
+      <CqmHelpButton topic="captainWalletBalance" size="xs" className="absolute top-3 end-3 z-20" />
       <div className="pointer-events-none absolute -left-20 -top-20 h-56 w-56 rounded-full bg-cyan-500/15 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-20 -right-20 h-56 w-56 rounded-full bg-emerald-500/15 blur-3xl" />
 

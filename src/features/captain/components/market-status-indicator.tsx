@@ -4,6 +4,7 @@ import React from 'react';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 import type { CaptainMarketIndicator } from '../hooks/use-captain-market-indicator';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 const styles = {
   banner:
@@ -149,6 +150,7 @@ export function MarketStatusIndicator({ indicator, size = 'full' }: MarketStatus
         <span className={cn(styles.bannerBadge, !isHigh && styles.bannerBadgeLow)}>
           {isHigh ? t('marketIndicatorHighShort') : t('marketIndicatorLowShort')}
         </span>
+        <CqmHelpButton topic="captainMarketIndicator" size="xs" />
       </div>
 
       <div className={styles.bannerStats}>

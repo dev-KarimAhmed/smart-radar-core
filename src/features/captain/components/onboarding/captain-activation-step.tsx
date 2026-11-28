@@ -2,6 +2,7 @@ import React from 'react';
 import { MailCheck, Mail, Clock, Check, Loader2, RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { maskEmail } from './captain-onboarding-types';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 interface CaptainActivationStepProps {
   confirmedEmail: string | null;
@@ -63,7 +64,8 @@ export function CaptainActivationStep({
       )}
 
       {/* 6-digit OTP Code Input Card */}
-      <div className="rounded-2xl border border-emerald-500/30 bg-black/50 p-4 space-y-3.5" dir={isArabic ? 'rtl' : 'ltr'}>
+      <div className="relative rounded-2xl border border-emerald-500/30 bg-black/50 p-4 space-y-3.5" dir={isArabic ? 'rtl' : 'ltr'}>
+        <CqmHelpButton topic="captainActivationStep" size="xs" className="absolute top-3 end-3" />
         <label className="block text-xs font-bold text-slate-200 text-center">
           {isArabic ? 'أدخل كود التفعيل المكون من 6 أرقام:' : 'Enter the 6-digit verification code:'}
         </label>

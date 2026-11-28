@@ -75,9 +75,9 @@ export async function verifySingleSession(params: {
   const lastSeenMs = lastSeenAt ? new Date(lastSeenAt).getTime() : 0;
   const secondsSinceLastSeen = lastSeenMs > 0 ? (Date.now() - lastSeenMs) / 1000 : 0;
 
-  // Active heartbeat is sent every 25s. If last seen was within 90s, the tab is still open and active!
-  // If last seen is older than 90s, the previous tab/device is considered inactive or closed.
-  if (lastSeenMs > 0 && secondsSinceLastSeen < 90) {
+  // Active heartbeat is sent every 15s. If last seen was within 45s, the tab is still open and active!
+  // If last seen is older than 45s, the previous tab/device is considered inactive or closed.
+  if (lastSeenMs > 0 && secondsSinceLastSeen < 45) {
     return {
       allowed: false,
       code: 'account_in_use',

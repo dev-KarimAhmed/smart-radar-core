@@ -5,6 +5,7 @@ import { History, User, Wallet } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 import type { CaptainScreen } from '../../state/captain-state-machine';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 const styles = {
   mobileBottomNavRoot: 'fixed bottom-0 left-0 right-0 z-40 border-t border-white/[0.08] bg-[#0A0F1D]/90 px-3 pb-safe pt-1.5 shadow-[0_-4px_30px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:hidden',
@@ -38,6 +39,7 @@ export function CaptainBottomNav({
 
   return (
     <div className={styles.mobileBottomNavRoot}>
+      <CqmHelpButton topic="captainBottomNav" size="xs" className="absolute top-1 end-1.5 z-10" />
       <nav className={styles.mobileBottomNavInner}>
         <BottomNavItem
           active={screen === 'WALLET'}

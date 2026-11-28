@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslations } from 'next-intl';
 import { Check, Pencil, X } from 'lucide-react';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 export const styles = {
   style244_1: "mx-auto max-w-5xl space-y-5 text-white",
@@ -100,12 +101,25 @@ export const styles = {
   tariffSectionHint: "mt-2 text-xs leading-5 text-slate-500",
 } as const;
 
-export function Panel({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
+export function Panel({
+  icon,
+  title,
+  helpTopic,
+  children,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  helpTopic?: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className={`${styles.style460_69} h-fit`}>
-      <div className={styles.style461_70}>
-        {icon}
-        <h2 className={styles.style463_71}>{title}</h2>
+      <div className="flex items-center justify-between gap-2">
+        <div className={styles.style461_70}>
+          {icon}
+          <h2 className={styles.style463_71}>{title}</h2>
+        </div>
+        {helpTopic ? <CqmHelpButton topic={helpTopic} size="xs" /> : null}
       </div>
       <div className={styles.style465_72}>{children}</div>
     </div>

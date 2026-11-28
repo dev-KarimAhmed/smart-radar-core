@@ -1,11 +1,13 @@
 import React from 'react';
 import { useTranslations } from 'next-intl';
 import { Loader2, Send } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { type PricingMode } from './bidding-pricing-selector';
 import { styles } from './bidding-offer-stepper-styles';
 import { BiddingFareCard } from './bidding-fare-card';
 import { BiddingSummaryCards } from './bidding-summary-cards';
 import { BiddingWarningsBlock } from './bidding-warnings-block';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 export interface BiddingOfferStepperProps {
   language: string;
@@ -96,7 +98,8 @@ export function BiddingOfferStepper({
   if (pricingMode === null) return null;
 
   return (
-    <div className={styles.container}>
+    <div className={cn(styles.container, 'relative')}>
+      <CqmHelpButton topic="captainBiddingStepper" size="xs" className="absolute top-2 end-2 z-10" />
       {/* 3-Box Grid: [الصق سعر التطبيق] | [السعر النهائي] | [مدة العرض] */}
       <div className={styles.biddingGrid}>
         <BiddingFareCard

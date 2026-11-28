@@ -37,7 +37,7 @@ export function DriverVehiclePanel({ state, language }: { state: any, language: 
   };
 
   return (
-    <Panel icon={<Car className={styles.style439_63} />} title={t('vehicle')}>
+    <Panel icon={<Car className={styles.style439_63} />} title={t('vehicle')} helpTopic="captainProfileVehicle">
       <EditableField
         label={t('plate')}
         value={firstString(vehiclePlate, t('notProvided'))}

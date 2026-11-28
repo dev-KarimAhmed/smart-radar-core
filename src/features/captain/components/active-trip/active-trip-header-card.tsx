@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils';
 import type { Trip, User } from '@/core/types';
 import type { CaptainTripStep } from '../../state/captain-state-machine';
 import { activeTripStyles as styles } from './active-trip-styles';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 interface ActiveTripHeaderCardProps {
   language: 'ar' | 'en';
@@ -68,7 +69,10 @@ export function ActiveTripHeaderCard({
                 : (language === 'ar' ? 'الرحلة جارية نحو الوجهة. انطلق بأمان وفق مسار الخريطة المعتمد.' : 'Trip is in progress. Drive safely to destination.')}
           </p>
         </div>
-        <span className={styles.style39_6}>{t(`steps.${step}`)}</span>
+        <div className="flex items-center gap-2 shrink-0">
+          <CqmHelpButton topic="captainActiveTripHeader" size="xs" />
+          <span className={styles.style39_6}>{t(`steps.${step}`)}</span>
+        </div>
       </div>
 
       <div className={cn(styles.style44_7, !hasRiderCallCard && 'md:grid-cols-1')}>

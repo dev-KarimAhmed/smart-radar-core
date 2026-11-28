@@ -3,6 +3,7 @@
 import React from 'react';
 import { MessageCircle, Phone, UserCheck } from 'lucide-react';
 import type { EffectiveFinancialDelegate } from '../../types/driver-wallet-types';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 interface DriverWalletDelegateCardProps {
   effectiveDelegate: EffectiveFinancialDelegate | null;
@@ -25,6 +26,7 @@ export function DriverWalletDelegateCard({
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-black text-white">{t('delegateTitle')}</h3>
+              <CqmHelpButton topic="captainWalletDelegate" size="xs" />
               {effectiveDelegate.areaBadge && (
                 <span className="text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
                   {effectiveDelegate.areaBadge}

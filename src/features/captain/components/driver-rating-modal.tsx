@@ -24,6 +24,7 @@ import {
 import { DriverRatingCriteria } from './rating/driver-rating-criteria';
 import { DriverRatingBlock } from './rating/driver-rating-block';
 import { setCaptainFavoriteRider, isCaptainFavoriteRider } from '@/features/referral/services/captain-referral';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 export type { CriterionVerdict, DriverRatingModalProps, RiderRatingKey };
 export { driverRatingModalCopy };
@@ -230,7 +231,10 @@ export function DriverRatingModal({
       >
         <DialogHeader className={cn(styles.headerRtl, isArabic ? styles.headerTextRtl : styles.headerTextLtr)}>
           <div>
-            <DialogTitle className={styles.title}>{copy.title}</DialogTitle>
+            <DialogTitle className={cn(styles.title, 'flex items-center gap-2')}>
+              <span>{copy.title}</span>
+              <CqmHelpButton topic="captainRatingModal" size="xs" />
+            </DialogTitle>
             <DialogDescription className={styles.description}>{copy.description}</DialogDescription>
           </div>
         </DialogHeader>

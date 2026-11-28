@@ -5,6 +5,7 @@ import { AlertTriangle, Clock, Loader2, WifiOff, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { CaptainCancelCooldownState } from '../../services/captain-cancel-cooldown';
 import { formatSecondsToMMSS } from '../../services/captain-cancel-cooldown';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 const styles = {
   activeTripBanner: 'flex items-center justify-between rounded-2xl border border-emerald-500/40 bg-emerald-950/90 p-3.5 shadow-lg backdrop-blur-md',
@@ -73,13 +74,16 @@ export function CaptainBanners({
             </span>
             <span>{direction === 'rtl' ? 'لديك رحلة نشطة جارية الآن' : 'Active trip in progress'}</span>
           </div>
-          <button
-            type="button"
-            onClick={onReturnToTrip}
-            className={styles.returnTripBtn}
-          >
-            {direction === 'rtl' ? 'العودة للرحلة' : 'Return to trip'}
-          </button>
+          <div className="flex items-center gap-2">
+            <CqmHelpButton topic="captainBannerActiveTrip" size="xs" />
+            <button
+              type="button"
+              onClick={onReturnToTrip}
+              className={styles.returnTripBtn}
+            >
+              {direction === 'rtl' ? 'العودة للرحلة' : 'Return to trip'}
+            </button>
+          </div>
         </div>
       ) : null}
 
@@ -103,25 +107,28 @@ export function CaptainBanners({
               </span>
             </div>
           </div>
-          {onCancelOffer ? (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                void onCancelOffer(pendingOfferRequestId);
-              }}
-              disabled={isCancellingOffer}
-              className={styles.cancelOfferBtn}
-              title={direction === 'rtl' ? 'إلغاء العرض والعودة للرادار' : 'Cancel offer and return to radar'}
-            >
-              {isCancellingOffer ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <X className="h-3.5 w-3.5 stroke-[2.5]" />
-              )}
-              <span>{direction === 'rtl' ? (isCancellingOffer ? 'جارٍ الإلغاء...' : 'إلغاء العرض') : (isCancellingOffer ? 'Cancelling...' : 'Cancel Offer')}</span>
-            </button>
-          ) : null}
+          <div className="flex items-center gap-2 shrink-0">
+            <CqmHelpButton topic="captainBannerPendingOffer" size="xs" />
+            {onCancelOffer ? (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  void onCancelOffer(pendingOfferRequestId);
+                }}
+                disabled={isCancellingOffer}
+                className={styles.cancelOfferBtn}
+                title={direction === 'rtl' ? 'إلغاء العرض والعودة للرادار' : 'Cancel offer and return to radar'}
+              >
+                {isCancellingOffer ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <X className="h-3.5 w-3.5 stroke-[2.5]" />
+                )}
+                <span>{direction === 'rtl' ? (isCancellingOffer ? 'جارٍ الإلغاء...' : 'إلغاء العرض') : (isCancellingOffer ? 'Cancelling...' : 'Cancel Offer')}</span>
+              </button>
+            ) : null}
+          </div>
         </div>
       ) : null}
 

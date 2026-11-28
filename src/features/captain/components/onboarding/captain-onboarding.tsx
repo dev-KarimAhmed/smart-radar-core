@@ -13,6 +13,7 @@ import { CaptainVehicleStep } from './captain-vehicle-step';
 import { CaptainActivationStep } from './captain-activation-step';
 import { styles } from './captain-onboarding-styles';
 import { useCaptainOnboarding } from './use-captain-onboarding';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 export function CaptainOnboarding() {
   const t = useTranslations('captainOnboarding');
@@ -72,7 +73,8 @@ export function CaptainOnboarding() {
       </button>
 
       <section className={styles.wrap}>
-        <div className={styles.card}>
+        <div className={cn(styles.card, 'relative')}>
+          <CqmHelpButton topic="captainOnboardingCard" className="absolute top-4 end-4 z-10" />
           <header className={styles.header}>
             <div className={styles.badge}>
               <ShieldCheck className={styles.badgeIcon} aria-hidden="true" />
