@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useAuth } from '@/features/auth/contract';
 import { RouteLoading } from '@/shared/components/layout/route-loading';
+import { WhatsAppGroupCoordinator } from '@/features/whatsapp-groups/contract';
 import { useTranslations } from 'next-intl';
 
 const CaptainWorkspace = dynamic(
@@ -35,7 +36,10 @@ export function CaptainRoute() {
       {loading ? (
         <RouteLoading label={tAuto('key_7588d11e')} />
       ) : user?.role === 'driver' ? (
-        <CaptainWorkspace />
+        <>
+          <WhatsAppGroupCoordinator />
+          <CaptainWorkspace />
+        </>
       ) : (
         <main className={styles.gate}>
           <section className={styles.gateCard}>

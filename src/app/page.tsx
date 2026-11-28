@@ -6,6 +6,7 @@ import { useAuth } from '@/features/auth/contract';
 import LoginPage from '@/features/auth/components/login-page';
 import { useLocale, useTranslations } from "next-intl";
 import { storePendingCaptainReferral, clearPendingCaptainReferral, removeReferralParamFromUrl } from '@/features/referral/services/captain-referral';
+import { capturePendingWhatsAppGroupFromUrl } from '@/features/whatsapp-groups/contract';
 
 const styles = {
   loadingRoot: 'flex h-dvh w-screen select-none flex-col items-center justify-center bg-[#0A0F1D] text-white/90',
@@ -48,6 +49,7 @@ export default function HomePage() {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
+      capturePendingWhatsAppGroupFromUrl();
       const hash = window.location.hash || '';
       const search = window.location.search || '';
 

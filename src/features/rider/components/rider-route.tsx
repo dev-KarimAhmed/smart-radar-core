@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useAuth } from '@/features/auth/contract';
 import { RouteLoading } from '@/shared/components/layout/route-loading';
+import { WhatsAppGroupCoordinator } from '@/features/whatsapp-groups/contract';
 import { useTranslations } from "next-intl";
 
 const LoginPage = dynamic(
@@ -39,7 +40,10 @@ export function RiderRoute() {
   return (
     <div className={styles.root} data-rider-route>
       {loading ? <RouteLoading fullscreen label={tAuto('key_7588d11e')} /> : user?.role === 'rider' ? (
-        <RiderWorkspace />
+        <>
+          <WhatsAppGroupCoordinator />
+          <RiderWorkspace />
+        </>
       ) : (
         <LoginPage />
       )}
