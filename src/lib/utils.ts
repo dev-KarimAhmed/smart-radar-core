@@ -26,7 +26,7 @@ export const handleAdAction = (actionUrl: string | undefined) => {
   }
 };
 
-export const PRODUCTION_DOMAIN = 'https://smart-radar-core-production-8d61.up.railway.app';
+export const PRODUCTION_DOMAIN = 'https://bynkcom.com';
 
 export function getAppOrigin(): string {
   if (typeof window !== 'undefined' && window.location && window.location.origin) {

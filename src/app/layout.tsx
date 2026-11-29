@@ -26,9 +26,31 @@ const styles = {
 } as const;
 
 
+function resolveProductionMetadataOrigin(): string {
+  const candidates = [
+    process.env.NEXT_PUBLIC_APP_URL,
+    process.env.APP_URL,
+    process.env.NEXT_PUBLIC_SITE_URL,
+    process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : undefined,
+  ];
+  for (const raw of candidates) {
+    const val = (raw || '').trim();
+    if (!val) continue;
+    try {
+      const url = new URL(/^https?:\/\//i.test(val) ? val : `https://${val}`);
+      if (!url.hostname.includes('localhost') && url.hostname !== '127.0.0.1') {
+        return url.origin;
+      }
+    } catch {}
+  }
+  return 'https://bynkcom.com';
+}
+
 export async function generateMetadata(): Promise<Metadata> {
   const tAuto = await getTranslations();
+  const origin = resolveProductionMetadataOrigin();
   return {
+    metadataBase: new URL(origin),
     title: tAuto('appTitle'),
     description: tAuto('appDescription'),
     manifest: '/manifest.json',

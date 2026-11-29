@@ -40,7 +40,7 @@ export function AdminLoginForm({
             dir="ltr"
             value={adminPhone}
             onChange={(e) => setAdminPhone(e.target.value)}
-            placeholder="+201551981922 أو +962..."
+            placeholder="+962790000000"
             className={cn(
               'bg-black/60 border-white/15 text-white h-10 rounded-xl text-xs',
               isAdminPhoneValid && '!border-emerald-500/70 focus-visible:!border-emerald-500 ring-1 ring-emerald-500/20',
