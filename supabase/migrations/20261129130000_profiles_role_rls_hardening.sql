@@ -5,7 +5,7 @@
 CREATE OR REPLACE FUNCTION public.protect_profiles_privileged_columns()
 RETURNS trigger
 LANGUAGE plpgsql
-SECURITY DEFINER
+SECURITY INVOKER
 SET search_path = public, pg_temp
 AS $$
 DECLARE
@@ -45,7 +45,7 @@ CREATE TRIGGER trg_protect_profiles_privileged_columns
 CREATE OR REPLACE FUNCTION public.protect_captain_profiles_verification()
 RETURNS trigger
 LANGUAGE plpgsql
-SECURITY DEFINER
+SECURITY INVOKER
 SET search_path = public, pg_temp
 AS $$
 DECLARE
