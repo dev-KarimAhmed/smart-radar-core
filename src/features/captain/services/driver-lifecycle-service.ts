@@ -7,22 +7,31 @@ export function isDriverStatus(value: unknown): value is DriverStatus {
   return value === 'active' || value === 'idle' || value === 'busy' || value === 'rating';
 }
 
-export async function setCaptainStatusRemotely(
+export interface SetCaptainStatusResult {
+  ok: boolean;
+  errorCode?: string;
+}
+
+export async function setCaptainStatusDetailed(
   uid: string,
   status: DriverStatus,
-): Promise<boolean> {
+): Promise<SetCaptainStatusResult> {
+  let lastErrorCode: string | undefined;
+
   // 1. First attempt native database RPC
   try {
     const { data: result, error } = await supabase.rpc('set_captain_status', { p_status: status });
     if (!error) {
       const returnedStatus = (result as { status?: unknown } | null)?.status;
       if (String(returnedStatus || '').toLowerCase() === status) {
-        return true;
+        return { ok: true };
       }
+    } else if (error.message) {
+      lastErrorCode = error.message;
     }
   } catch {}
 
-  // 2. If RPC fails or requires a bundle/minutes, fallback to server-side authoritative status setter
+  // 2. Fallback to server-side authoritative status endpoint
   try {
     const authSession = await supabase.auth.getSession();
     const token = authSession.data.session?.access_token;
@@ -36,11 +45,22 @@ export async function setCaptainStatusRemotely(
     });
     const json = await res.json();
     if (json?.success) {
-      return true;
+      return { ok: true };
+    }
+    if (typeof json?.error === 'string') {
+      lastErrorCode = json.error;
     }
   } catch {}
 
-  return false;
+  return { ok: false, errorCode: lastErrorCode };
+}
+
+export async function setCaptainStatusRemotely(
+  uid: string,
+  status: DriverStatus,
+): Promise<boolean> {
+  const result = await setCaptainStatusDetailed(uid, status);
+  return result.ok;
 }
 
 export async function updateCaptainProfileDoc(

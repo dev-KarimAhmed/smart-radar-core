@@ -7,7 +7,7 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/lib/supabase-client';
 import { addCaptainSovereignLog } from '@/lib/dexie-db';
 import {
-  setCaptainStatusRemotely,
+  setCaptainStatusDetailed,
   updateCaptainProfileDoc,
   type DriverStatus,
 } from '../services/driver-lifecycle-service';
@@ -46,13 +46,16 @@ export function useDriverLifecycle(user: User | null) {
     if (!user?.uid) return false;
 
     if (data.status) {
-      const isSuccess = await setCaptainStatusRemotely(user.uid, data.status);
+      const statusResult = await setCaptainStatusDetailed(user.uid, data.status);
 
-      if (!isSuccess) {
+      if (!statusResult.ok) {
+        const isEmptyBundle = statusResult.errorCode?.includes('captain_time_bundle_required');
         toast({
           variant: 'destructive',
-          title: t('statusUpdateFailed'),
-          description: t('statusUpdateFailedBody'),
+          title: isEmptyBundle ? 'نفد رصيد الساعات ⏱️' : t('statusUpdateFailed'),
+          description: isEmptyBundle
+            ? 'رصيد الدقائق أو الساعات لديك صفر. يرجى الشحن من المحفظة لتفعيل وضع متاح.'
+            : t('statusUpdateFailedBody'),
         });
         return false;
       }

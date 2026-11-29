@@ -54,14 +54,21 @@ export function useDriverTripSync({
     setHandshakeAt(null);
     selfCancelledTripId.current = null;
     clearPendingOffer();
-    setDriverStatus?.('active');
-    if (captainId) {
-      void (async () => {
-        try {
-          await supabase.rpc('set_captain_status', { p_status: 'active' });
-        } catch {}
-      })();
+    if (!captainId) {
+      setDriverStatus?.('idle');
+      return;
     }
+    void (async () => {
+      try {
+        const { data, error } = await supabase.rpc('set_captain_status', { p_status: 'active' });
+        const returnedStatus = String((data as { status?: unknown } | null)?.status || '').toLowerCase();
+        if (!error && returnedStatus === 'active') {
+          setDriverStatus?.('active');
+          return;
+        }
+      } catch {}
+      setDriverStatus?.('idle');
+    })();
   }, [captainId, clearPendingOffer, setDriverStatus]);
 
   const loadAcceptedRequest = useCallback(async (requestId: string) => {

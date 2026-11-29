@@ -32,6 +32,40 @@ export async function POST(req: Request) {
 
     const targetStatusUpper = requestedStatus.toUpperCase();
 
+    if (requestedStatus === 'active') {
+      try {
+        await grantNewCaptainWelcomeCredit(uid);
+      } catch {}
+
+      const { data: wallet } = await supabaseAdmin
+        .from('wallet_accounts')
+        .select('paid_minutes_remaining, bonus_minutes_remaining, time_bundle_expires_at')
+        .eq('profile_id', uid)
+        .maybeSingle();
+
+      const totalMinutes =
+        Math.max(0, Number(wallet?.paid_minutes_remaining || 0)) +
+        Math.max(0, Number(wallet?.bonus_minutes_remaining || 0));
+      const isExpired =
+        Boolean(wallet?.time_bundle_expires_at) &&
+        new Date(String(wallet?.time_bundle_expires_at)).getTime() <= Date.now();
+
+      if (totalMinutes <= 0 || isExpired) {
+        return NextResponse.json(
+          { success: false, error: 'captain_time_bundle_required' },
+          { status: 403 }
+        );
+      }
+
+      await supabaseAdmin
+        .from('wallet_accounts')
+        .update({
+          last_minute_tick_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        })
+        .eq('profile_id', uid);
+    }
+
     const { error: updateErr } = await supabaseAdmin
       .from('profiles')
       .update({
@@ -45,20 +79,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, error: 'status_update_failed' }, { status: 500 });
     }
 
-    if (requestedStatus === 'active') {
-      try {
-        await grantNewCaptainWelcomeCredit(uid);
-      } catch {}
-
-      const farFuture = new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString();
-      await supabaseAdmin
-        .from('wallet_accounts')
-        .update({
-          time_bundle_expires_at: farFuture,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('profile_id', uid);
-    } else if (requestedStatus === 'idle') {
+    if (requestedStatus === 'idle') {
       await supabaseAdmin
         .from('ride_offers')
         .update({ status: 'CANCELLED' })

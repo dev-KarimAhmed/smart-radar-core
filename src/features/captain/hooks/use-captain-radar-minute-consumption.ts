@@ -39,9 +39,14 @@ export function useCaptainRadarMinuteConsumption({
   const toastRef = React.useRef(toast);
   toastRef.current = toast;
 
-  const shouldTick = user?.role === 'driver' && driverStatus === 'active';
+  // Deduct continuously while captain has Available toggled ON (waiting on radar OR on a trip)
+  const isAvailableOrInTrip =
+    driverStatus === 'active' || driverStatus === 'busy' || driverStatus === 'rating';
+  const shouldTick = user?.role === 'driver' && isAvailableOrInTrip;
   const shouldTickRef = React.useRef(shouldTick);
   shouldTickRef.current = shouldTick;
+  const driverStatusRef = React.useRef(driverStatus);
+  driverStatusRef.current = driverStatus;
 
   // Stable tick — never changes identity, reads everything from refs.
   const tick = React.useCallback(async () => {
@@ -57,7 +62,30 @@ export function useCaptainRadarMinuteConsumption({
         return;
       }
 
-      // Consume tick is tracked, but captain remains active even with zero minutes/balance
+      const payload = data as {
+        has_active_bundle?: boolean;
+        on_active_trip?: boolean;
+        auto_deactivated?: boolean;
+      } | null;
+
+      if (payload && payload.has_active_bundle === false) {
+        const inTripNow =
+          Boolean(payload.on_active_trip) ||
+          driverStatusRef.current === 'busy' ||
+          driverStatusRef.current === 'rating';
+
+        if (!inTripNow) {
+          if (!exhaustedNotifiedRef.current) {
+            exhaustedNotifiedRef.current = true;
+            toastRef.current({
+              variant: 'destructive',
+              title: 'نفد رصيد الساعات ⏱️',
+              description: 'تم تحويل حالتك إلى غير متاح لانتهاء رصيد الدقائق. يرجى الشحن للمتابعة.',
+            });
+          }
+          onBundleExhaustedRef.current();
+        }
+      }
     } finally {
       inFlightRef.current = false;
     }
