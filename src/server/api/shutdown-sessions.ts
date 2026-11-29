@@ -11,30 +11,29 @@ export async function clearAllActiveSessionsOnShutdown(): Promise<number> {
   const adminClient = getServerSupabaseAdmin();
 
   const task = async (): Promise<number> => {
-    const { data, error } = await adminClient.auth.admin.listUsers({
-      page: 1,
-      perPage: 200,
-    });
+    const { data: profiles, error } = await adminClient
+      .from('profiles')
+      .select('id')
+      .order('created_at', { ascending: false })
+      .limit(50);
 
-    if (error || !data?.users?.length) {
+    if (error || !profiles?.length) {
       return 0;
     }
 
-    const activeUsers = data.users.filter((u) => Boolean(u.user_metadata?.active_device_id));
-    if (!activeUsers.length) {
-      return 0;
-    }
-
+    let cleared = 0;
     await Promise.allSettled(
-      activeUsers.map((user) =>
-        clearActiveSession({
-          adminClient,
-          userId: user.id,
-        })
-      )
+      profiles.map(async (row) => {
+        const userId = String(row.id);
+        const { data: authUser } = await adminClient.auth.admin.getUserById(userId);
+        if (authUser?.user?.user_metadata?.active_device_id) {
+          await clearActiveSession({ adminClient, userId });
+          cleared += 1;
+        }
+      })
     );
 
-    return activeUsers.length;
+    return cleared;
   };
 
   const timeout = new Promise<number>((resolve) =>

@@ -85,6 +85,21 @@ export function parseNotificationContent(
       const dynamicTitleOk = dynamicFromAr.matched && (dynamicFromAr.titleMatched ?? true);
       const dynamicDescOk = dynamicFromAr.matched && (dynamicFromAr.descriptionMatched ?? true);
 
+      // Privacy guard: strip any legacy referral rider name from stored <!--i18n--> payloads
+      const isReferralJoinNotice =
+        titleAr.includes('انضمام راكب جديد') ||
+        titleAr.includes('انضمام شخص جديد') ||
+        titleAr.includes('رابط الإحالة') ||
+        titleEn.toLowerCase().includes('new referral') ||
+        titleEn.toLowerCase().includes('via referral link');
+
+      if (isReferralJoinNotice && dynamicFromAr.matched) {
+        titleAr = dynamicFromAr.titleAr;
+        descriptionAr = dynamicFromAr.descriptionAr;
+        titleEn = dynamicFromAr.titleEn;
+        descriptionEn = dynamicFromAr.descriptionEn;
+      }
+
       // Repair broken legacy <!--i18n--> envelopes where Arabic was duplicated into title_en / body_en
       const titleEnIsMissingOrArabicCopy =
         !titleEn || (titleEn === titleAr && hasArabicScript(titleAr));

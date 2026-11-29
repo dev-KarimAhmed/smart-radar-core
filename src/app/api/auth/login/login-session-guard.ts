@@ -156,7 +156,7 @@ export async function claimActiveSession(params: {
     if (!force) {
       const metaDevice = meta.active_device_id ? String(meta.active_device_id).trim() : null;
       const metaLastSeenMs = meta.last_seen_at ? new Date(meta.last_seen_at).getTime() : 0;
-      const isMetaActive = metaDevice && (nowMs - metaLastSeenMs < 24 * 60 * 60 * 1000);
+      const isMetaActive = metaDevice && (nowMs - metaLastSeenMs < 45 * 1000);
 
       if (metaDevice && metaDevice !== cleanDevice && isMetaActive) {
         return { success: false, conflict: true, reason: 'metadata_conflict' };

@@ -134,15 +134,21 @@ test('resolveDynamicNotification translates English Management Notice to Arabic'
   assert.equal(parsedEn.description, "Please renew your driver's license or vehicle documents to avoid account suspension.");
 });
 
-test('resolveDynamicNotification translates Referral notifications', () => {
+test('resolveDynamicNotification translates Referral notifications without leaking rider info', () => {
   const item = {
     title: 'انضمام راكب جديد عبر رابط الإحالة 🎉',
     description: 'انضم الراكب (أحمد علي) عبر رابط الإحالة الخاص بك وتمت إضافته إلى قائمة الركاب المفضلين لديك.',
   };
 
+  const parsedAr = parseNotificationContent(item, true);
+  assert.equal(parsedAr.title, 'انضمام شخص جديد عبر رابط الإحالة 🎉');
+  assert.equal(parsedAr.description, 'لقد انضم شخص جديد إلى المنصة عبر رابط الإحالة الخاص بك بنجاح.');
+  assert.ok(!parsedAr.description.includes('أحمد علي'));
+
   const parsedEn = parseNotificationContent(item, false);
-  assert.equal(parsedEn.title, 'New Referral Rider Joined 🎉');
-  assert.equal(parsedEn.description, 'Rider (أحمد علي) joined via your referral link and was added to your favorite riders list.');
+  assert.equal(parsedEn.title, 'New User Joined via Referral Link 🎉');
+  assert.equal(parsedEn.description, 'A new person has joined the platform through your referral link.');
+  assert.ok(!parsedEn.description.includes('أحمد علي'));
 });
 
 test('resolveDynamicNotification translates Bynkcom welcome and legal log notifications', () => {

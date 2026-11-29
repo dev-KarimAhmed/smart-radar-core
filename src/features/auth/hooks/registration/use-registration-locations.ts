@@ -98,12 +98,10 @@ export function useRegistrationLocations({
   }, []);
 
   useEffect(() => {
-    if (authMode === 'login') {
+    if (authMode === 'login' && typeof window !== 'undefined' && window.location.pathname.includes('/login')) {
       clearPendingCaptainReferral();
       removeReferralParamFromUrl();
-      if (typeof window !== 'undefined') {
-        window.sessionStorage.removeItem('radar_newly_registered_referral');
-      }
+      window.sessionStorage.removeItem('radar_newly_registered_referral');
     }
   }, [authMode]);
 

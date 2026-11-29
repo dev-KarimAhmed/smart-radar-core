@@ -92,20 +92,19 @@ export function matchDynamicOnboardingNotification(
     };
   }
 
-  // 11. New Referral Rider Joined (Captain - Party emoji 🎉)
-  if (t.includes('انضمام راكب جديد') || t.includes('رابط الإحالة')) {
-    const riderMatch = d.match(/انضم الراكب\s*\((.+?)\)/);
-    const riderName = riderMatch ? riderMatch[1].trim() : '';
-
+  // 11. New Referral User Joined (Captain - Party emoji 🎉, privacy-safe: no personal info)
+  if (
+    t.includes('انضمام راكب جديد') ||
+    t.includes('انضمام شخص جديد') ||
+    t.includes('رابط الإحالة') ||
+    t.toLowerCase().includes('new referral') ||
+    t.toLowerCase().includes('via referral link')
+  ) {
     return {
-      titleAr: 'انضمام راكب جديد عبر رابط الإحالة 🎉',
-      descriptionAr: riderName
-        ? `انضم الراكب (${riderName}) عبر رابط الإحالة الخاص بك وتمت إضافته إلى قائمة الركاب المفضلين لديك.`
-        : 'انضم راكب جديد عبر رابط الإحالة الخاص بك وتمت إضافته إلى قائمة الركاب المفضلين لديك.',
-      titleEn: 'New Referral Rider Joined 🎉',
-      descriptionEn: riderName
-        ? `Rider (${riderName}) joined via your referral link and was added to your favorite riders list.`
-        : 'A new rider joined via your referral link and was added to your favorite riders list.',
+      titleAr: 'انضمام شخص جديد عبر رابط الإحالة 🎉',
+      descriptionAr: 'لقد انضم شخص جديد إلى المنصة عبر رابط الإحالة الخاص بك بنجاح.',
+      titleEn: 'New User Joined via Referral Link 🎉',
+      descriptionEn: 'A new person has joined the platform through your referral link.',
       matched: true,
     };
   }

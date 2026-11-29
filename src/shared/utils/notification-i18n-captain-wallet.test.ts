@@ -93,7 +93,7 @@ test('resolveDynamicNotification translates Captain Direct/Bulk & Wallet Receipt
   assert.equal(parsedAdminCaptainEn.descriptionNeedsTranslation, false);
 });
 
-test('parseNotificationContent handles bilingual EN text containing Arabic proper names without re-translating, and legal log combined label', () => {
+test('parseNotificationContent strips personal info from legacy referral notifications and handles legal log combined label', () => {
   const referralWithArName = encodeNotificationPayload(
     'انضمام راكب جديد عبر رابط الإحالة 🎉',
     'انضم الراكب (أحمد علي) عبر رابط الإحالة الخاص بك وتمت إضافته إلى قائمة الركاب المفضلين لديك.',
@@ -101,6 +101,9 @@ test('parseNotificationContent handles bilingual EN text containing Arabic prope
     'Rider (أحمد علي) joined via your referral link and was added to your favorite riders list.'
   );
   const refEn = parseNotificationContent(referralWithArName, false);
+  assert.equal(refEn.title, 'New User Joined via Referral Link 🎉');
+  assert.equal(refEn.description, 'A new person has joined the platform through your referral link.');
+  assert.ok(!refEn.description.includes('أحمد علي'));
   assert.equal(refEn.titleNeedsTranslation, false);
   assert.equal(refEn.descriptionNeedsTranslation, false);
 

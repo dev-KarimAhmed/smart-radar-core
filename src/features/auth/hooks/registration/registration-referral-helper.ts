@@ -14,7 +14,10 @@ export async function claimPendingRiderReferralIfNeeded(
     ? new URLSearchParams(window.location.search).get('ref') ||
       new URLSearchParams(window.location.search).get('captain')
     : null;
-  const refCode = (explicitRef || getPendingCaptainReferral() || queryRef || '').trim();
+  const sessionRef = typeof window !== 'undefined'
+    ? window.sessionStorage.getItem('radar_newly_registered_referral')
+    : null;
+  const refCode = (explicitRef || getPendingCaptainReferral() || sessionRef || queryRef || '').trim();
   if (targetRole !== 'rider' || !refCode) return;
 
   try {
