@@ -9,6 +9,10 @@ import { resolveAppOrigin } from '../../server/api/password-reset/password-reset
 import { handleTestResend } from '../../server/api/password-reset/password-reset-complete-handlers';
 import { handlePasswordResetRequest } from '../../server/api/password-reset/password-reset-request-handler';
 import { POST as translatePost } from '../../app/api/translate/route';
+import { GET as purgeCronGet } from '../../app/api/cron/purge-72h/route';
+import { GET as weeklyDigestGet } from '../../app/api/cron/weekly-digest/route';
+import { GET as captainAdsGet } from '../../app/api/captain/ads/route';
+import { POST as packageActivatePost } from '../../app/api/captain/package/activate/route';
 
 function createMockRes() {
   const res: any = {
@@ -42,7 +46,8 @@ async function run() {
   assert.equal(validatePasswordStrength('BynkRider@26').ok, true);
   assert.equal(validatePasswordStrength('safe long passphrase').ok, true);
 
-  assert.equal(validatePasswordStrength('BynkRider@26', { isAdmin: true }).ok, true);
+  assert.equal(validatePasswordStrength('AdminBynk#2026!!', { isAdmin: true }).ok, true);
+  assert.equal(validatePasswordStrength('BynkRider@26', { isAdmin: true }).ok, false);
   assert.equal(validatePasswordStrength('Short1!ab', { isAdmin: true }).ok, false);
   assert.equal(validatePasswordStrength('onlylettersadminpass', { isAdmin: true }).ok, false);
 
@@ -159,6 +164,23 @@ async function run() {
     })
   );
   assert.equal(bigBatchRes.status, 400);
+
+  // 9. F-013 / F-033 / F-022: Unauthenticated cron & captain ads & package activate rejected
+  const purgeUnauth = await purgeCronGet(new Request('http://127.0.0.1:3000/api/cron/purge-72h') as any);
+  assert.equal(purgeUnauth.status, 401);
+
+  const digestUnauth = await weeklyDigestGet(new Request('http://127.0.0.1:3000/api/cron/weekly-digest') as any);
+  assert.equal(digestUnauth.status, 401);
+
+  const adsUnauth = await captainAdsGet(
+    new Request('http://127.0.0.1:3000/api/captain/ads?captainId=70b4a26f-10ac-4888-8df6-c3a5ad824b8a')
+  );
+  assert.equal(adsUnauth.status, 401);
+
+  const pkgUnauth = await packageActivatePost(
+    new Request('http://127.0.0.1:3000/api/captain/package/activate', { method: 'POST' })
+  );
+  assert.equal(pkgUnauth.status, 401);
 
   console.log('security-phase2.test.ts passed');
 }

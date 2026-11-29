@@ -1,10 +1,20 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
+import { consumeRateLimit, getClientIp } from '@/shared/server/api-auth-guard';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
   try {
+    const ip = getClientIp(req);
+    const rate = consumeRateLimit(`early-launch:visit:${ip}`, 60, 60_000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { success: false, error: 'rate_limit_exceeded' },
+        { status: 429, headers: { 'Retry-After': String(rate.retryAfterSeconds) } }
+      );
+    }
+
     const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
     const shareCode = String(body?.shareCode || '').trim();
 

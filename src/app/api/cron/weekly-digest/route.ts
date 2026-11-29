@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
+import { isAuthorizedCronOrAdmin } from '@/shared/server/cron-auth';
 import {
   formatWeeklyDigestNotification,
   partitionCaptainsForLoadBalancing,
@@ -16,6 +17,14 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET(req: NextRequest) {
   try {
+    const authorized = await isAuthorizedCronOrAdmin(req);
+    if (!authorized) {
+      return NextResponse.json(
+        { success: false, error: 'unauthorized_cron_access' },
+        { status: 401 }
+      );
+    }
+
     // 1. Fetch active captains
     const { data: captains, error } = await supabaseAdmin
       .from('profiles')

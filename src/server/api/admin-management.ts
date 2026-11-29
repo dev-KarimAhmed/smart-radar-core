@@ -1,5 +1,6 @@
 import { Router, type Request } from 'express';
 import { requireRole } from './supabase-identity';
+import { validatePasswordStrength } from '../../shared/utils/password-policy';
 
 export const adminManagementRouter = Router();
 
@@ -56,8 +57,9 @@ adminManagementRouter.post('/admin/create-sub-admin', async (req: Request, res) 
     return res.status(400).json({ success: false, error: 'يرجى إدخال رقم هاتف صالح بصيغة دولية.' });
   }
 
-  if (!password || typeof password !== 'string' || password.length < 8) {
-    return res.status(400).json({ success: false, error: 'كلمة المرور يجب ألا تقل عن 8 خانات.' });
+  const adminPwCheck = validatePasswordStrength(password, { isAdmin: true, lang: 'ar' });
+  if (!adminPwCheck.ok) {
+    return res.status(400).json({ success: false, error: adminPwCheck.error });
   }
 
   const normalizedPhone = normalizePhone(phone);

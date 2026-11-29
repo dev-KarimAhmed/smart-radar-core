@@ -5,7 +5,7 @@
  */
 
 export const USER_MIN_PASSWORD_LENGTH = 8;
-export const ADMIN_MIN_PASSWORD_LENGTH = 12;
+export const ADMIN_MIN_PASSWORD_LENGTH = 16;
 export const MAX_PASSWORD_LENGTH = 128;
 
 const COMMON_WEAK_PASSWORDS = new Set([
@@ -110,8 +110,8 @@ export function validatePasswordStrength(
       return {
         ok: false,
         error: isAr
-          ? 'كلمة مرور المشرف يجب أن تحتوي على أحرف وأرقام معاً وبحد أدنى 12 حرفاً.'
-          : 'Admin password must be at least 12 characters and include both letters and numbers.',
+          ? `كلمة مرور المشرف يجب أن تحتوي على أحرف وأرقام معاً وبحد أدنى ${ADMIN_MIN_PASSWORD_LENGTH} حرفاً.`
+          : `Admin password must be at least ${ADMIN_MIN_PASSWORD_LENGTH} characters and include both letters and numbers.`,
       };
     }
     return { ok: true };

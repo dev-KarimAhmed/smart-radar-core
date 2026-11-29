@@ -14,6 +14,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, error: 'authentication_required' }, { status: 401 });
     }
 
+    if (caller.role !== 'CAPTAIN' && caller.role !== 'DRIVER') {
+      return NextResponse.json({ success: false, error: 'forbidden_captain_role_required' }, { status: 403 });
+    }
+
     const captainId = caller.id;
 
     // 1. Fetch captain profile details
