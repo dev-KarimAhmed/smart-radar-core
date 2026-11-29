@@ -18,13 +18,14 @@ export function DestinationAccuracyAccordion({ isArabic }: DestinationAccuracyAc
       {/* Top ambient glowing hairline */}
       <div className="pointer-events-none absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-rose-500/60 to-transparent" />
 
-      <button
-        type="button"
-        onClick={() => setIsAccordionOpen((prev) => !prev)}
-        className="group flex w-full items-center justify-between gap-2.5 px-3.5 py-2.5 transition-colors cursor-pointer select-none"
-      >
-        {/* Right side: Pulsing badge & full readable text */}
-        <div className="flex items-center gap-2.5 min-w-0 flex-1 text-start">
+      <div className="flex w-full items-center justify-between gap-2.5 px-3.5 py-2.5">
+        <button
+          type="button"
+          onClick={() => setIsAccordionOpen((prev) => !prev)}
+          aria-expanded={isAccordionOpen}
+          className="group flex min-w-0 flex-1 items-center gap-2.5 text-start transition-colors cursor-pointer select-none"
+        >
+          {/* Right side: Pulsing badge & full readable text */}
           <span className="relative flex h-2 w-2 shrink-0">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-rose-500" />
@@ -38,21 +39,27 @@ export function DestinationAccuracyAccordion({ isArabic }: DestinationAccuracyAc
           <span className="text-xs font-bold text-slate-200 group-hover:text-white transition-colors leading-snug">
             {isArabic ? 'دقة الإحداثيات 90% تجنباً للخلاف' : '90% GPS Accuracy Guidance'}
           </span>
-        </div>
+        </button>
 
         {/* Left side: Help + Squircle glowing chevron */}
         <div className="flex items-center gap-1.5 shrink-0">
           <CqmHelpButton topic="riderAccuracyGuidance" size="xs" />
-          <div className="flex h-6 w-6 items-center justify-center rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-300 transition-all duration-300 group-hover:border-rose-500/60 group-hover:bg-rose-500/20 group-hover:scale-105 shrink-0">
+          <button
+            type="button"
+            onClick={() => setIsAccordionOpen((prev) => !prev)}
+            aria-expanded={isAccordionOpen}
+            aria-label={isArabic ? 'تبديل تنبيه دقة الإحداثيات' : 'Toggle GPS accuracy guidance'}
+            className="flex h-6 w-6 items-center justify-center rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-300 transition-all duration-300 hover:border-rose-500/60 hover:bg-rose-500/20 hover:scale-105 shrink-0 cursor-pointer"
+          >
             <ChevronDown
               className={cn(
                 "h-3.5 w-3.5 transition-transform duration-300",
                 isAccordionOpen && "rotate-180"
               )}
             />
-          </div>
+          </button>
         </div>
-      </button>
+      </div>
 
       {isAccordionOpen && (
         <div className="border-t border-rose-500/20 bg-gradient-to-b from-[#1C091A]/80 via-[#0A0D1A]/90 to-[#040711] p-4 text-center space-y-2.5 animate-in fade-in slide-in-from-top-2 duration-200">
