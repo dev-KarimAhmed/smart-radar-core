@@ -1114,7 +1114,7 @@
     "sendReceipt": "Confirm & Submit Receipt",
     "selectPaymentChannel": "1. Choose Payment Channel",
     "amountAndReceipt": "2. Select Amount & Attach Receipt",
-    "rateLinkingNote": "Operating radar minutes are automatically deducted during the trip only.",
+    "rateLinkingNote": "Operating radar minutes are automatically deducted whenever Available mode is ON (both waiting and during trips).",
     "delegateTitle": "Pay Cash to Local Delegate",
     "delegateHint": "Prefer paying in cash? Contact your local accredited delegate to top up directly.",
     "delegateCall": "Phone Call",
@@ -5251,7 +5251,7 @@
       "items": [
         {
           "label": "Available Balance",
-          "desc": "Deducted only during active trips, never while waiting idle."
+          "desc": "Deducted continuously per minute whenever Available mode is ON (both while waiting and during active trips)."
         },
         {
           "label": "Hourly Rate",
