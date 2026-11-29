@@ -2,15 +2,31 @@ import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { sendAccountConfirmationEmail, resolveEmailLanguage } from '@/server/services/email-service';
-import { getAppOrigin } from '@/lib/utils';
+import { consumeRateLimit, getClientIp, getSafeAppOrigin } from '@/shared/server/api-auth-guard';
 import { isSaudiPhoneNumber, SAUDI_RESTRICTION_MESSAGES } from '@/core/logic/saudi-restriction';
+
+function genericResendMessage(lang: 'ar' | 'en'): string {
+  return lang === 'en'
+    ? 'If this account exists and requires confirmation, a new verification message has been sent to the registered email.'
+    : 'إذا كان الحساب مسجلاً وبانتظار التفعيل، فقد تم إرسال رسالة التأكيد إلى البريد الإلكتروني المسجل.';
+}
 
 export async function POST(req: Request) {
   try {
+    const ip = getClientIp(req);
+    const ipRate = consumeRateLimit(`resend:ip:${ip}`, 10, 15 * 60_000);
+    if (!ipRate.allowed) {
+      return NextResponse.json(
+        { success: false, error: 'محاولات كثيرة متتالية. يرجى المحاولة بعد قليل.' },
+        { status: 429, headers: { 'Retry-After': String(ipRate.retryAfterSeconds) } }
+      );
+    }
+
     const body = await req.json();
     const rawEmail = String(body.email || '').trim().toLowerCase();
     const rawPhone = String(body.phone || '').trim().replace(/[\s()-]/g, '');
     const providedUserId = String(body.userId || '').trim();
+    const reqLang: 'ar' | 'en' = body.lang === 'en' ? 'en' : 'ar';
 
     if (isSaudiPhoneNumber(rawPhone)) {
       return NextResponse.json(
@@ -23,6 +39,33 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { success: false, error: 'يرجى تقديم البريد الإلكتروني أو رقم الهاتف.' },
         { status: 400 }
+      );
+    }
+
+    const targetKey = providedUserId || rawPhone || rawEmail;
+    const cooldownRate = consumeRateLimit(`resend:cooldown:${targetKey}`, 1, 60_000);
+    if (!cooldownRate.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: reqLang === 'en'
+            ? `Please wait ${cooldownRate.retryAfterSeconds} seconds before requesting another email.`
+            : `يرجى الانتظار ${cooldownRate.retryAfterSeconds} ثانية قبل إعادة الإرسال.`,
+        },
+        { status: 429, headers: { 'Retry-After': String(cooldownRate.retryAfterSeconds) } }
+      );
+    }
+
+    const targetRate = consumeRateLimit(`resend:target:${targetKey}`, 3, 15 * 60_000);
+    if (!targetRate.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: reqLang === 'en'
+            ? 'Too many confirmation requests for this account. Please try again later.'
+            : 'تم تجاوز الحد المسموح لطلبات إعادة الإرسال. حاول لاحقاً.',
+        },
+        { status: 429, headers: { 'Retry-After': String(targetRate.retryAfterSeconds) } }
       );
     }
 
@@ -81,10 +124,10 @@ export async function POST(req: Request) {
     }
 
     if (!authUser) {
-      return NextResponse.json(
-        { success: false, error: 'لم يتم العثور على حساب مسجل بهذه البيانات.' },
-        { status: 404 }
-      );
+      return NextResponse.json({
+        success: true,
+        message: genericResendMessage(reqLang),
+      });
     }
 
     if (authUser.email) {
@@ -94,11 +137,10 @@ export async function POST(req: Request) {
       targetName = authUser.user_metadata.full_name;
     }
 
-    if (authUser.email_confirmed_at) {
+    if (!targetEmail || targetEmail.endsWith('@bynkcom.internal') || authUser.email_confirmed_at) {
       return NextResponse.json({
         success: true,
-        alreadyConfirmed: true,
-        message: 'بريدك الإلكتروني مؤكد ومفعل بالفعل! يمكنك تسجيل الدخول مباشرة.',
+        message: genericResendMessage(reqLang),
       });
     }
 
@@ -127,10 +169,8 @@ export async function POST(req: Request) {
       acceptLanguage: req.headers.get('accept-language'),
     });
 
-    // 3. Generate confirmation link
-    const reqOrigin = req.headers.get('origin') || req.headers.get('x-forwarded-host')
-      ? `${req.headers.get('x-forwarded-proto') || 'https'}://${req.headers.get('host')}`
-      : getAppOrigin();
+    // 3. Generate confirmation link using trusted origin allowlist
+    const reqOrigin = getSafeAppOrigin(req);
 
     const redirectTo = `${reqOrigin}/auth/confirm?lang=${lang}`;
 
@@ -170,14 +210,12 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       success: true,
-      message: lang === 'en'
-        ? 'A new 6-digit activation code has been sent to your email (valid for 15 minutes).'
-        : 'تم إرسال كود تفعيل جديد مكون من 6 أرقام إلى بريدك الإلكتروني (صالح لمدة 15 دقيقة).',
+      message: genericResendMessage(lang),
     });
   } catch (error: any) {
     console.error('[Resend-Confirmation API Error]:', error);
     return NextResponse.json(
-      { success: false, error: error?.message || 'حدث خطأ غير متوقع أثناء إعادة الإرسال.' },
+      { success: false, error: 'حدث خطأ غير متوقع أثناء إعادة الإرسال.' },
       { status: 500 }
     );
   }

@@ -10,6 +10,7 @@ import {
   UNRESTRICTED_GEO_SCOPE,
 } from '../lib/admin-permissions';
 import { createSubAdmin } from '../services/admins-management-service';
+import { validatePasswordStrength } from '@/shared/utils/password-policy';
 
 export function useAdminCreateForm({
   t,
@@ -70,8 +71,9 @@ export function useAdminCreateForm({
       setFormError(t('errPhone'));
       return;
     }
-    if (!password || password.length < 8) {
-      setFormError(t('errPassword'));
+    const adminPwCheck = validatePasswordStrength(password, { isAdmin: true, lang: 'ar' });
+    if (!adminPwCheck.ok) {
+      setFormError(adminPwCheck.error || t('errPassword'));
       return;
     }
     if (adminRank === 'ASSISTANT_ADMIN' && (allowedSectors.length === 0 || allowedPermissions.length === 0)) {

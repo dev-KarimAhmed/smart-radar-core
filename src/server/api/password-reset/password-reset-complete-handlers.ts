@@ -1,5 +1,7 @@
 import type { Request, Response } from 'express';
 import { getSenderFromEmail } from '../../services/email-service';
+import { requireRole } from '../supabase-identity';
+import { validatePasswordStrength } from '../../../shared/utils/password-policy';
 import {
   serviceConfig,
   serviceHeaders,
@@ -20,8 +22,9 @@ export async function handleCompletePasswordReset(req: Request, res: Response) {
   if (!token) {
     return res.status(400).json({ success: false, error: 'رمز الاسترجاع مطلوب.' });
   }
-  if (newPassword.length < MIN_PASSWORD_LENGTH) {
-    return res.status(400).json({ success: false, error: `كلمة المرور لازم تكون ${MIN_PASSWORD_LENGTH} أحرف على الأقل.` });
+  const pwCheck = validatePasswordStrength(newPassword, { lang: 'ar' });
+  if (!pwCheck.ok) {
+    return res.status(400).json({ success: false, error: pwCheck.error || `كلمة المرور لازم تكون ${MIN_PASSWORD_LENGTH} أحرف على الأقل.` });
   }
 
   try {
@@ -105,8 +108,9 @@ export async function handleRescuePasswordResetWithToken(req: Request, res: Resp
   if (!accessToken) {
     return res.status(400).json({ success: false, error: 'رمز الجلسة مفقود.' });
   }
-  if (newPassword.length < MIN_PASSWORD_LENGTH) {
-    return res.status(400).json({ success: false, error: `كلمة المرور لازم تكون ${MIN_PASSWORD_LENGTH} أحرف على الأقل.` });
+  const rescuePwCheck = validatePasswordStrength(newPassword, { lang: 'ar' });
+  if (!rescuePwCheck.ok) {
+    return res.status(400).json({ success: false, error: rescuePwCheck.error || `كلمة المرور لازم تكون ${MIN_PASSWORD_LENGTH} أحرف على الأقل.` });
   }
 
   try {
@@ -152,10 +156,19 @@ export async function handleRescuePasswordResetWithToken(req: Request, res: Resp
 }
 
 export async function handleTestResend(req: Request, res: Response) {
-  const to = String(req.body?.to || 'devkarimahmed@gmail.com').trim();
-  const apiKey = String(req.body?.apiKey || process.env.RESEND_API_KEY || '').trim();
+  const auth = await requireRole(req, ['ADMIN', 'OWNER']);
+  if (!auth.ok) {
+    return res.status(auth.status).json({ success: false, error: auth.error });
+  }
+
+  const to = String(req.body?.to || '').trim();
+  if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
+    return res.status(400).json({ success: false, error: 'Valid recipient email is required.' });
+  }
+
+  const apiKey = String(process.env.RESEND_API_KEY || '').trim();
   if (!apiKey || !apiKey.startsWith('re_')) {
-    return res.status(400).json({ success: false, error: 'Valid Resend API Key is required (starts with re_).' });
+    return res.status(503).json({ success: false, error: 'Resend service is not configured.' });
   }
 
   try {

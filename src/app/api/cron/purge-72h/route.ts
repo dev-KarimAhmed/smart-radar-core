@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { runSovereign72hPurge } from '@/server/cron/purge-72h-ledger';
+import { isAuthorizedCronOrAdmin } from '@/shared/server/cron-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,6 +11,14 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET(req: NextRequest) {
   try {
+    const authorized = await isAuthorizedCronOrAdmin(req);
+    if (!authorized) {
+      return NextResponse.json(
+        { success: false, error: 'unauthorized_cron_access' },
+        { status: 401 }
+      );
+    }
+
     const result = await runSovereign72hPurge();
     return NextResponse.json({
       success: true,
@@ -17,8 +26,9 @@ export async function GET(req: NextRequest) {
       data: result,
     });
   } catch (error: any) {
+    console.error('[Cron Purge 72h Error]:', error);
     return NextResponse.json(
-      { success: false, error: error?.message || 'Purge failed' },
+      { success: false, error: 'Purge failed' },
       { status: 500 }
     );
   }

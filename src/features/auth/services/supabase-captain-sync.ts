@@ -2,6 +2,7 @@ import type {
   CaptainProfileMetadata,
   RiderSupabaseSignUpInput,
 } from './supabase-auth-logic';
+import { validateUploadedBrowserFile } from '@/shared/utils/file-upload-validation';
 
 export interface CaptainSignUpInput extends Omit<RiderSupabaseSignUpInput, 'role' | 'captainProfile'> {
   captainProfile: CaptainProfileMetadata;
@@ -10,15 +11,19 @@ export interface CaptainSignUpInput extends Omit<RiderSupabaseSignUpInput, 'role
 }
 
 export async function uploadCaptainDocument(userId: string, file: File, kind: 'identity' | 'driving-license') {
+  const validation = await validateUploadedBrowserFile(file, 'image_or_pdf', 5 * 1024 * 1024);
+  if (!validation.ok || !validation.detectedMime || !validation.extension) {
+    throw new Error(validation.error || 'unsupported_document_file');
+  }
+
   const { supabase } = await import('@/lib/supabase-client');
-  const extension = file.name.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
   const token = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
     ? crypto.randomUUID()
     : `${Date.now()}`;
-  const path = `${userId}/${kind}-${token}.${extension}`;
+  const path = `${userId}/${kind}-${token}.${validation.extension}`;
   const { error } = await supabase.storage.from('captain-documents').upload(path, file, {
     upsert: true,
-    contentType: file.type || undefined,
+    contentType: validation.detectedMime,
   });
 
   if (error) throw error;
@@ -33,17 +38,22 @@ export async function syncCaptainProfileFromAuthUser(
   if (!authUser?.id) return;
 
   const metadata = authUser.user_metadata || {};
-  const role = String(metadata.role || '').toUpperCase();
   const metadataProfile = metadata.captain_profile;
   const captainProfile = explicitProfile || (
     metadataProfile && typeof metadataProfile === 'object'
       ? metadataProfile as CaptainProfileMetadata
       : undefined
   );
-
-  if (role !== 'CAPTAIN' || !captainProfile) return;
+  if (!captainProfile) return;
 
   const { supabase } = await import('@/lib/supabase-client');
+  const { data: profileRow } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', authUser.id)
+    .maybeSingle();
+  const authoritativeRole = String(profileRow?.role || '').toUpperCase();
+  if (authoritativeRole !== 'CAPTAIN' && authoritativeRole !== 'DRIVER') return;
   const identityPath = documents?.identityFile
     ? await uploadCaptainDocument(authUser.id, documents.identityFile, 'identity')
     : captainProfile.identity_url || null;

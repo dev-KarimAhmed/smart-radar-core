@@ -13,6 +13,11 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, error: 'authentication_required' }, { status: 401 });
     }
 
+    const callerRole = String(caller.role || '').toUpperCase();
+    if (callerRole !== 'CAPTAIN' && callerRole !== 'DRIVER') {
+      return NextResponse.json({ success: false, error: 'forbidden_captain_role_required' }, { status: 403 });
+    }
+
     const captainId = caller.id;
 
     // Fetch caller profile and captain vehicle details
@@ -23,6 +28,11 @@ export async function POST(req: Request) {
 
     if (!profile) {
       return NextResponse.json({ success: false, error: 'profile_not_found' }, { status: 404 });
+    }
+
+    const profileRole = String(profile.role || '').toUpperCase();
+    if (profileRole !== 'CAPTAIN' && profileRole !== 'DRIVER') {
+      return NextResponse.json({ success: false, error: 'forbidden_captain_role_required' }, { status: 403 });
     }
 
     const clientIp = req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || undefined;
@@ -75,7 +85,7 @@ export async function POST(req: Request) {
   } catch (err: any) {
     console.error('[Captain Contract Activate API Error]:', err);
     return NextResponse.json(
-      { success: false, error: err?.message || 'internal_activation_error' },
+      { success: false, error: 'internal_activation_error' },
       { status: 500 }
     );
   }

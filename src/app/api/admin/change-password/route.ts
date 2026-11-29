@@ -1,11 +1,21 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { verifyAdminCaller } from '@/lib/admin-auth-verifier';
+import { consumeRateLimit } from '@/shared/server/api-auth-guard';
+import { validatePasswordStrength } from '@/shared/utils/password-policy';
 
 export async function POST(req: Request) {
   const admin = await verifyAdminCaller(req);
   if (!admin) {
     return NextResponse.json({ success: false, error: 'غير مصرح: يجب تسجيل الدخول بحساب مشرف' }, { status: 401 });
+  }
+
+  const rate = consumeRateLimit(`admin:pwchange:${admin.id}`, 10, 15 * 60_000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { success: false, error: 'محاولات كثيرة متتالية لتغيير كلمة المرور. يرجى المحاولة لاحقاً.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSeconds) } }
+    );
   }
 
   let body: any;
@@ -16,8 +26,12 @@ export async function POST(req: Request) {
   }
 
   const { newPassword } = body || {};
-  if (!newPassword || typeof newPassword !== 'string' || newPassword.length < 6) {
-    return NextResponse.json({ success: false, error: 'كلمة المرور يجب ألا تقل عن 6 أحرف' }, { status: 400 });
+  const pwCheck = validatePasswordStrength(newPassword, { isAdmin: true, lang: 'ar' });
+  if (!pwCheck.ok) {
+    return NextResponse.json(
+      { success: false, error: pwCheck.error || 'كلمة مرور المشرف غير مستوفية لشروط القوة' },
+      { status: 400 }
+    );
   }
 
   try {

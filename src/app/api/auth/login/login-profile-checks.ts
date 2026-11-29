@@ -65,7 +65,8 @@ export function validateRoleAndStatus(params: {
     return { ok: false, status: 403, code: 'account_banned', error: 'هذا الحساب محظور من استخدام المنصة.' };
   }
 
-  const dbRole = String(profile?.role || user.user_metadata?.role || 'RIDER').toUpperCase();
+  // Authoritative role must come strictly from server-side public.profiles, never user_metadata
+  const dbRole = String(profile?.role || 'RIDER').toUpperCase();
   const isPrimaryOwner =
     user.id === PRIMARY_OWNER_ID ||
     PRIMARY_OWNER_PHONES.has(String(user.phone || '')) ||
@@ -84,9 +85,9 @@ export function validateRoleAndStatus(params: {
     if (dbRole !== expectedRole) {
       return {
         ok: false,
-        status: 403,
-        code: 'role_mismatch',
-        error: `role_mismatch:${dbRole}:${expectedRole}`,
+        status: 401,
+        code: 'invalid_credentials',
+        error: 'رقم الهاتف أو كلمة المرور غير صحيحة.',
       };
     }
   }

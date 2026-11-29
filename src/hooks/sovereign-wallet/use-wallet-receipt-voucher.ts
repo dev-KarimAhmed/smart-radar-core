@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import type { User } from '@/core/types';
 import { supabase } from '@/lib/supabase-client';
+import { validateUploadedBrowserFile } from '@/shared/utils/file-upload-validation';
 import type {
   SubmitWalletReceiptInput,
   DelegateChargeInput,
@@ -37,11 +38,15 @@ export function useWalletReceiptVoucher({
 
       setLoading(true);
       try {
-        const extension = input.receiptFile.name.split('.').pop()?.replace(/[^a-z0-9]/gi, '').toLowerCase() || 'jpg';
-        const receiptPath = `${userId}/${Date.now()}-${crypto.randomUUID()}.${extension}`;
+        const fileCheck = await validateUploadedBrowserFile(input.receiptFile, 'image_or_pdf', 5 * 1024 * 1024);
+        if (!fileCheck.ok || !fileCheck.detectedMime || !fileCheck.extension) {
+          toast({ variant: 'destructive', title: tAuto('invalidValue'), description: tAuto('failedToSubmitReceipt') });
+          return false;
+        }
+        const receiptPath = `${userId}/${Date.now()}-${crypto.randomUUID()}.${fileCheck.extension}`;
         const { error: uploadError } = await supabase.storage.from('receipts').upload(receiptPath, input.receiptFile, {
           cacheControl: '3600',
-          contentType: input.receiptFile.type || 'image/jpeg',
+          contentType: fileCheck.detectedMime,
           upsert: false,
         });
         if (uploadError) throw uploadError;

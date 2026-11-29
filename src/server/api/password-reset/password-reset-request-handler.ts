@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { resolveEmailLanguage } from '../../services/email-service';
 import { isSaudiPhoneNumber, SAUDI_RESTRICTION_MESSAGES } from '../../../core/logic/saudi-restriction';
+import { consumeRateLimit, getClientIp } from '../../../shared/server/api-auth-guard';
 import {
   serviceConfig,
   serviceHeaders,
@@ -11,10 +12,26 @@ import {
 import { findAuthUserByPhone, findAuthUserByEmail } from './password-reset-lookup';
 import { generateRecoveryLink, dispatchRecoveryEmail } from './password-reset-delivery';
 
+function buildGenericResetAcceptedMessage(lang: 'ar' | 'en'): string {
+  return lang === 'en'
+    ? 'If your phone number and email match a registered account, password recovery instructions have been sent to the registered email address.'
+    : 'إذا كانت البيانات المدخلة مطابقة لحساب مسجل، فسيتم إرسال تعليمات استعادة كلمة المرور إلى البريد الإلكتروني المسجل.';
+}
+
 export async function handlePasswordResetRequest(req: Request, res: Response) {
   const config = serviceConfig();
   if (!config) {
     return res.status(503).json({ success: false, error: 'خدمة استرجاع كلمة المرور غير متاحة حالياً.' });
+  }
+
+  const ip = getClientIp(req);
+  const ipRate = consumeRateLimit(`pwreset:ip:${ip}`, 10, 15 * 60_000);
+  if (!ipRate.allowed) {
+    res.setHeader('Retry-After', String(ipRate.retryAfterSeconds));
+    return res.status(429).json({
+      success: false,
+      error: 'محاولات كثيرة متتالية لاستعادة كلمة المرور. يرجى المحاولة بعد قليل.',
+    });
   }
 
   if (isSaudiPhoneNumber(req.body?.phone)) {
@@ -65,6 +82,35 @@ export async function handlePasswordResetRequest(req: Request, res: Response) {
     });
   }
 
+  const cooldownRate = consumeRateLimit(`pwreset:cooldown:${digits}`, 1, 60_000);
+  if (!cooldownRate.allowed) {
+    res.setHeader('Retry-After', String(cooldownRate.retryAfterSeconds));
+    return res.status(429).json({
+      success: false,
+      error: `يرجى الانتظار ${cooldownRate.retryAfterSeconds} ثانية قبل إرسال طلب جديد.`,
+    });
+  }
+
+  const accountRate = consumeRateLimit(`pwreset:acct:${digits}`, 3, 15 * 60_000);
+  if (!accountRate.allowed) {
+    res.setHeader('Retry-After', String(accountRate.retryAfterSeconds));
+    return res.status(429).json({
+      success: false,
+      error: 'تم تجاوز الحد المسموح لطلبات الاسترجاع لهذا الحساب. حاول لاحقاً.',
+    });
+  }
+
+  const cookieHeader = typeof req.headers.cookie === 'string' ? req.headers.cookie : null;
+  const customHeader = typeof req.headers['x-dashboard-language'] === 'string' ? req.headers['x-dashboard-language'] : null;
+  const acceptLanguage = typeof req.headers['accept-language'] === 'string' ? req.headers['accept-language'] : null;
+
+  const fallbackLang = resolveEmailLanguage({
+    explicitLang: req.body?.lang || req.body?.preferredLanguage,
+    cookieHeader,
+    customHeader,
+    acceptLanguage,
+  });
+
   try {
     // 1. Strict lookup by phone number — never fallback to search by email!
     const user = await findAuthUserByPhone(config, digits);
@@ -75,9 +121,10 @@ export async function handlePasswordResetRequest(req: Request, res: Response) {
         action: 'PASSWORD_RESET_ACCOUNT_NOT_FOUND',
         detail: { digits, claimedEmail },
       });
-      return res.status(404).json({
-        success: false,
-        error: 'لم يتم العثور على حساب مسجل برقم الهاتف هذا.',
+      return res.json({
+        success: true,
+        emailSent: true,
+        message: buildGenericResetAcceptedMessage(fallbackLang),
       });
     }
 
@@ -92,9 +139,10 @@ export async function handlePasswordResetRequest(req: Request, res: Response) {
         action: 'PASSWORD_RESET_EMAIL_MISMATCH_ANOTHER_ACCOUNT',
         detail: { digits, claimedEmail, registeredEmail, ownerId: emailOwner.id },
       });
-      return res.status(400).json({
-        success: false,
-        error: 'هذا البريد الإلكتروني غير مسجل لهذا الرقم.',
+      return res.json({
+        success: true,
+        emailSent: true,
+        message: buildGenericResetAcceptedMessage(fallbackLang),
       });
     }
 
@@ -105,17 +153,24 @@ export async function handlePasswordResetRequest(req: Request, res: Response) {
         action: 'PASSWORD_RESET_EMAIL_MISMATCH',
         detail: { digits, claimedEmail, registeredEmail },
       });
-      return res.status(400).json({
-        success: false,
-        error: 'هذا البريد الإلكتروني غير مسجل لهذا الرقم.',
+      return res.json({
+        success: true,
+        emailSent: true,
+        message: buildGenericResetAcceptedMessage(fallbackLang),
       });
     }
 
     // If the account has no registered email at all
     if (!registeredEmail) {
-      return res.status(400).json({
-        success: false,
-        error: 'هذا الحساب غير مرتبط ببريد إلكتروني. يرجى التواصل مع الدعم الفني عبر البريد (Bynkcominfo@gmail.com) لاستعادة كلمة المرور.',
+      await auditReset(config, {
+        profile_id: user.id,
+        action: 'PASSWORD_RESET_NO_REGISTERED_EMAIL',
+        detail: { digits },
+      });
+      return res.json({
+        success: true,
+        emailSent: true,
+        message: buildGenericResetAcceptedMessage(fallbackLang),
       });
     }
 
@@ -132,10 +187,6 @@ export async function handlePasswordResetRequest(req: Request, res: Response) {
     } catch (err) {
       console.warn('[password-reset] Failed to sync auth.users email:', err);
     }
-
-    const cookieHeader = typeof req.headers.cookie === 'string' ? req.headers.cookie : null;
-    const customHeader = typeof req.headers['x-dashboard-language'] === 'string' ? req.headers['x-dashboard-language'] : null;
-    const acceptLanguage = typeof req.headers['accept-language'] === 'string' ? req.headers['accept-language'] : null;
 
     const lang = resolveEmailLanguage({
       explicitLang: req.body?.lang || req.body?.preferredLanguage,
@@ -166,14 +217,10 @@ export async function handlePasswordResetRequest(req: Request, res: Response) {
       });
     }
 
-    const message = lang === 'en'
-      ? `A password reset link has been sent successfully to (${targetEmail}). Please check your inbox or spam folder.`
-      : `تم إرسال رابط استعادة كلمة المرور بنجاح إلى (${targetEmail}). يرجى فتح بريدك الإلكتروني (صندوق الوارد أو مجلد Spam) والضغط على الرابط لإعادة تعيين كلمة المرور.`;
-
     return res.json({
       success: true,
       emailSent: true,
-      message,
+      message: buildGenericResetAcceptedMessage(lang),
     });
   } catch (error) {
     console.error('[password-reset/request]', error);

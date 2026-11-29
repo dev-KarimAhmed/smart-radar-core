@@ -17,6 +17,8 @@ export function AdvertiserAdList({
   onDeleteAd,
   onExtendAd,
 }: AdvertiserAdListProps) {
+  const [confirmDeleteId, setConfirmDeleteId] = React.useState<string | null>(null);
+
   if (ads.length === 0) {
     return (
       <div className="rounded-2xl border border-white/10 bg-[#070b14] p-8 text-center text-slate-400 space-y-2">
@@ -88,15 +90,42 @@ export function AdvertiserAdList({
                   <Clock className="h-3 w-3 ml-1" />
                   تمديد 72 ساعة
                 </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => onDeleteAd(ad.id)}
-                  className="h-9 w-9 p-0 rounded-xl text-slate-500 hover:text-rose-400 hover:bg-rose-950/20"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+                {confirmDeleteId === ad.id ? (
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="destructive"
+                      onClick={() => {
+                        setConfirmDeleteId(null);
+                        onDeleteAd(ad.id);
+                      }}
+                      className="h-9 rounded-xl px-2.5 text-[11px] font-bold"
+                    >
+                      تأكيد الحذف؟
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setConfirmDeleteId(null)}
+                      className="h-9 rounded-xl px-2 text-[11px] text-slate-400"
+                    >
+                      إلغاء
+                    </Button>
+                  </div>
+                ) : (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setConfirmDeleteId(ad.id)}
+                    aria-label="حذف الإعلان"
+                    className="h-9 w-9 p-0 rounded-xl text-slate-500 hover:text-rose-400 hover:bg-rose-950/20"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                )}
               </div>
             </div>
           );

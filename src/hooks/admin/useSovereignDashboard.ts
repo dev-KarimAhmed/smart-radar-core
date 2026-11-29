@@ -98,9 +98,11 @@ export const useSovereignDashboard = () => {
     isProcessingRef.current = true;
     setIsProcessing(true);
     try {
+      const { getSupabaseAuthHeaders } = await import('@/shared/services/supabase-auth-headers');
+      const authHeaders = await getSupabaseAuthHeaders({ 'Content-Type': 'application/json' });
       const response = await fetch('/api/kill-switch', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders,
         body: JSON.stringify({ driverUid })
       });
       const data = await response.json();
@@ -136,9 +138,11 @@ export const useSovereignDashboard = () => {
     isProcessingRef.current = true;
     setIsProcessing(true);
     try {
+      const { getSupabaseAuthHeaders } = await import('@/shared/services/supabase-auth-headers');
+      const authHeaders = await getSupabaseAuthHeaders({ 'Content-Type': 'application/json' });
       const response = await fetch('/api/revive-driver', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders,
         body: JSON.stringify({ driverUid })
       });
       const data = await response.json();

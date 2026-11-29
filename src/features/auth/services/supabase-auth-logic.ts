@@ -1,4 +1,5 @@
 import { isSaudiPhoneNumber, SAUDI_RESTRICTION_MESSAGES } from '@/core/logic/saudi-restriction';
+import { validatePasswordStrength } from '@/shared/utils/password-policy';
 import {
   RiderSupabaseSignUpInput,
   RiderAuthMetadata,
@@ -20,7 +21,11 @@ export function normalizeInternationalPhone(phone: string) {
   return cleaned;
 }
 
-export function validatePhoneAndPassword(phone: string, password: string) {
+export function validatePhoneAndPassword(
+  phone: string,
+  password: string,
+  options: { enforceStrongPassword?: boolean } = {}
+) {
   const normalizedPhone = normalizeInternationalPhone(phone);
 
   if (isSaudiPhoneNumber(normalizedPhone) || isSaudiPhoneNumber(phone)) {
@@ -37,7 +42,15 @@ export function validatePhoneAndPassword(phone: string, password: string) {
     };
   }
 
-  if (password.length < 6) {
+  if (options.enforceStrongPassword) {
+    const pwCheck = validatePasswordStrength(password, { lang: 'ar' });
+    if (!pwCheck.ok) {
+      return {
+        ok: false as const,
+        message: pwCheck.error || 'كلمة المرور ضعيفة.',
+      };
+    }
+  } else if (password.length < 6) {
     return {
       ok: false as const,
       message: 'كلمة المرور ضعيفة. يجب ألا تقل عن 6 أحرف.',

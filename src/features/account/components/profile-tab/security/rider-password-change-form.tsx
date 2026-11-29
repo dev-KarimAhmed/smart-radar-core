@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { CheckCircle2, Eye, EyeOff, Loader2, ShieldCheck } from 'lucide-react';
 import { supabase } from '@/lib/supabase-client';
 import { useToast } from '@/hooks/use-toast';
+import { validatePasswordStrength } from '@/shared/utils/password-policy';
 import { MIN_PASSWORD_LENGTH } from './rider-security-copy';
 
 interface RiderPasswordChangeFormProps {
@@ -41,8 +42,9 @@ export function RiderPasswordChangeForm({ t, isArabic }: RiderPasswordChangeForm
     setPasswordSuccess('');
     setPasswordError('');
 
-    if (newPassword.length < MIN_PASSWORD_LENGTH) {
-      setPasswordError(t.tooShortError);
+    const pwCheck = validatePasswordStrength(newPassword, { lang: 'ar' });
+    if (!pwCheck.ok) {
+      setPasswordError(pwCheck.error || t.tooShortError);
       return;
     }
 

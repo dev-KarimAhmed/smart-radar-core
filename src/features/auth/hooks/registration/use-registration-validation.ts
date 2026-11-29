@@ -4,6 +4,7 @@ import { useCallback } from 'react';
 import { supabase } from '@/lib/supabase-client';
 import { useToast } from '@/hooks/use-toast';
 import { normalizePhoneForCountry } from '../../utils/registration-helpers';
+import { validatePasswordStrength } from '@/shared/utils/password-policy';
 import type { SupabaseCountryRow } from '../use-supabase-countries';
 import type { SupabaseGovernorateRow, SupabaseDistrictRow } from '../use-supabase-locations';
 import type { AuthMode, PersonalRegistrationState } from '../../types/registration-context-types';
@@ -93,11 +94,14 @@ export function useRegistrationValidation({
         return null;
       }
 
-      if (authPassword.length < 6) {
+      const passwordCheck = validatePasswordStrength(authPassword, {
+        lang: lang === 'en' ? 'en' : 'ar',
+      });
+      if (!passwordCheck.ok) {
         toast({
           variant: 'destructive',
           title: tAuto('key_e1da8e5b'),
-          description: lang === 'ar' ? 'كلمة المرور ضعيفة. يجب ألا تقل عن 6 أحرف.' : 'Password must be at least 6 characters.',
+          description: passwordCheck.error || (lang === 'ar' ? 'كلمة المرور ضعيفة.' : 'Weak password.'),
         });
         return null;
       }

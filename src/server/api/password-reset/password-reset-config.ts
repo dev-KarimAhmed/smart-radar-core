@@ -1,8 +1,10 @@
 import crypto from 'crypto';
 import type { Request } from 'express';
+import { getSafeAppOrigin } from '../../../shared/server/api-auth-guard';
+import { USER_MIN_PASSWORD_LENGTH } from '../../../shared/utils/password-policy';
 
 export const TOKEN_TTL_MINUTES = 30;
-export const MIN_PASSWORD_LENGTH = 8;
+export const MIN_PASSWORD_LENGTH = USER_MIN_PASSWORD_LENGTH;
 
 export interface ServiceConfig {
   url: string;
@@ -65,28 +67,5 @@ export async function auditReset(
 }
 
 export function resolveAppOrigin(req: Request): string {
-  const originHeader = req.headers['origin'];
-  if (typeof originHeader === 'string' && originHeader.startsWith('http')) {
-    return originHeader.replace(/\/$/, '');
-  }
-
-  const refererHeader = req.headers['referer'];
-  if (typeof refererHeader === 'string' && refererHeader.startsWith('http')) {
-    try {
-      const url = new URL(refererHeader);
-      return url.origin;
-    } catch {
-      // ignore
-    }
-  }
-
-  const fwdHost = req.headers['x-forwarded-host'];
-  const host = typeof fwdHost === 'string' ? fwdHost.split(',')[0].trim() : String(req.headers.host || '');
-  if (host) {
-    const fwdProto = req.headers['x-forwarded-proto'];
-    const proto = typeof fwdProto === 'string' ? fwdProto.split(',')[0].trim() : (host.includes('localhost') ? 'http' : 'https');
-    return `${proto}://${host}`;
-  }
-
-  return process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, '') || 'https://bynkcom.com';
+  return getSafeAppOrigin(req);
 }

@@ -24,6 +24,10 @@ export function clearSupabaseSessionCache() {
   if (typeof window === 'undefined') return;
   localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
   sessionStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+  localStorage.removeItem('radar_sovereign_mock_user');
+  sessionStorage.removeItem('radar_sovereign_mock_user');
+  localStorage.removeItem('radar_admin_active_id');
+  sessionStorage.removeItem('radar_admin_active_id');
   clearSupabaseAuthStorage();
 }
 

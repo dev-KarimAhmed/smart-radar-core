@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { randomBytes } from 'crypto';
 import { supabaseAdmin } from '@/lib/supabase-admin';
+import { consumeRateLimit, getClientIp } from '@/shared/server/api-auth-guard';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,18 +15,27 @@ function generateShareCode(cardType: CardType): string {
 
 export async function POST(req: Request) {
   try {
+    const ip = getClientIp(req);
+    const rate = consumeRateLimit(`early-launch:reg:${ip}`, 10, 15 * 60_000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { success: false, error: 'rate_limit_exceeded' },
+        { status: 429, headers: { 'Retry-After': String(rate.retryAfterSeconds) } }
+      );
+    }
+
     const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
     if (!body) {
       return NextResponse.json({ success: false, error: 'invalid_payload' }, { status: 400 });
     }
 
     const cardType = String(body.cardType || '').toUpperCase() as CardType;
-    const entityOrCategory = String(body.entityOrCategory || '').trim();
-    const specialty = String(body.specialty || '').trim();
-    const phone = String(body.phone || '').trim();
-    const country = String(body.country || '').trim();
-    const governorate = String(body.governorate || '').trim();
-    const district = String(body.district || '').trim();
+    const entityOrCategory = String(body.entityOrCategory || '').trim().slice(0, 120);
+    const specialty = String(body.specialty || '').trim().slice(0, 120);
+    const phone = String(body.phone || '').trim().slice(0, 32);
+    const country = String(body.country || '').trim().slice(0, 80);
+    const governorate = String(body.governorate || '').trim().slice(0, 80);
+    const district = String(body.district || '').trim().slice(0, 80);
 
     if (cardType !== 'COMMERCIAL' && cardType !== 'CRAFTS') {
       return NextResponse.json({ success: false, error: 'invalid_card_type' }, { status: 400 });
@@ -56,8 +66,9 @@ export async function POST(req: Request) {
       .single();
 
     if (error) {
+      console.error('[Early Launch Register DB Error]:', error);
       return NextResponse.json(
-        { success: false, error: error.message || 'save_failed' },
+        { success: false, error: 'save_failed' },
         { status: 500 },
       );
     }
@@ -73,8 +84,9 @@ export async function POST(req: Request) {
       },
     });
   } catch (err) {
+    console.error('[Early Launch Register API Error]:', err);
     return NextResponse.json(
-      { success: false, error: err instanceof Error ? err.message : 'unexpected_error' },
+      { success: false, error: 'unexpected_error' },
       { status: 500 },
     );
   }

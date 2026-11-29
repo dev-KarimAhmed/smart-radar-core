@@ -45,9 +45,11 @@ export function GapCommuteCard({
 
     setIsProcessing(true);
     try {
+      const { getSupabaseAuthHeaders } = await import('@/shared/services/supabase-auth-headers');
+      const authHeaders = await getSupabaseAuthHeaders({ 'Content-Type': 'application/json' });
       const response = await fetch('/api/commute-driver', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders,
         body: JSON.stringify({ driverUid: targetDriver.uid, targetDistrict })
       });
       const data = await response.json();

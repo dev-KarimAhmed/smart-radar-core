@@ -4,6 +4,10 @@ import {
   type DetectedEnvironment,
   getDetectedEnvironment,
 } from './permissions-types';
+import {
+  requestBrowserLocation,
+  requestBrowserClipboard,
+} from './permissions-requests';
 
 export function usePermissionsManager() {
   const [mounted, setMounted] = useState(false);
@@ -14,7 +18,14 @@ export function usePermissionsManager() {
   const [isRequestingClipboard, setIsRequestingClipboard] = useState(false);
   const [isSecureContext, setIsSecureContext] = useState(true);
   const [showInstructions, setShowInstructions] = useState(false);
-  const [hasUserDismissed, setHasUserDismissed] = useState(false);
+  const [hasUserDismissed, setHasUserDismissed] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.sessionStorage.getItem('radar_permissions_dismissed') === '1';
+    } catch {
+      return false;
+    }
+  });
   const [isChecking, setIsChecking] = useState(false);
   const [detectedEnv, setDetectedEnv] = useState<DetectedEnvironment>('other');
 
@@ -31,6 +42,7 @@ export function usePermissionsManager() {
     setIsSecureContext(secure);
 
     // 1. Geolocation Check via Permissions API
+    let queriedGeoState: PermissionCheckStatus | null = null;
     if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
       setLocationStatus('denied');
       setIsOpen(true);
@@ -38,8 +50,9 @@ export function usePermissionsManager() {
       try {
         const geoPerm = await navigator.permissions.query({ name: 'geolocation' });
         const state = geoPerm.state as PermissionCheckStatus;
+        queriedGeoState = state;
         setLocationStatus(state);
-        if (state === 'denied') {
+        if (state === 'denied' && !hasUserDismissed) {
           setIsOpen(true);
         }
         geoPerm.onchange = () => {
@@ -54,8 +67,13 @@ export function usePermissionsManager() {
       }
     }
 
-    // Direct active check using getCurrentPosition:
-    if (typeof navigator !== 'undefined' && navigator.geolocation) {
+    // Only verify hardware fix passively when browser permission is already granted;
+    // avoid triggering an unsolicited geolocation prompt on every page load (F-006).
+    if (
+      typeof navigator !== 'undefined' &&
+      navigator.geolocation &&
+      queriedGeoState === 'granted'
+    ) {
       navigator.geolocation.getCurrentPosition(
         () => {
           setLocationStatus('granted');
@@ -67,6 +85,8 @@ export function usePermissionsManager() {
         },
         { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
       );
+    } else if (queriedGeoState === null && typeof navigator !== 'undefined' && navigator.geolocation) {
+      setLocationStatus('prompt');
     }
 
     // 2. Clipboard Check
@@ -93,69 +113,17 @@ export function usePermissionsManager() {
   }, []);
 
   const requestLocation = () => {
-    if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      setLocationStatus('denied');
-      return;
-    }
-
-    setIsRequestingLocation(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setLocationStatus('granted');
-        setIsRequestingLocation(false);
-        if (typeof window !== 'undefined') {
-          try {
-            const loc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-            window.localStorage.setItem('radar_last_known_gps', JSON.stringify(loc));
-            window.localStorage.setItem('smart_radar_last_known_location', JSON.stringify(loc));
-          } catch {}
-          window.dispatchEvent(new CustomEvent('system-location-granted'));
-          window.dispatchEvent(new CustomEvent('request-live-location'));
-        }
-      },
-      (err) => {
-        if (err.code === err.PERMISSION_DENIED) {
-          setIsRequestingLocation(false);
-          setLocationStatus('denied');
-        } else {
-          navigator.geolocation.getCurrentPosition(
-            () => {
-              setLocationStatus('granted');
-              setIsRequestingLocation(false);
-              if (typeof window !== 'undefined') {
-                window.dispatchEvent(new CustomEvent('system-location-granted'));
-                window.dispatchEvent(new CustomEvent('request-live-location'));
-              }
-            },
-            (err2) => {
-              setIsRequestingLocation(false);
-              if (err2.code === err2.PERMISSION_DENIED) {
-                setLocationStatus('denied');
-              }
-            },
-            { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
-          );
-        }
-      },
-      { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
-    );
+    requestBrowserLocation({
+      onStatus: setLocationStatus,
+      onLoading: setIsRequestingLocation,
+    });
   };
 
   const requestClipboard = async () => {
-    if (typeof navigator === 'undefined' || !navigator.clipboard?.readText) {
-      setClipboardStatus('denied');
-      return;
-    }
-
-    setIsRequestingClipboard(true);
-    try {
-      await navigator.clipboard.readText();
-      setClipboardStatus('granted');
-    } catch {
-      setClipboardStatus('denied');
-    } finally {
-      setIsRequestingClipboard(false);
-    }
+    await requestBrowserClipboard({
+      onStatus: setClipboardStatus,
+      onLoading: setIsRequestingClipboard,
+    });
   };
 
   const handleRecheck = useCallback(async () => {
@@ -218,6 +186,9 @@ export function usePermissionsManager() {
   const dismissModal = () => {
     setHasUserDismissed(true);
     setIsOpen(false);
+    try {
+      window.sessionStorage.setItem('radar_permissions_dismissed', '1');
+    } catch {}
   };
 
   const allGranted = locationStatus === 'granted' && clipboardStatus === 'granted';
