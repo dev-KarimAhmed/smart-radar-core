@@ -92,7 +92,7 @@ export function HistoryFilterBar({
   activityUnreadCount,
   hasActivityUnread,
 }: HistoryFilterBarProps) {
-  const { tripUnreadCount, hasTripUnread } = useNotifications();
+  const { tripUnreadCount, hasTripUnread, legalUnreadCount, hasLegalUnread } = useNotifications();
   const count = activityUnreadCount ?? tripUnreadCount;
   const hasUnread = hasActivityUnread ?? hasTripUnread;
 
@@ -136,6 +136,11 @@ export function HistoryFilterBar({
               {cat.key === 'activity' && hasUnread && count > 0 && (
                 <span className="absolute -top-1.5 ltr:-right-1.5 rtl:-left-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-black text-white shadow-[0_0_8px_rgba(244,63,94,0.6)] animate-pulse ring-1 ring-[#0A0F1D] z-10">
                   {count > 99 ? '99+' : count}
+                </span>
+              )}
+              {cat.key === 'legal' && hasLegalUnread && legalUnreadCount > 0 && (
+                <span className="absolute -top-1.5 ltr:-right-1.5 rtl:-left-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-black text-slate-950 shadow-[0_0_8px_rgba(245,158,11,0.6)] animate-pulse ring-1 ring-[#0A0F1D] z-10">
+                  {legalUnreadCount > 99 ? '99+' : legalUnreadCount}
                 </span>
               )}
             </button>

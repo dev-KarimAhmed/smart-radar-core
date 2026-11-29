@@ -30,8 +30,23 @@ export function isAdminNotification(item: { type?: string }): boolean {
   );
 }
 
-export function isTripOrSystemNotification(item: { type?: string }): boolean {
-  return !isAdminNotification(item);
+export function isLegalNotification(item: { type?: string; title?: string; description?: string }): boolean {
+  if (!item) return false;
+  const t = String(item.type || '').toLowerCase();
+  if (t === 'legal' || t === 'legal_declaration') return true;
+  const title = String(item.title || '').toLowerCase();
+  const desc = String(item.description || '').toLowerCase();
+  return (
+    title.includes('إقرار قانوني') ||
+    title.includes('السجل القانوني') ||
+    title.includes('electronic legal') ||
+    title.includes('legal declaration') ||
+    desc.includes('إقرار قانوني إلكتروني')
+  );
+}
+
+export function isTripOrSystemNotification(item: { type?: string; title?: string; description?: string }): boolean {
+  return !isAdminNotification(item) && !isLegalNotification(item);
 }
 
 export function getNotificationStorageKey(userId: string | null): string | null {

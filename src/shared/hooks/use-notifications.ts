@@ -6,6 +6,7 @@ import { useToast } from '@/hooks/use-toast';
 import {
   type AppNotification,
   isAdminNotification,
+  isLegalNotification,
   isTripOrSystemNotification,
 } from '../services/notifications/notification-types';
 import {
@@ -136,10 +137,14 @@ export function useNotifications(explicitUserId?: string | null) {
   const hasUnread = unreadCount > 0;
 
   const adminNotifications = notifications.filter(isAdminNotification);
+  const legalNotifications = notifications.filter(isLegalNotification);
   const tripNotifications = notifications.filter(isTripOrSystemNotification);
 
   const adminUnreadCount = adminNotifications.filter((n) => !n.read).length;
   const hasAdminUnread = adminUnreadCount > 0;
+
+  const legalUnreadCount = legalNotifications.filter((n) => !n.read).length;
+  const hasLegalUnread = legalUnreadCount > 0;
 
   const tripUnreadCount = tripNotifications.filter((n) => !n.read).length;
   const hasTripUnread = tripUnreadCount > 0;
@@ -151,6 +156,9 @@ export function useNotifications(explicitUserId?: string | null) {
     adminNotifications,
     adminUnreadCount,
     hasAdminUnread,
+    legalNotifications,
+    legalUnreadCount,
+    hasLegalUnread,
     tripNotifications,
     tripUnreadCount,
     hasTripUnread,

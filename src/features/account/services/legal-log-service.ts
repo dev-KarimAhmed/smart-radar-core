@@ -14,8 +14,11 @@ export interface LegalDeclarationRecord {
   preciseTime: string; // HH:mm:ss.SSS - YYYY/MM/DD
   ipAddress?: string;
   fieldsChanged?: string[];
+  declarationVersion?: string;
   status: 'CONFIRMED' | 'VERIFIED';
 }
+
+export const CURRENT_LEGAL_DECLARATION_VERSION = 'V1.0';
 
 export const LEGAL_DECLARATION_TEXT =
   'انت المسؤول عن صحة ومصداقية كافة البيانات المدخلة الشخصية والمهنية ولا تتحمل شبكة بينكم أي مسؤولية قانونية عن أي خلل او عدم مطابقة في مصداقيتها ...';
@@ -52,14 +55,41 @@ export function getStoredLegalDeclarations(userId?: string | null): LegalDeclara
   }
 }
 
+export function findAcceptedLegalDeclaration(
+  userId?: string | null,
+  actionType: string = 'CAPTAIN_CONTRACT_ACTIVATION',
+  version: string = CURRENT_LEGAL_DECLARATION_VERSION,
+): LegalDeclarationRecord | null {
+  const existing = getStoredLegalDeclarations(userId);
+  return (
+    existing.find(
+      (r) =>
+        r.actionType === actionType &&
+        (r.declarationVersion || CURRENT_LEGAL_DECLARATION_VERSION) === version
+    ) || null
+  );
+}
+
 export async function recordLegalDeclaration(params: {
   userId: string;
   userSerialId?: string;
   actionType: 'NEW_ACCOUNT' | 'PROFILE_UPDATE' | 'VEHICLE_UPDATE' | 'CAPTAIN_CONTRACT_ACTIVATION' | string;
   actionLabel?: string;
   fieldsChanged?: string[];
+  declarationVersion?: string;
+  oncePerVersion?: boolean;
   isArabic?: boolean;
 }): Promise<LegalDeclarationRecord> {
+  const version = params.declarationVersion || CURRENT_LEGAL_DECLARATION_VERSION;
+  const shouldDeduplicate =
+    params.oncePerVersion ?? params.actionType === 'CAPTAIN_CONTRACT_ACTIVATION';
+
+  if (shouldDeduplicate) {
+    const alreadyAccepted = findAcceptedLegalDeclaration(params.userId, params.actionType, version);
+    if (alreadyAccepted) {
+      return alreadyAccepted;
+    }
+  }
   const now = new Date();
   const timestamp = now.getTime();
   const isArabic = params.isArabic ?? true;
@@ -86,6 +116,7 @@ export async function recordLegalDeclaration(params: {
     timestamp,
     preciseTime: formatPreciseTimestamp(now, isArabic),
     fieldsChanged: params.fieldsChanged,
+    declarationVersion: version,
     status: 'CONFIRMED',
   };
 
@@ -138,7 +169,7 @@ export async function recordLegalDeclaration(params: {
       user_id: params.userId,
       title: encodedAudit.title,
       description: encodedAudit.description,
-      type: 'info',
+      type: 'legal',
       is_read: false,
     });
   } catch (e) {

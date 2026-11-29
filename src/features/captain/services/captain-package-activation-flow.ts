@@ -34,6 +34,7 @@ export async function executeCaptainPackageActivation({
       actionLabel: isArabic
         ? 'توثيق وثيقة الكابتن وتفعيل الباقة'
         : 'Captain Contract Activation',
+      oncePerVersion: true,
       isArabic,
     });
   } catch (err) {

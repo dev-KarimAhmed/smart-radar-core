@@ -2,9 +2,10 @@
 
 import React, { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { ChevronDown, FileCheck2, ShieldAlert } from 'lucide-react';
+import { Bell, ChevronDown, FileCheck2, ShieldAlert } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/use-auth';
+import { useNotifications } from '@/shared/hooks/use-notifications';
 import {
   getStoredLegalDeclarations,
   type LegalDeclarationRecord,
@@ -23,8 +24,19 @@ export * from './legal/legal-declaration-card';
 
 export function HistoryLegalDeclarations({ isArabic = true }: HistoryLegalDeclarationsProps) {
   const { user } = useAuth();
+  const { legalNotifications, legalUnreadCount, hasLegalUnread, markAsRead } = useNotifications(user?.uid);
   const [declarations, setDeclarations] = useState<LegalDeclarationRecord[]>([]);
   const [isExpanded, setIsExpanded] = useState(false);
+
+  const handleToggleExpand = () => {
+    const next = !isExpanded;
+    setIsExpanded(next);
+    if (next && hasLegalUnread) {
+      for (const n of legalNotifications) {
+        if (!n.read) void markAsRead(n.id);
+      }
+    }
+  };
 
   useEffect(() => {
     if (!user?.uid) return;
@@ -74,11 +86,11 @@ export function HistoryLegalDeclarations({ isArabic = true }: HistoryLegalDeclar
         <div
           role="button"
           tabIndex={0}
-          onClick={() => setIsExpanded(!isExpanded)}
+          onClick={handleToggleExpand}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
-              setIsExpanded(!isExpanded);
+              handleToggleExpand();
             }
           }}
           className={styles.headerButton}
@@ -110,6 +122,12 @@ export function HistoryLegalDeclarations({ isArabic = true }: HistoryLegalDeclar
               </CardDescription>
 
               <div className={styles.actionsGroup}>
+                {hasLegalUnread && legalUnreadCount > 0 && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/50 bg-amber-500/20 px-2 py-0.5 text-[11px] font-black text-amber-300 animate-pulse">
+                    <Bell className="h-3 w-3" />
+                    <span>{legalUnreadCount}</span>
+                  </span>
+                )}
                 <span className={styles.countBadge}>
                   {declarations.length} {isArabic ? 'إقرار موثق' : 'verified deeds'}
                 </span>

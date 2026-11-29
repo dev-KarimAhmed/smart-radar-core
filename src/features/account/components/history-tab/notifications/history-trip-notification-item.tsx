@@ -77,7 +77,12 @@ export function HistoryTripNotificationItem({
   return (
     <div
       onClick={handleClick}
-      className={cn(styles.itemCard, !item.read && 'border-[#14B8A6]/40 bg-[#14B8A6]/5')}
+      className={cn(
+        styles.itemCard,
+        !item.read
+          ? 'border-[#14B8A6]/50 bg-[#14B8A6]/18 border-s-4 border-s-[#14F5D5] shadow-md shadow-[#14B8A6]/10 cursor-pointer'
+          : 'opacity-75 cursor-pointer'
+      )}
     >
       <div className={styles.itemHeader}>
         <div className="flex items-center gap-2">
