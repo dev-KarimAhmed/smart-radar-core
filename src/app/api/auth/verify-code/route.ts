@@ -214,7 +214,7 @@ export async function POST(req: Request) {
   } catch (error: any) {
     console.error('[Verify Code Error]:', error);
     return NextResponse.json(
-      { success: false, error: error?.message || 'حدث خطأ غير متوقع أثناء التحقق من الكود.' },
+      { success: false, error: 'حدث خطأ غير متوقع أثناء التحقق من الكود.' },
       { status: 500 }
     );
   }

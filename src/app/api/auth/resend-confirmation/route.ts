@@ -215,7 +215,7 @@ export async function POST(req: Request) {
   } catch (error: any) {
     console.error('[Resend-Confirmation API Error]:', error);
     return NextResponse.json(
-      { success: false, error: error?.message || 'حدث خطأ غير متوقع أثناء إعادة الإرسال.' },
+      { success: false, error: 'حدث خطأ غير متوقع أثناء إعادة الإرسال.' },
       { status: 500 }
     );
   }

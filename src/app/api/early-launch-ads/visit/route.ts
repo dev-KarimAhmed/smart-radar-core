@@ -42,13 +42,15 @@ export async function POST(req: Request) {
         return NextResponse.json({ success: true, visitorCount: nextCount });
       }
 
-      return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+      console.warn('[Early Launch Visit RPC fallback error]:', error);
+      return NextResponse.json({ success: false, error: 'visit_update_failed' }, { status: 500 });
     }
 
     return NextResponse.json({ success: true, visitorCount: Number(data ?? 0) });
   } catch (err) {
+    console.error('[Early Launch Visit API Error]:', err);
     return NextResponse.json(
-      { success: false, error: err instanceof Error ? err.message : 'unexpected_error' },
+      { success: false, error: 'unexpected_error' },
       { status: 500 },
     );
   }

@@ -26,8 +26,9 @@ export async function GET(req: NextRequest) {
       data: result,
     });
   } catch (error: any) {
+    console.error('[Cron Purge 72h Error]:', error);
     return NextResponse.json(
-      { success: false, error: error?.message || 'Purge failed' },
+      { success: false, error: 'Purge failed' },
       { status: 500 }
     );
   }

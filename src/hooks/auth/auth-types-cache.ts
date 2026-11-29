@@ -144,8 +144,26 @@ export function purgeTransientFrontendCache(): void {
   try {
     for (let i = window.localStorage.length - 1; i >= 0; i--) {
       const key = window.localStorage.key(i);
-      if (key && (key.startsWith('radar_user_notifications_') || key === 'radar_user_notifications_v1')) {
+      if (
+        key &&
+        (key.startsWith('radar_user_notifications_') ||
+          key === 'radar_user_notifications_v1' ||
+          key.startsWith('cached_captain_ads_') ||
+          key.startsWith('radar_preferred_captain_'))
+      ) {
         window.localStorage.removeItem(key);
+      }
+    }
+  } catch {}
+
+  try {
+    for (let i = window.sessionStorage.length - 1; i >= 0; i--) {
+      const key = window.sessionStorage.key(i);
+      if (
+        key &&
+        (key.startsWith('cached_captain_ads_') || key.startsWith('radar_preferred_captain_'))
+      ) {
+        window.sessionStorage.removeItem(key);
       }
     }
   } catch {}

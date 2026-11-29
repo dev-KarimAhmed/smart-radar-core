@@ -98,6 +98,6 @@ export async function POST(req: Request) {
     });
   } catch (err: any) {
     console.error('[Package Activation API] Error:', err);
-    return NextResponse.json({ success: false, error: err?.message || 'internal_error' }, { status: 500 });
+    return NextResponse.json({ success: false, error: 'internal_error' }, { status: 500 });
   }
 }

@@ -66,8 +66,9 @@ export async function POST(req: Request) {
       .single();
 
     if (error) {
+      console.error('[Early Launch Register DB Error]:', error);
       return NextResponse.json(
-        { success: false, error: error.message || 'save_failed' },
+        { success: false, error: 'save_failed' },
         { status: 500 },
       );
     }
@@ -83,8 +84,9 @@ export async function POST(req: Request) {
       },
     });
   } catch (err) {
+    console.error('[Early Launch Register API Error]:', err);
     return NextResponse.json(
-      { success: false, error: err instanceof Error ? err.message : 'unexpected_error' },
+      { success: false, error: 'unexpected_error' },
       { status: 500 },
     );
   }

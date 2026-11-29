@@ -133,8 +133,9 @@ export async function POST(req: Request) {
         );
       }
 
+      console.error('[Registration API Create User Error]:', createErr);
       return NextResponse.json(
-        { success: false, error: createErr.message || 'فشل إنشاء الحساب في النظام.' },
+        { success: false, error: 'فشل إنشاء الحساب في النظام. يرجى مراجعة البيانات المدخلة.' },
         { status: 400 }
       );
     }
@@ -226,7 +227,7 @@ export async function POST(req: Request) {
   } catch (error: any) {
     console.error('[Registration API Error]:', error);
     return NextResponse.json(
-      { success: false, error: error?.message || 'حدث خطأ غير متوقع أثناء إنشاء الحساب.' },
+      { success: false, error: 'حدث خطأ غير متوقع أثناء إنشاء الحساب.' },
       { status: 500 }
     );
   }

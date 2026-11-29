@@ -62,11 +62,9 @@ export async function GET(req: NextRequest) {
       samplePreview,
     });
   } catch (error: any) {
-    if (process.env.NODE_ENV !== 'production') {
-      console.warn('[Weekly Digest Cron] execution warning:', error);
-    }
+    console.error('[Weekly Digest Cron] execution error:', error);
     return NextResponse.json(
-      { success: false, error: error?.message || 'Weekly digest scheduling failed' },
+      { success: false, error: 'Weekly digest scheduling failed' },
       { status: 500 }
     );
   }

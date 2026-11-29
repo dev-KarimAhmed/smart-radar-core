@@ -57,18 +57,20 @@ export async function POST(req: Request) {
       );
     }
 
+    const maxAttemptsForAccount = expectedRole === 'ADMIN' ? 5 : 8;
+    const phoneLimit = consumeRateLimit(`login:phone:${normalizedPhone}`, maxAttemptsForAccount, 15 * 60 * 1000);
+    if (!phoneLimit.allowed) {
+      console.warn(`[Security][Auth] Rate limit triggered on login for role=${expectedRole || 'ANY'} ip=${clientIp}`);
+      return NextResponse.json(
+        { success: false, code: 'rate_limit_exceeded', error: 'تم تجاوز محاولات تسجيل الدخول لهذا الرقم مؤقتاً. يرجى الانتظار.' },
+        { status: 429, headers: { 'Retry-After': String(phoneLimit.retryAfterSeconds) } },
+      );
+    }
+
     if (password.length < 6 || password.length > 128) {
       return NextResponse.json(
         { success: false, code: 'invalid_credentials', error: 'رقم الهاتف أو كلمة المرور غير صحيحة.' },
         { status: 401 },
-      );
-    }
-
-    const phoneLimit = consumeRateLimit(`login:phone:${normalizedPhone}`, 8, 15 * 60 * 1000);
-    if (!phoneLimit.allowed) {
-      return NextResponse.json(
-        { success: false, code: 'rate_limit_exceeded', error: 'تم تجاوز محاولات تسجيل الدخول لهذا الرقم مؤقتاً. يرجى الانتظار.' },
-        { status: 429, headers: { 'Retry-After': String(phoneLimit.retryAfterSeconds) } },
       );
     }
 
@@ -111,6 +113,9 @@ export async function POST(req: Request) {
     }
 
     if (signInRes.error || !signInRes.data?.user || !signInRes.data?.session) {
+      if (expectedRole === 'ADMIN') {
+        console.warn(`[Security][Auth] Failed admin login attempt from ip=${clientIp}`);
+      }
       return NextResponse.json(
         { success: false, code: 'invalid_credentials', error: 'رقم الهاتف أو كلمة المرور غير صحيحة.' },
         { status: 401 },

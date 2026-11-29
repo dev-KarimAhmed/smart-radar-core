@@ -53,6 +53,18 @@ async function startServer() {
   const app = express();
   const PORT = 3000;
 
+  app.disable('x-powered-by');
+  app.use((_req, res, nextFn) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), payment=(), usb=(), geolocation=(self)');
+    if (process.env.NODE_ENV === 'production') {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+    nextFn();
+  });
+
   const rateLimitMap = new Map<string, { timestamps: number[] }>();
   const LIMIT_WINDOW_MS = 60 * 1000;
   const MAX_REQUESTS_PER_WINDOW = 30;
@@ -101,20 +113,9 @@ async function startServer() {
   app.use('/api/password-reset', rateLimiterMiddleware);
   app.use('/api', passwordResetRouter);
 
-  app.get('/api/health', (req, res) => {
-    const memory = process.memoryUsage();
-    return res.json({
-      status: 'healthy',
-      system: 'Sovereign Radar Core',
-      serverTime: new Date().toISOString(),
-      uptime: `${Math.floor(process.uptime())}s`,
-      securityShield: 'Active (Protocol 88)',
-      diagnostics: {
-        heapUsed: `${Math.round(memory.heapUsed / 1024 / 1024)} MB`,
-        heapTotal: `${Math.round(memory.heapTotal / 1024 / 1024)} MB`,
-        rss: `${Math.round(memory.rss / 1024 / 1024)} MB`,
-      },
-    });
+  app.get('/api/health', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.json({ status: 'healthy' });
   });
 
   const activeBackendLocks = new Set<string>();

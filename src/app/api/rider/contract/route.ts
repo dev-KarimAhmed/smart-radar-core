@@ -147,6 +147,6 @@ export async function GET(req: Request) {
     });
   } catch (err: any) {
     console.error('Rider contract API error:', err);
-    return NextResponse.json({ success: false, error: err?.message || 'internal_error' }, { status: 500 });
+    return NextResponse.json({ success: false, error: 'internal_error' }, { status: 500 });
   }
 }

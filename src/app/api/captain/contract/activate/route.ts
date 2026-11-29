@@ -85,7 +85,7 @@ export async function POST(req: Request) {
   } catch (err: any) {
     console.error('[Captain Contract Activate API Error]:', err);
     return NextResponse.json(
-      { success: false, error: err?.message || 'internal_activation_error' },
+      { success: false, error: 'internal_activation_error' },
       { status: 500 }
     );
   }
