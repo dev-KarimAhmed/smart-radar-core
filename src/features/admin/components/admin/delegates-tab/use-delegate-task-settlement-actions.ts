@@ -71,9 +71,11 @@ export function useDelegateTaskSettlementActions({
 
   const handleCloseTask = async (taskId: string) => {
     try {
+      const { getSupabaseAuthHeaders } = await import('@/shared/services/supabase-auth-headers');
+      const authHeaders = await getSupabaseAuthHeaders({ 'Content-Type': 'application/json' });
       const response = await fetch('/api/delegate-task-transition', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders,
         body: JSON.stringify({
           taskId,
           targetStatus: 'closed',
@@ -155,9 +157,12 @@ export function useDelegateTaskSettlementActions({
       const adminIdentity = user?.uid || 'SYSTEM_SOVEREIGN_ADMIN';
       const idToken = (user as any)?.token || null;
 
+      const { getSupabaseAuthHeaders } = await import('@/shared/services/supabase-auth-headers');
+      const authHeaders = await getSupabaseAuthHeaders({ 'Content-Type': 'application/json' });
+
       const response = await fetch('/api/reconcile-and-sign', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders,
         body: JSON.stringify({
           delegateId: id,
           actorRole: 'admin',

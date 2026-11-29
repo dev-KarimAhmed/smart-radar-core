@@ -97,8 +97,9 @@ export async function claimActiveSession(params: {
   userId: string;
   deviceId: string;
   force?: boolean;
+  sessionId?: string | null;
 }): Promise<ClaimResult> {
-  const { adminClient, userId, deviceId, force } = params;
+  const { adminClient, userId, deviceId, force, sessionId } = params;
   if (!deviceId || !userId) return { success: true };
 
   const nowMs = Date.now();
@@ -168,6 +169,7 @@ export async function claimActiveSession(params: {
         ...meta,
         active_device_id: cleanDevice,
         last_seen_at: nowIso,
+        ...(sessionId ? { active_session_id: sessionId } : {}),
       },
     });
   } catch (err) {
@@ -200,6 +202,7 @@ export async function clearActiveSession(params: {
           ...existingMeta,
           active_device_id: null,
           last_seen_at: null,
+          active_session_id: null,
         },
       });
     } catch {}

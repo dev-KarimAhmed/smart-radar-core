@@ -3,6 +3,7 @@ import { isSaudiPhoneNumber, SAUDI_RESTRICTION_MESSAGES } from '@/core/logic/sau
 import {
   consumeRateLimit,
   createEphemeralSupabaseAnonClient,
+  extractJwtSessionId,
   getClientIp,
   getServerSupabaseAdmin,
 } from '@/shared/server/api-auth-guard';
@@ -121,6 +122,7 @@ export async function POST(req: Request) {
     // Email confirmation verification
     const emailCheck = await checkEmailConfirmation({ adminClient, user, normalizedPhone });
     if (!emailCheck.ok) {
+      await adminClient.auth.admin.signOut(session.access_token, 'local').catch(() => {});
       return NextResponse.json(
         { success: false, ...emailCheck.responsePayload },
         { status: 403 },
@@ -139,6 +141,7 @@ export async function POST(req: Request) {
     // gets a role/credentials rejection rather than an "account in use" takeover prompt.
     const roleCheck = validateRoleAndStatus({ profile, user, expectedRole });
     if (!roleCheck.ok) {
+      await adminClient.auth.admin.signOut(session.access_token, 'local').catch(() => {});
       return NextResponse.json(
         { success: false, code: roleCheck.code, error: roleCheck.error },
         { status: roleCheck.status },
@@ -155,6 +158,7 @@ export async function POST(req: Request) {
     });
 
     if (!forceTakeover && !sessionCheck.allowed) {
+      await adminClient.auth.admin.signOut(session.access_token, 'local').catch(() => {});
       return NextResponse.json(
         {
           success: false,
@@ -165,16 +169,20 @@ export async function POST(req: Request) {
       );
     }
 
-    // 2. Atomically claim active session (CAS prevents concurrent same-second race)
+    const newSessionId = extractJwtSessionId(session.access_token);
+
+    // 3. Atomically claim active session (CAS prevents concurrent same-second race)
     if (incomingDeviceId) {
       const claimResult = await claimActiveSession({
         adminClient,
         userId: user.id,
         deviceId: incomingDeviceId,
         force: forceTakeover,
+        sessionId: newSessionId,
       });
 
       if (!claimResult.success && !forceTakeover) {
+        await adminClient.auth.admin.signOut(session.access_token, 'local').catch(() => {});
         return NextResponse.json(
           {
             success: false,
@@ -184,6 +192,17 @@ export async function POST(req: Request) {
           { status: 409 },
         );
       }
+
+      // Revoke all previously issued refresh tokens & sessions on Supabase Auth
+      await adminClient.auth.admin.signOut(session.access_token, 'others').catch(() => {});
+    } else if (forceTakeover) {
+      if (newSessionId) {
+        const meta = (user.user_metadata || {}) as Record<string, unknown>;
+        await adminClient.auth.admin.updateUserById(user.id, {
+          user_metadata: { ...meta, active_session_id: newSessionId },
+        }).catch(() => {});
+      }
+      await adminClient.auth.admin.signOut(session.access_token, 'others').catch(() => {});
     }
 
     return NextResponse.json({

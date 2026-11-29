@@ -1,4 +1,5 @@
 import { CAPTAIN_ADS_CONFIG } from '@/features/captain/config/captain-ads-config';
+import { validateUploadBuffer } from '@/shared/utils/file-upload-validation';
 
 export const SEAT_AD_PATH_PATTERN = /^[a-zA-Z0-9_-]{8,128}\/seat_\d+_\d+(?:_[a-f0-9-]+)?\.(png|jpe?g|webp|gif)$/i;
 
@@ -7,6 +8,8 @@ export function isUuid(value: string): boolean {
 }
 
 export const DATA_IMAGE_PATTERN = /^data:(image\/(?:png|jpeg|jpg|webp|gif));base64,([A-Za-z0-9+/=\r\n]+)$/i;
+
+const DANGEROUS_URL_EXT_PATTERN = /\.(?:php\d*|phtml|sh|bash|zsh|exe|dll|bat|cmd|ps1|py|pl|rb|jsp|asp|aspx|html?|svg|js|mjs|cjs)$/i;
 
 export function isValidSeatNumber(value: unknown): boolean {
   const num = Number(value);
@@ -27,12 +30,17 @@ export function validateSafeImageInput(raw: unknown): { ok: true; value: string 
     if (!match) {
       return { ok: false, error: 'unsupported_image_mime_type' };
     }
+    const declaredMime = match[1].toLowerCase();
     const base64Clean = match[2].replace(/\s+/g, '');
-    const estimatedBytes = Math.floor((base64Clean.length * 3) / 4);
-    if (estimatedBytes <= 0 || estimatedBytes > CAPTAIN_ADS_CONFIG.MAX_IMAGE_SIZE_BYTES + 2048) {
-      return { ok: false, error: 'image_exceeds_size_limit' };
+    const buffer = Buffer.from(base64Clean, 'base64');
+    const maxBytes = CAPTAIN_ADS_CONFIG.MAX_IMAGE_SIZE_BYTES + 2048;
+
+    const magicCheck = validateUploadBuffer(buffer, 'image', declaredMime, maxBytes);
+    if (!magicCheck.ok) {
+      return { ok: false, error: magicCheck.error || 'invalid_image_binary' };
     }
-    return { ok: true, value: `data:${match[1].toLowerCase()};base64,${base64Clean}` };
+
+    return { ok: true, value: `data:${magicCheck.detectedMime};base64,${base64Clean}` };
   }
 
   if (
@@ -45,6 +53,9 @@ export function validateSafeImageInput(raw: unknown): { ok: true; value: string 
 
   try {
     const parsed = new URL(trimmed);
+    if (DANGEROUS_URL_EXT_PATTERN.test(parsed.pathname)) {
+      return { ok: false, error: 'disallowed_image_extension' };
+    }
     if (parsed.protocol === 'https:' || (parsed.protocol === 'http:' && process.env.NODE_ENV !== 'production')) {
       return { ok: true, value: trimmed };
     }

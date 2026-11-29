@@ -27,3 +27,8 @@ export {
   type VerifiedCallerUser,
   getVerifiedUser,
 } from './auth-guard/auth-guard-verifier';
+
+export {
+  extractJwtSessionId,
+  isSessionSuperseded,
+} from './auth-guard/auth-guard-session';

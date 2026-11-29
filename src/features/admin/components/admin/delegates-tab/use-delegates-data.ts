@@ -27,9 +27,11 @@ export function useDelegatesData() {
     let active = true;
     const verifyAll = async () => {
       try {
+        const { getSupabaseAuthHeaders } = await import('@/shared/services/supabase-auth-headers');
+        const authHeaders = await getSupabaseAuthHeaders({ 'Content-Type': 'application/json' });
         const response = await fetch('/api/verify-signatures', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: authHeaders,
           body: JSON.stringify({
             delegates: delegates.map(d => ({
               id: d.id,

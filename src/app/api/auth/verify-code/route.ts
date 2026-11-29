@@ -146,20 +146,27 @@ export async function POST(req: Request) {
       );
     }
 
+    // Sync profiles table & read authoritative server role before granting welcome hours
+    let profileRole = '';
+    try {
+      const { data: prof } = await supabaseAdmin
+        .from('profiles')
+        .update({ email_verified: true })
+        .eq('id', authUser.id)
+        .select('role')
+        .maybeSingle();
+      profileRole = String(prof?.role || '').toUpperCase();
+    } catch {
+      // ignore
+    }
+
     // Grant welcome hours if captain (in case not credited at registration)
-    if (authUser.user_metadata?.role === 'CAPTAIN' || authUser.user_metadata?.role === 'DRIVER') {
+    if (profileRole === 'CAPTAIN' || profileRole === 'DRIVER') {
       try {
         await grantNewCaptainWelcomeCredit(authUser.id);
       } catch (creditErr) {
         console.warn('[Verify Code] Welcome credit error:', creditErr);
       }
-    }
-
-    // Sync profiles table if needed
-    try {
-      await supabaseAdmin.from('profiles').update({ email_verified: true }).eq('id', authUser.id);
-    } catch {
-      // ignore
     }
 
     // Insert welcome & legal declaration audit notifications for bell icon (Page 3 requirement)

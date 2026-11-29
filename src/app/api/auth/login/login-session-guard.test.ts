@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { verifySingleSession, claimActiveSession, clearActiveSession } from './login-session-guard';
+import { extractJwtSessionId, isSessionSuperseded } from '@/shared/server/auth-guard/auth-guard-session';
 
 async function runTests() {
   const mockAdminClient = {
@@ -134,14 +135,48 @@ async function runTests() {
   });
   assert.equal(claimAfterLogout.success, true);
 
-  // Test 8: Force takeover allows immediate claim
+  // Test 8: Force takeover allows immediate claim & updates active_session_id
+  let capturedMeta: Record<string, unknown> = {};
+  const trackingAdminClient = {
+    ...mockAdminClient,
+    auth: {
+      admin: {
+        ...mockAdminClient.auth.admin,
+        updateUserById: async (_id: string, payload: { user_metadata: Record<string, unknown> }) => {
+          capturedMeta = payload.user_metadata;
+          return { data: { user: {} }, error: null };
+        },
+      },
+    },
+  } as any;
+
   const forceClaim = await claimActiveSession({
-    adminClient: mockAdminClient,
+    adminClient: trackingAdminClient,
     userId: 'user-race-condition',
     deviceId: 'device-mobile-forced',
     force: true,
+    sessionId: 'sess-new-takeover-999',
   });
   assert.equal(forceClaim.success, true);
+  assert.equal(capturedMeta.active_session_id, 'sess-new-takeover-999');
+
+  // Test 9: Old JWT session_id is rejected once active_session_id changes
+  const makeFakeJwt = (sid: string) => {
+    const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
+    const payload = Buffer.from(JSON.stringify({ sub: 'user-1', session_id: sid })).toString('base64url');
+    return `${header}.${payload}.sig`;
+  };
+  const oldSid = extractJwtSessionId(makeFakeJwt('sess-old-111'));
+  const newSid = extractJwtSessionId(makeFakeJwt('sess-new-takeover-999'));
+  assert.equal(oldSid, 'sess-old-111');
+  assert.equal(isSessionSuperseded({ user_metadata: capturedMeta }, oldSid), true);
+  assert.equal(isSessionSuperseded({ user_metadata: capturedMeta }, newSid), false);
+
+  await clearActiveSession({
+    adminClient: trackingAdminClient,
+    userId: 'user-race-condition',
+  });
+  assert.equal(capturedMeta.active_session_id, null);
 
   console.log('All single session guard & atomic CAS unit tests passed successfully!');
 }

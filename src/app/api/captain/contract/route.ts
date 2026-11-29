@@ -74,6 +74,8 @@ export async function GET(req: Request) {
       if (!hasAdminSectorAccess(adminObj, 'captains')) {
         return NextResponse.json({ success: false, error: 'forbidden_sector_access' }, { status: 403 });
       }
+    } else if (caller.role !== 'CAPTAIN' && caller.role !== 'DRIVER' && caller.role !== 'ADMIN') {
+      return NextResponse.json({ success: false, error: 'forbidden_captain_role_required' }, { status: 403 });
     }
 
     // Redirect generic previews to the interactive contract page using verified app origin

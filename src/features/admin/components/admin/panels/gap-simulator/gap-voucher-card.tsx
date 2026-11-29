@@ -50,9 +50,11 @@ export function GapVoucherCard({
 
     setIsProcessing(true);
     try {
+      const { getSupabaseAuthHeaders } = await import('@/shared/services/supabase-auth-headers');
+      const authHeaders = await getSupabaseAuthHeaders({ 'Content-Type': 'application/json' });
       const response = await fetch('/api/redeem-voucher', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders,
         body: JSON.stringify({ driverUid: targetDriver.uid, voucherCode })
       });
       const data = await response.json();

@@ -101,6 +101,22 @@ function AuthContent({ children }: { children: ReactNode }) {
     setLogoutInProgress(true);
     const preservedLanguage =
       typeof window !== 'undefined' ? window.localStorage.getItem(DASHBOARD_LANGUAGE_KEY) : null;
+    const currentDeviceId =
+      typeof window !== 'undefined' ? window.localStorage.getItem('radar_device_id') : undefined;
+    try {
+      const { getClientAccessToken } = await import('@/shared/services/supabase-auth-headers');
+      const token = await getClientAccessToken();
+      if (token) {
+        await fetch('/api/auth/logout', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ deviceId: currentDeviceId }),
+        }).catch(() => {});
+      }
+    } catch {}
     await cancelActiveRequestBeforeLogout(user);
     clearSupabaseSessionCache();
     purgeTransientFrontendCache();
@@ -115,16 +131,6 @@ function AuthContent({ children }: { children: ReactNode }) {
       window.sessionStorage.removeItem('radar_sovereign_mock_user');
     }
     restorePreservedLanguage(preservedLanguage);
-    const logoutUserId = user?.uid;
-    const currentDeviceId =
-      typeof window !== 'undefined' ? window.localStorage.getItem('radar_device_id') : undefined;
-    if (logoutUserId || currentDeviceId) {
-      void fetch('/api/auth/logout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: logoutUserId, deviceId: currentDeviceId }),
-      }).catch(() => {});
-    }
     setUser(null);
     try {
       const { supabase } = await import('@/lib/supabase-client');

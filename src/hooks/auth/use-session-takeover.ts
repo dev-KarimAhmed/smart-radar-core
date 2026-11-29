@@ -1,5 +1,6 @@
 import { useEffect, type MutableRefObject } from 'react';
 import type { User as SovereignUser } from '@/core/types';
+import { getClientAccessToken } from '@/shared/services/supabase-auth-headers';
 
 export { useProfileLanguageSync } from './use-profile-language-sync';
 
@@ -11,6 +12,7 @@ export function useSessionTakeover(
   useEffect(() => {
     if (!user?.uid) return;
     let isMounted = true;
+    let cachedToken: string | null = null;
     let channel: any = null;
     let channelPhone: any = null;
     let channelPhoneDigits: any = null;
@@ -35,11 +37,30 @@ export function useSessionTakeover(
     const sendHeartbeat = async () => {
       if (!isMounted || !user?.uid || !deviceId) return;
       try {
+        const token = await getClientAccessToken();
+        if (token) cachedToken = token;
+        if (!token) return;
+
         const res = await fetch('/api/auth/session/heartbeat', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ userId: user.uid, deviceId }),
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ deviceId }),
         });
+
+        if (res.status === 401) {
+          toast({
+            variant: 'destructive',
+            title: 'تم إنهاء الجلسة',
+            description: 'انتهت صلاحية الجلسة أو تم تسجيل الدخول من جهاز آخر.',
+            duration: 10000,
+          });
+          void forceKickoutRef.current();
+          return;
+        }
+
         if (res.ok) {
           const data = await res.json().catch(() => ({}));
           if (data?.conflict) {
@@ -69,19 +90,17 @@ export function useSessionTakeover(
 
     // Release single-device session lock as soon as this tab is closed
     const handlePageExit = () => {
-      if (!user?.uid || !deviceId) return;
-      const payload = JSON.stringify({ userId: user.uid, deviceId });
-      if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
-        const blob = new Blob([payload], { type: 'application/json' });
-        navigator.sendBeacon('/api/auth/logout', blob);
-      } else {
-        void fetch('/api/auth/logout', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: payload,
-          keepalive: true,
-        }).catch(() => {});
-      }
+      if (!user?.uid || !deviceId || !cachedToken) return;
+      const payload = JSON.stringify({ deviceId });
+      void fetch('/api/auth/logout', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${cachedToken}`,
+        },
+        body: payload,
+        keepalive: true,
+      }).catch(() => {});
     };
 
     if (typeof window !== 'undefined') {

@@ -1,6 +1,7 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { getServerSupabaseAdmin } from './auth-guard-clients';
 import { extractBearerToken } from './auth-guard-requests';
+import { extractJwtSessionId, isSessionSuperseded } from './auth-guard-session';
 
 export interface VerifiedCallerUser {
   id: string;
@@ -14,6 +15,8 @@ export interface VerifiedCallerUser {
   rankAuditLog: string[] | null;
   rawUser: User;
   profile: Record<string, unknown>;
+  token: string;
+  sessionId: string | null;
 }
 
 export async function getVerifiedUser(
@@ -32,6 +35,11 @@ export async function getVerifiedUser(
 
   const { data: userData, error: authError } = await adminClient.auth.getUser(token);
   if (authError || !userData?.user) return null;
+
+  const sessionId = extractJwtSessionId(token);
+  if (isSessionSuperseded(userData.user, sessionId)) {
+    return null;
+  }
 
   const { data: profile, error: profileError } = await adminClient
     .from('profiles')
@@ -58,5 +66,7 @@ export async function getVerifiedUser(
     rankAuditLog: Array.isArray(profile.rank_audit_log) ? (profile.rank_audit_log as string[]) : null,
     rawUser: userData.user,
     profile: profile as Record<string, unknown>,
+    token,
+    sessionId,
   };
 }
