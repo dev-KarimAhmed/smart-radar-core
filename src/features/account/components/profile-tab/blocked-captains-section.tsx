@@ -35,7 +35,7 @@ export function BlockedCaptainsSection({ isArabic }: BlockedCaptainsSectionProps
       <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-rose-500/50 to-transparent" />
 
       <CardHeader 
-        className="p-4 sm:p-5 pb-3.5 sm:pb-3 cursor-pointer select-none transition-colors hover:bg-white/[0.02]" 
+        className="p-4 sm:p-5 pb-3.5 sm:pb-3 cursor-pointer select-none transition-colors" 
         onClick={handleToggle}
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">

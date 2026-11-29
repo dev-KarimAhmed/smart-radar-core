@@ -3,7 +3,7 @@ export const styles = {
   card: 'relative overflow-hidden rounded-3xl border border-[#14B8A6]/20 bg-[#0B0F19]/90 shadow-2xl backdrop-blur-xl w-full text-white',
   accentBar: 'absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#14F5D5]/50 to-transparent',
   header: 'p-4 sm:p-5 pb-3.5 sm:pb-3',
-  headerButton: 'w-full text-start cursor-pointer select-none transition-colors hover:bg-white/[0.02]',
+  headerButton: 'w-full text-start cursor-pointer select-none transition-colors',
   headerRow: 'flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3',
   headerInfo: 'flex items-center gap-3 min-w-0',
   iconBox: 'flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#14B8A6]/30 bg-[#14B8A6]/10 text-[#14F5D5] shadow-[0_0_15px_rgba(20,245,213,0.15)]',

@@ -21,7 +21,7 @@ export function DestinationAccuracyAccordion({ isArabic }: DestinationAccuracyAc
       <button
         type="button"
         onClick={() => setIsAccordionOpen((prev) => !prev)}
-        className="group flex w-full items-center justify-between gap-2.5 px-3.5 py-2.5 transition-colors hover:bg-white/[0.03] cursor-pointer select-none"
+        className="group flex w-full items-center justify-between gap-2.5 px-3.5 py-2.5 transition-colors cursor-pointer select-none"
       >
         {/* Right side: Pulsing badge & full readable text */}
         <div className="flex items-center gap-2.5 min-w-0 flex-1 text-start">
