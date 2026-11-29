@@ -53,7 +53,9 @@ export {
 } from './supabase-captain-sync';
 
 export async function signUpRiderWithPhone(input: RiderSupabaseSignUpInput) {
-  const validation = validatePhoneAndPassword(input.phone, input.password);
+  const validation = validatePhoneAndPassword(input.phone, input.password, {
+    enforceStrongPassword: true,
+  });
   if (!validation.ok) throw new Error(validation.message);
   const metadata = buildRiderSignUpMetadata(input);
 

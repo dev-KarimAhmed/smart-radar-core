@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { Lock, AlertTriangle, Eye, EyeOff, Loader2, CheckCircle2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { adminFetch } from '@/features/admin/lib/admin-api-client';
+import { validatePasswordStrength } from '@/shared/utils/password-policy';
 import { supabase } from '@/lib/supabase-client';
 import { cn } from '@/lib/utils';
 
@@ -46,8 +47,12 @@ export function AdminChangePasswordDialog({
     if (e) e.preventDefault();
     setPasswordError(null);
 
-    if (!newPassword || newPassword.length < 6) {
-      setPasswordError(t('passwordLengthError'));
+    const pwCheck = validatePasswordStrength(newPassword, {
+      isAdmin: true,
+      lang: isArabic ? 'ar' : 'en',
+    });
+    if (!pwCheck.ok) {
+      setPasswordError(pwCheck.error || t('passwordLengthError'));
       return;
     }
 

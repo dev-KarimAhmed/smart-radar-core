@@ -1,7 +1,9 @@
 import { isSaudiPhoneNumber, isSaudiCountryCode, SAUDI_RESTRICTION_MESSAGES } from '@/core/logic/saudi-restriction';
+import { validatePasswordStrength } from '@/shared/utils/password-policy';
 
 const PHONE_REGEX = /^\+[1-9]\d{6,14}$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PUBLIC_REGISTRATION_ROLES = new Set(['RIDER', 'CAPTAIN', 'DRIVER']);
 
 export function normalizePhone(phone: string) {
   return phone.trim().replace(/[\s()-]/g, '');
@@ -32,6 +34,10 @@ export function validateRegistrationInput(body: any): { error?: string; input?: 
   const districtId = Number(body.districtId || 1);
   const captainProfile = body.captainProfile || null;
 
+  if (!PUBLIC_REGISTRATION_ROLES.has(role)) {
+    return { error: 'نوع الحساب المطلوب غير صالح للتسجيل العام.' };
+  }
+
   if (isSaudiPhoneNumber(normalizedPhone) || isSaudiPhoneNumber(rawPhone) || isSaudiCountryCode(body.countryCode || body.isoCode)) {
     return { error: SAUDI_RESTRICTION_MESSAGES.ar.phoneRejected };
   }
@@ -40,8 +46,9 @@ export function validateRegistrationInput(body: any): { error?: string; input?: 
     return { error: 'يرجى كتابة رقم الهاتف بصيغة دولية، مثل +962790000000 أو +201000000000.' };
   }
 
-  if (password.length < 6) {
-    return { error: 'كلمة المرور ضعيفة. يجب ألا تقل عن 6 أحرف.' };
+  const passwordCheck = validatePasswordStrength(password, { lang: 'ar' });
+  if (!passwordCheck.ok) {
+    return { error: passwordCheck.error || 'كلمة المرور ضعيفة.' };
   }
 
   if (!fullName) {

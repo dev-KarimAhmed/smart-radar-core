@@ -75,8 +75,8 @@ export async function requestBatchTranslation(
   }
 
   if (uniquePending.length > 0) {
-    for (let i = 0; i < uniquePending.length; i += 30) {
-      const chunk = uniquePending.slice(i, i + 30);
+    for (let i = 0; i < uniquePending.length; i += 15) {
+      const chunk = uniquePending.slice(i, i + 15);
       const batchPromise = (async () => {
         let cacheUpdated = false;
         try {

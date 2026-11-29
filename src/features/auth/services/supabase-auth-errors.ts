@@ -141,7 +141,7 @@ export function mapSupabaseAuthError(error: unknown) {
   }
 
   if (code.includes('weak_password') || fullText.includes('weak password') || fullText.includes('password')) {
-    return 'كلمة المرور ضعيفة. يجب ألا تقل عن 6 أحرف.';
+    return 'كلمة المرور ضعيفة. يجب ألا تقل عن 8 أحرف وتجمع بين أحرف وأرقام.';
   }
 
   if (
@@ -199,15 +199,6 @@ export function mapSupabaseAuthError(error: unknown) {
   }
 
   if (fullText.startsWith('role_mismatch:') || message.startsWith('role_mismatch:')) {
-    const parts = (message.startsWith('role_mismatch:') ? message : fullText).split(':');
-    const actualRole = parts[1]?.toUpperCase() || '';
-    if (actualRole === 'CAPTAIN') {
-      return 'رقم الهاتف أو كلمة المرور غير صحيحة.';
-    } else if (actualRole === 'ADMIN') {
-      return 'هذا الحساب مسجل كـ مشرف (Admin). يرجى تسجيل الدخول من بوابة المشرفين (/admin).';
-    } else if (actualRole === 'RIDER') {
-      return 'رقم الهاتف أو كلمة المرور غير صحيحة.';
-    }
     return 'رقم الهاتف أو كلمة المرور غير صحيحة.';
   }
 

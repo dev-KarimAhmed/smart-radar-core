@@ -52,7 +52,8 @@ async function runTests() {
     expectedRole: 'ADMIN',
   });
   assert.equal(spoofedRes.ok, false);
-  assert.equal(spoofedRes.status, 403);
+  assert.equal(spoofedRes.status, 401);
+  assert.equal(String(spoofedRes.error || '').includes('role_mismatch'), false);
 
   const missingProfileRoleRes = validateRoleAndStatus({
     profile: null,
@@ -60,7 +61,8 @@ async function runTests() {
     expectedRole: 'ADMIN',
   });
   assert.equal(missingProfileRoleRes.ok, false);
-  assert.equal(missingProfileRoleRes.status, 403);
+  assert.equal(missingProfileRoleRes.status, 401);
+  assert.equal(String(missingProfileRoleRes.error || '').includes('role_mismatch'), false);
 
   // 4. F-030: verifyAdminCaller in production rejects forged unsigned JWT & bare UUID
   const prevEnv = process.env.NODE_ENV;

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
+import { validatePasswordStrength } from '@/shared/utils/password-policy';
 import {
   ALL_SECTOR_IDS,
   ALL_SUB_PERMISSION_IDS,
@@ -43,6 +44,11 @@ export async function POST(req: Request) {
     const { fullName, phone, password, adminRank, allowedSectors, allowedPermissions, geoScope } = await req.json();
     if (!fullName || !phone || !password) {
       return NextResponse.json({ success: false, error: 'جميع الحقول مطلوبة' }, { status: 400 });
+    }
+
+    const pwCheck = validatePasswordStrength(password, { isAdmin: true, lang: 'ar' });
+    if (!pwCheck.ok) {
+      return NextResponse.json({ success: false, error: pwCheck.error }, { status: 400 });
     }
 
     const normalizedPhone = normalizePhone(phone);

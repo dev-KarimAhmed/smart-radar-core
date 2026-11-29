@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { sendAccountConfirmationEmail, resolveEmailLanguage } from '@/server/services/email-service';
-import { getAppOrigin } from '@/lib/utils';
+import { consumeRateLimit, getClientIp, getSafeAppOrigin } from '@/shared/server/api-auth-guard';
 import { validateRegistrationInput } from './register-validation';
 import { checkRegistrationUniqueness } from './register-uniqueness';
 import { handleRiderPostRegistration } from './rider-onboarding';
@@ -10,6 +10,15 @@ import { grantNewCaptainWelcomeCredit } from '@/features/captain/services/captai
 
 export async function POST(req: Request) {
   try {
+    const ip = getClientIp(req);
+    const ipRate = consumeRateLimit(`register:ip:${ip}`, 10, 15 * 60_000);
+    if (!ipRate.allowed) {
+      return NextResponse.json(
+        { success: false, error: 'محاولات تسجيل كثيرة متتالية. يرجى المحاولة بعد قليل.' },
+        { status: 429, headers: { 'Retry-After': String(ipRate.retryAfterSeconds) } }
+      );
+    }
+
     const body = await req.json();
 
     const { error: valError, input } = validateRegistrationInput(body);
@@ -164,10 +173,8 @@ export async function POST(req: Request) {
       lang,
     });
 
-    // 6. Generate official confirmation link from Supabase Auth
-    const reqOrigin = req.headers.get('origin') || req.headers.get('x-forwarded-host')
-      ? `${req.headers.get('x-forwarded-proto') || 'https'}://${req.headers.get('host')}`
-      : getAppOrigin();
+    // 6. Generate official confirmation link from trusted origin allowlist
+    const reqOrigin = getSafeAppOrigin(req);
 
     const redirectTo = `${reqOrigin}/auth/confirm?lang=${lang}`;
 

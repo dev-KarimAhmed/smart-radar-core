@@ -85,9 +85,9 @@ export function validateRoleAndStatus(params: {
     if (dbRole !== expectedRole) {
       return {
         ok: false,
-        status: 403,
-        code: 'role_mismatch',
-        error: `role_mismatch:${dbRole}:${expectedRole}`,
+        status: 401,
+        code: 'invalid_credentials',
+        error: 'رقم الهاتف أو كلمة المرور غير صحيحة.',
       };
     }
   }

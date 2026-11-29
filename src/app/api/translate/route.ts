@@ -3,13 +3,14 @@ import { consumeRateLimit, getClientIp } from '@/shared/server/api-auth-guard';
 import { translateTextServer } from '@/shared/server/translate';
 
 const ALLOWED_SOURCE_LANGS = new Set(['auto', 'ar', 'en']);
-const MAX_BATCH_TEXTS = 30;
+const MAX_BATCH_TEXTS = 15;
 const MAX_TEXT_LENGTH = 500;
+const MAX_BATCH_TOTAL_CHARS = 4000;
 
 export async function POST(req: Request) {
   try {
     const ip = getClientIp(req);
-    const rate = consumeRateLimit(`translate:${ip}`, 40, 60_000);
+    const rate = consumeRateLimit(`translate:${ip}`, 20, 60_000);
     if (!rate.allowed) {
       return NextResponse.json(
         { success: false, error: 'Too many translation requests' },
@@ -27,7 +28,7 @@ export async function POST(req: Request) {
 
     const target: 'ar' | 'en' = targetLang === 'ar' ? 'ar' : 'en';
 
-    // Handle batch texts with hard ceiling
+    // Handle batch texts with hard ceilings
     if (Array.isArray(texts)) {
       if (texts.length > MAX_BATCH_TEXTS) {
         return NextResponse.json(
@@ -36,9 +37,20 @@ export async function POST(req: Request) {
         );
       }
 
+      const totalChars = texts.reduce(
+        (sum, item) => sum + (typeof item === 'string' ? item.length : 0),
+        0
+      );
+      if (totalChars > MAX_BATCH_TOTAL_CHARS) {
+        return NextResponse.json(
+          { success: false, error: `Batch total characters exceed limit of ${MAX_BATCH_TOTAL_CHARS}` },
+          { status: 400 }
+        );
+      }
+
       const translations = await Promise.all(
         texts.map((t) =>
-          typeof t === 'string' && t.length <= MAX_TEXT_LENGTH * 2
+          typeof t === 'string' && t.length <= MAX_TEXT_LENGTH
             ? translateTextServer(t, target, safeSourceLang)
             : Promise.resolve(typeof t === 'string' ? t.slice(0, MAX_TEXT_LENGTH) : '')
         )
@@ -50,9 +62,9 @@ export async function POST(req: Request) {
       });
     }
 
-    if (typeof text !== 'string' || text.length > MAX_TEXT_LENGTH * 2) {
+    if (typeof text !== 'string' || text.length > MAX_TEXT_LENGTH) {
       return NextResponse.json(
-        { success: false, error: `Text exceeds maximum length of ${MAX_TEXT_LENGTH * 2}` },
+        { success: false, error: `Text exceeds maximum length of ${MAX_TEXT_LENGTH}` },
         { status: 400 }
       );
     }

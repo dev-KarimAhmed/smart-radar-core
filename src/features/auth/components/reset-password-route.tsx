@@ -6,6 +6,7 @@ import { KeyRound, Loader2, Mail, ShieldCheck } from 'lucide-react';
 
 import { useDashboardLanguage } from '@/shared/hooks/use-dashboard-language';
 import { ThemeToggleButton } from '@/shared/components/theme/theme-toggle-button';
+import { validatePasswordStrength } from '@/shared/utils/password-policy';
 import {
   completeEmailRecovery,
   completePasswordReset,
@@ -55,8 +56,11 @@ export function ResetPasswordRoute() {
     event.preventDefault();
     setError('');
 
-    if (password.length < MIN_PASSWORD_LENGTH) {
-      setError(t.tooShort);
+    const pwCheck = validatePasswordStrength(password, {
+      lang: language === 'en' ? 'en' : 'ar',
+    });
+    if (!pwCheck.ok) {
+      setError(pwCheck.error || t.tooShort);
       return;
     }
     if (password !== confirmPassword) {
