@@ -10,6 +10,7 @@ import { AdminsManagementPanel } from './admin/admins-management-panel';
 import { HourlyRatesManagementPanel } from './admin/hourly-rates-management-panel';
 import { FinancialDelegatesPanel } from './admin/panels/financial-delegates-panel';
 import { WhatsappGroupsPanel } from './admin/panels/whatsapp-groups-panel';
+import { QuickFaqAdminPanel } from './admin/panels/quick-faq-admin-panel';
 import { SovereignErrorBoundary } from '@/components/sovereign-error-boundary';
 import { useDashboardLanguage } from '@/hooks/use-dashboard-language';
 import { cn } from '@/lib/utils';
@@ -125,6 +126,15 @@ export function AdminViewTab() {
           <TabsContent value="whatsapp_groups" className="space-y-6">
             <SovereignErrorBoundary>
               <WhatsappGroupsPanel />
+            </SovereignErrorBoundary>
+          </TabsContent>
+        )}
+
+        {/* 9. الأسئلة السريعة للمستخدم */}
+        {(isGeneral || canAccessSector('riders')) && (
+          <TabsContent value="quick_faq" className="space-y-6">
+            <SovereignErrorBoundary>
+              <QuickFaqAdminPanel />
             </SovereignErrorBoundary>
           </TabsContent>
         )}

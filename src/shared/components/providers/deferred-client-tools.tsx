@@ -7,6 +7,7 @@ import { PwaInstallBanner } from '@/components/PwaInstallBanner';
 import { SystemPermissionsModal } from '@/components/system-permissions-modal';
 import { PromoReferralTracker } from '@/shared/components/promo-referral-tracker';
 import { FloatingThemeToggle } from '@/shared/components/theme/floating-theme-toggle';
+import { QuickFaqWidget } from '@/features/quick-faq/components/quick-faq-widget';
 import { useTranslations } from "next-intl";
 
 const styles = {
@@ -122,6 +123,7 @@ export function DeferredClientTools() {
       <NumberInputWheelGuard />
       <PromoReferralTracker />
       <FloatingThemeToggle />
+      <QuickFaqWidget />
       <PwaUpdater />
       <PwaInstallBanner />
       <SystemPermissionsModal />

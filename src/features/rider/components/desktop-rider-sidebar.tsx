@@ -17,6 +17,7 @@ import { styles, desktopSidebarCopy } from './desktop-sidebar/desktop-sidebar-st
 import { DesktopSidebarProfile } from './desktop-sidebar/desktop-sidebar-profile';
 import { DesktopSidebarNav } from './desktop-sidebar/desktop-sidebar-nav';
 import { SocialLinks } from '@/components/social-links';
+import { QuickFaqTriggerButton } from '@/features/quick-faq/components/quick-faq-trigger-button';
 
 export function DesktopRiderSidebar({
   hash,
@@ -166,7 +167,10 @@ export function DesktopRiderSidebar({
 
       {/* Footer / Logout */}
       <div className={styles.footer}>
-        <SocialLinks variant="compact" isArabic={isArabic} className="mb-2.5" />
+        <div className="mb-2.5 flex items-center justify-center gap-2.5">
+          <SocialLinks variant="compact" isArabic={isArabic} />
+          <QuickFaqTriggerButton isArabic={isArabic} />
+        </div>
         <Button className={styles.logout} onClick={() => void logout()}>
           <LogOut className={styles.actionIcon} />
           {text.logout}
