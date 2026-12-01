@@ -197,8 +197,24 @@ export async function signInRiderWithPhone(input: RiderSupabaseSignInInput) {
   if (sessionErr) throw sessionErr;
 
   const authenticatedUser = data.user || resData.user;
-  await syncCaptainProfileFromAuthUser(authenticatedUser);
   cacheSupabaseSession(data.session);
+
+  // Sync sovereign user cache immediately so route guards (/rider, /captain) hydrate without flicker
+  if (typeof window !== 'undefined' && authenticatedUser) {
+    const sovereignUser = buildUserFromSupabaseAuth(authenticatedUser);
+    if (sovereignUser) {
+      const storage = shouldRememberSupabaseSession() ? window.localStorage : window.sessionStorage;
+      try {
+        storage.setItem('radar_sovereign_mock_user', JSON.stringify(sovereignUser));
+      } catch {}
+    }
+  }
+
+  try {
+    await syncCaptainProfileFromAuthUser(authenticatedUser);
+  } catch (syncErr) {
+    console.warn('[Captain profile sync warning]', syncErr);
+  }
 
   // 2. Broadcast takeover to terminate any stale or reconnected foreign session
   if (currentDeviceId && authenticatedUser) {
@@ -209,17 +225,6 @@ export async function signInRiderWithPhone(input: RiderSupabaseSignInInput) {
       input.email || authenticatedUser.email,
       currentDeviceId,
     );
-  }
-
-  // Sync sovereign user cache so route guards (/rider, /captain) hydrate instantly on mount without flicker
-  if (typeof window !== 'undefined' && authenticatedUser) {
-    const sovereignUser = buildUserFromSupabaseAuth(authenticatedUser);
-    if (sovereignUser) {
-      const storage = shouldRememberSupabaseSession() ? window.localStorage : window.sessionStorage;
-      try {
-        storage.setItem('radar_sovereign_mock_user', JSON.stringify(sovereignUser));
-      } catch {}
-    }
   }
 
   return {

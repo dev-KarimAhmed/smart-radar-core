@@ -115,6 +115,7 @@ export async function claimActiveSession(params: {
   }
 
   // 2. Try Atomic CAS via Database RPC if available (bypassed on force)
+  let casClaimedByRpc = false;
   if (!force) {
     try {
       const { data: rpcResult, error: rpcErr } = await adminClient.rpc('claim_single_device_session', {
@@ -125,36 +126,37 @@ export async function claimActiveSession(params: {
         if (!rpcResult) {
           return { success: false, conflict: true, reason: 'cas_rpc_rejected' };
         }
-        recentClaimsByUser.set(userId, { deviceId: cleanDevice, claimedAt: nowMs });
-        return { success: true };
+        casClaimedByRpc = true;
       }
     } catch {}
   }
 
   // 3. Fallback: Atomic CAS via PostgREST update
-  try {
-    const updateQuery = adminClient.from('profiles').update({
-      active_device_id: cleanDevice,
-      last_seen_at: nowIso,
-    }).eq('id', userId);
+  if (!casClaimedByRpc) {
+    try {
+      const updateQuery = adminClient.from('profiles').update({
+        active_device_id: cleanDevice,
+        last_seen_at: nowIso,
+      }).eq('id', userId);
 
-    if (!force) {
-      updateQuery.or(`active_device_id.is.null,active_device_id.eq.${cleanDevice}`);
-    }
-    const { data: updatedRows, error: updateErr } = await updateQuery.select('id');
-
-    if (!force && !updateErr && Array.isArray(updatedRows)) {
-      if (updatedRows.length === 0) {
-        return { success: false, conflict: true, reason: 'cas_postgrest_rejected' };
+      if (!force) {
+        updateQuery.or(`active_device_id.is.null,active_device_id.eq.${cleanDevice}`);
       }
-    }
-  } catch {}
+      const { data: updatedRows, error: updateErr } = await updateQuery.select('id');
 
-  // 4. Verify auth.users metadata as final consensus check
+      if (!force && !updateErr && Array.isArray(updatedRows)) {
+        if (updatedRows.length === 0) {
+          return { success: false, conflict: true, reason: 'cas_postgrest_rejected' };
+        }
+      }
+    } catch {}
+  }
+
+  // 4. Sync auth.users metadata (including active_session_id so heartbeat never treats fresh login as superseded)
   try {
     const { data: authUser } = await adminClient.auth.admin.getUserById(userId);
     const meta = authUser?.user?.user_metadata || {};
-    if (!force) {
+    if (!force && !casClaimedByRpc) {
       const metaDevice = meta.active_device_id ? String(meta.active_device_id).trim() : null;
       const metaLastSeenMs = meta.last_seen_at ? new Date(meta.last_seen_at).getTime() : 0;
       const isMetaActive = metaDevice && (nowMs - metaLastSeenMs < 45 * 1000);

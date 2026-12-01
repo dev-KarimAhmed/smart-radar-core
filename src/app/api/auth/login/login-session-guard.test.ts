@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { verifySingleSession, claimActiveSession, clearActiveSession } from './login-session-guard';
 import { extractJwtSessionId, isSessionSuperseded } from '@/shared/server/auth-guard/auth-guard-session';
 
@@ -177,6 +179,56 @@ async function runTests() {
     userId: 'user-race-condition',
   });
   assert.equal(capturedMeta.active_session_id, null);
+
+  // Test 10: RPC CAS success still syncs active_session_id in user_metadata (prevents heartbeat 401 kickout)
+  let rpcCapturedMeta: Record<string, unknown> = {};
+  const rpcSuccessClient = {
+    ...mockAdminClient,
+    rpc: async () => ({ data: true, error: null }),
+    auth: {
+      admin: {
+        getUserById: async () => ({
+          data: {
+            user: {
+              user_metadata: {
+                active_device_id: 'device-rpc-1',
+                active_session_id: 'sess-stale-old-000',
+              },
+            },
+          },
+        }),
+        updateUserById: async (_id: string, payload: { user_metadata: Record<string, unknown> }) => {
+          rpcCapturedMeta = payload.user_metadata;
+          return { data: { user: {} }, error: null };
+        },
+      },
+    },
+  } as any;
+
+  const rpcClaim = await claimActiveSession({
+    adminClient: rpcSuccessClient,
+    userId: 'user-rpc-claim',
+    deviceId: 'device-rpc-1',
+    force: false,
+    sessionId: 'sess-fresh-rpc-2026',
+  });
+  assert.equal(rpcClaim.success, true);
+  assert.equal(rpcCapturedMeta.active_session_id, 'sess-fresh-rpc-2026');
+  assert.equal(isSessionSuperseded({ user_metadata: rpcCapturedMeta }, 'sess-fresh-rpc-2026'), false);
+
+  // Test 11: Session lifecycle guards must not revoke session on pagehide/beforeunload or network glitches
+  const takeoverSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/hooks/auth/use-session-takeover.ts'),
+    'utf8',
+  );
+  assert.doesNotMatch(takeoverSrc, /\/api\/auth\/logout/);
+  assert.doesNotMatch(takeoverSrc, /pagehide|beforeunload/);
+
+  const bootstrapSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/hooks/auth/use-auth-bootstrap.ts'),
+    'utf8',
+  );
+  assert.match(bootstrapSrc, /AuthRetryableFetchError/);
 
   console.log('All single session guard & atomic CAS unit tests passed successfully!');
 }

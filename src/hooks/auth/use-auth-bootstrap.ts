@@ -77,10 +77,35 @@ export function useAuthBootstrap(
             cacheSupabaseSession(session);
             setUser(buildUserFromSupabaseAuth(session.user) as SovereignUser);
 
-            // Verify with server to immediately detect deleted/purged accounts
+            // Verify with server to immediately detect deleted/revoked accounts (preserve session on transient network errors)
             void supabase.auth.getUser().then(({ data: userData, error: userError }) => {
               if (!mounted) return;
-              if (userError || !userData?.user) {
+              const status = (userError as { status?: number } | null)?.status;
+              const code = String((userError as { code?: string } | null)?.code || '').toLowerCase();
+              const msg = String(userError?.message || '').toLowerCase();
+              const isRetryableNetworkFailure =
+                userError !== null &&
+                (userError.name === 'AuthRetryableFetchError' ||
+                  (typeof navigator !== 'undefined' && !navigator.onLine) ||
+                  status === 0 ||
+                  (typeof status === 'number' && status >= 500) ||
+                  msg.includes('failed to fetch') ||
+                  msg.includes('networkerror'));
+              const isTerminalAuthRejection =
+                !userError && !userData?.user
+                  ? true
+                  : Boolean(userError) &&
+                    !isRetryableNetworkFailure &&
+                    (status === 401 ||
+                      status === 403 ||
+                      status === 404 ||
+                      code === 'session_not_found' ||
+                      code === 'user_not_found' ||
+                      code === 'bad_jwt' ||
+                      msg.includes('session_id') ||
+                      msg.includes('user from sub claim') ||
+                      msg.includes('jwt'));
+              if (isTerminalAuthRejection) {
                 clearSupabaseSessionCache();
                 purgeTransientFrontendCache();
                 if (typeof window !== 'undefined') {
@@ -139,7 +164,9 @@ export function useAuthBootstrap(
             clearNotificationMemoryStore();
           }).catch(() => {});
         }
-        finishBootstrap();
+        if (_event !== 'INITIAL_SESSION' || Boolean(session?.user) || !hadStoredSession) {
+          finishBootstrap();
+        }
       });
 
       // Silently re-check session when device wakes up or network recovers

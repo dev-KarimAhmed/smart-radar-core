@@ -11,6 +11,7 @@ import React, {
 import type { AffiliationType } from '@/core/types';
 import { shouldRememberSupabaseSession } from '@/lib/supabase-client';
 import { useDashboardLanguage } from '@/hooks/use-dashboard-language';
+import { useAuthLocation } from '@/lib/auth-routing';
 import { capturePendingWhatsAppGroupFromUrl } from '@/features/whatsapp-groups/contract';
 import type { RegistrationRole } from '../utils/registration-helpers';
 import { useTranslations } from 'next-intl';
@@ -43,9 +44,10 @@ const RegistrationContext = createContext<RegistrationContextType | undefined>(u
 
 export function RegistrationProvider({ children }: { children: ReactNode }) {
   const tAuto = useTranslations('auto');
+  const authLocation = useAuthLocation();
   const [step, setStep] = useState<RegistrationStep>('role');
-  const [role, setRole] = useState<RegistrationRole>(null);
-  const [authMode, setAuthMode] = useState<AuthMode>('register');
+  const [role, setRole] = useState<RegistrationRole>(authLocation.role);
+  const [authMode, setAuthMode] = useState<AuthMode>(authLocation.view === 'login' ? 'login' : 'register');
   const { language: lang, setLanguage: setLang } = useDashboardLanguage();
   const [personal, setPersonal] = useState<PersonalRegistrationState>({
     name: '',

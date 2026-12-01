@@ -12,7 +12,6 @@ export function useSessionTakeover(
   useEffect(() => {
     if (!user?.uid) return;
     let isMounted = true;
-    let cachedToken: string | null = null;
     let channel: any = null;
     let channelPhone: any = null;
     let channelPhoneDigits: any = null;
@@ -38,7 +37,6 @@ export function useSessionTakeover(
       if (!isMounted || !user?.uid || !deviceId) return;
       try {
         const token = await getClientAccessToken();
-        if (token) cachedToken = token;
         if (!token) return;
 
         const res = await fetch('/api/auth/session/heartbeat', {
@@ -86,26 +84,6 @@ export function useSessionTakeover(
     };
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', handleVisibilityChange);
-    }
-
-    // Release single-device session lock as soon as this tab is closed
-    const handlePageExit = () => {
-      if (!user?.uid || !deviceId || !cachedToken) return;
-      const payload = JSON.stringify({ deviceId });
-      void fetch('/api/auth/logout', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${cachedToken}`,
-        },
-        body: payload,
-        keepalive: true,
-      }).catch(() => {});
-    };
-
-    if (typeof window !== 'undefined') {
-      window.addEventListener('pagehide', handlePageExit);
-      window.addEventListener('beforeunload', handlePageExit);
     }
 
     // 2. Realtime broadcast channels for immediate zero-latency peer detection
@@ -172,10 +150,6 @@ export function useSessionTakeover(
       clearInterval(heartbeatInterval);
       if (typeof document !== 'undefined') {
         document.removeEventListener('visibilitychange', handleVisibilityChange);
-      }
-      if (typeof window !== 'undefined') {
-        window.removeEventListener('pagehide', handlePageExit);
-        window.removeEventListener('beforeunload', handlePageExit);
       }
       void import('@/lib/supabase-client').then(({ supabase }) => {
         try {

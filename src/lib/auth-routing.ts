@@ -27,8 +27,12 @@ function isAuthRole(value: string | undefined): value is AuthRole {
 }
 
 export function parseAuthLocation(pathname: string): AuthLocation {
-  if (pathname.replace(/\/+$/g, '') === '/rider') {
+  const cleanPath = pathname.replace(/\/+$/g, '');
+  if (cleanPath === '/rider') {
     return { view: 'login', role: 'rider' };
+  }
+  if (cleanPath === '/admin') {
+    return { view: 'login', role: 'admin' };
   }
 
   const [first, second] = pathname.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
