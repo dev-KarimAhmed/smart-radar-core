@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import dotenv from 'dotenv';
 dotenv.config({ path: '.env.local' });
 dotenv.config({ path: '.env' });
@@ -44,5 +46,12 @@ assert.equal(getPendingCaptainReferral(), null);
 const emptyClaim = await claimCaptainReferral('   ');
 assert.equal(emptyClaim.success, false);
 assert.equal(emptyClaim.error, 'missing_referral_ref');
+
+// 4. Verify referral supports both riders and captains across contract & migration
+const contractSrc = fs.readFileSync(path.resolve('src/features/referral/contract.ts'), 'utf8');
+assert.match(contractSrc, /targetRole !== 'rider' && targetRole !== 'driver'/);
+const sqlRefSrc = fs.readFileSync(path.resolve('supabase/migrations/20261130020000_referral_allow_captains.sql'), 'utf8');
+assert.match(sqlRefSrc, /v_caller_role = 'RIDER'/);
+assert.match(sqlRefSrc, /'referred_role'/);
 
 console.log('captain referral unit checks passed');

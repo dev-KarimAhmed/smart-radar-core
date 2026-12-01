@@ -52,7 +52,13 @@ export function RoleStep() {
       return;
     }
     setRole(role);
-    navigateAuth('login', role);
+    const hasReferralParam =
+      typeof window !== 'undefined' &&
+      Boolean(
+        new URLSearchParams(window.location.search).get('ref') ||
+          new URLSearchParams(window.location.search).get('captain'),
+      );
+    navigateAuth(hasReferralParam ? 'register' : 'login', role);
   };
 
   return (

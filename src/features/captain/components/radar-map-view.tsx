@@ -23,6 +23,7 @@ export function RadarMapView({
   driverLocation,
   paidMinutes,
   bonusMinutes,
+  adPackage,
   currency = 'JOD',
   radarLockMessage,
   cancelCooldown,
@@ -137,6 +138,7 @@ export function RadarMapView({
         language={language}
         currency={currency}
         totalMinutes={totalMinutes}
+        adPackage={adPackage}
         copy={copy}
         requests={requests}
         sortedRequests={sortedRequests}

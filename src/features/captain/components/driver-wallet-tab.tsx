@@ -16,6 +16,7 @@ import {
   type CaptainAdPackage,
 } from '../services/captain-ads-package';
 import { executeCaptainPackageActivation } from '../services/captain-package-activation-flow';
+import { syncCaptainAdPackageFromDb } from '../services/captain-package-sync';
 import { checkAndDispatchPackageExpirationReminder } from '../services/captain-package-reminder';
 import { resolveUserCurrency } from '@/shared/services/currency-label';
 
@@ -51,13 +52,22 @@ export function DriverWalletTab({
   );
 
   useEffect(() => {
+    let active = true;
     setMounted(true);
     const onPkgUpdated = (e: any) => {
       if (e?.detail?.package) setAdPackage(e.detail.package);
       else setAdPackage(getCaptainAdPackage(user?.uid || 'current_captain', user));
     };
     window.addEventListener('radar_captain_ad_package_updated', onPkgUpdated);
-    return () => window.removeEventListener('radar_captain_ad_package_updated', onPkgUpdated);
+    if (user?.uid) {
+      void syncCaptainAdPackageFromDb(user.uid).then((synced) => {
+        if (active && synced) setAdPackage(synced);
+      });
+    }
+    return () => {
+      active = false;
+      window.removeEventListener('radar_captain_ad_package_updated', onPkgUpdated);
+    };
   }, [user]);
 
   // Check and dispatch 2-day expiration reminder notification

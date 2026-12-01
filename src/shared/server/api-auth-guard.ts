@@ -25,7 +25,10 @@ export {
 
 export {
   type VerifiedCallerUser,
+  type VerifiedUserResult,
   getVerifiedUser,
+  getVerifiedUserResult,
+  isTransientAuthNetworkError,
 } from './auth-guard/auth-guard-verifier';
 
 export {

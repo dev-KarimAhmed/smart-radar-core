@@ -1,5 +1,6 @@
 import type { Trip } from '@/core/types';
 import type { CaptainCancelCooldownState } from '../../services/captain-cancel-cooldown';
+import type { CaptainAdPackage } from '../../services/captain-ads-package';
 
 export interface RadarMapViewProps {
   language: 'ar' | 'en';
@@ -8,6 +9,7 @@ export interface RadarMapViewProps {
   currentH3Cell?: string;
   paidMinutes: number;
   bonusMinutes: number;
+  adPackage?: CaptainAdPackage;
   currency?: string;
   radarLockMessage?: string;
   cancelCooldown?: CaptainCancelCooldownState;

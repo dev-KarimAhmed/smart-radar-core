@@ -157,6 +157,7 @@ export function DriverViewTab() {
           currency={currency}
           paidMinutes={paidMinutes}
           bonusMinutes={bonusMinutes}
+          adPackage={vc.adPackage}
           tripStep={state.tripStep}
           selectedRequest={state.selectedRequest}
           currentTariff={currentTariff}

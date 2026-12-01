@@ -98,6 +98,11 @@ export {
   useWhatsAppGroupRegistrationField,
   type UseWhatsAppGroupRegistrationFieldResult,
 } from './hooks/use-whatsapp-group-registration-field';
+export {
+  useCaptainProfileGroupCodes,
+  type CaptainProfileGroupLinkItem,
+  type UseCaptainProfileGroupCodesResult,
+} from './hooks/use-captain-profile-group-codes';
 
 export { WhatsAppGroupCoordinator } from './components/whatsapp-group-coordinator';
 export { WhatsAppGroupRegistrationField } from './components/whatsapp-group-registration-field';

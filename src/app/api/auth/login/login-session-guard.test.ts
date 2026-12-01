@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { verifySingleSession, claimActiveSession, clearActiveSession } from './login-session-guard';
 import { extractJwtSessionId, isSessionSuperseded } from '@/shared/server/auth-guard/auth-guard-session';
+import { isTransientAuthNetworkError } from '@/shared/server/auth-guard/auth-guard-verifier';
 
 async function runTests() {
   const mockAdminClient = {
@@ -188,14 +189,7 @@ async function runTests() {
     auth: {
       admin: {
         getUserById: async () => ({
-          data: {
-            user: {
-              user_metadata: {
-                active_device_id: 'device-rpc-1',
-                active_session_id: 'sess-stale-old-000',
-              },
-            },
-          },
+          data: { user: { user_metadata: { active_device_id: 'device-rpc-1', active_session_id: 'sess-stale-old-000' } } },
         }),
         updateUserById: async (_id: string, payload: { user_metadata: Record<string, unknown> }) => {
           rpcCapturedMeta = payload.user_metadata;
@@ -217,18 +211,17 @@ async function runTests() {
   assert.equal(isSessionSuperseded({ user_metadata: rpcCapturedMeta }, 'sess-fresh-rpc-2026'), false);
 
   // Test 11: Session lifecycle guards must not revoke session on pagehide/beforeunload or network glitches
-  const takeoverSrc = fs.readFileSync(
-    path.resolve(process.cwd(), 'src/hooks/auth/use-session-takeover.ts'),
-    'utf8',
-  );
+  const readRel = (rel: string) => fs.readFileSync(path.resolve(process.cwd(), rel), 'utf8');
+  const takeoverSrc = readRel('src/hooks/auth/use-session-takeover.ts');
   assert.doesNotMatch(takeoverSrc, /\/api\/auth\/logout/);
   assert.doesNotMatch(takeoverSrc, /pagehide|beforeunload/);
+  assert.match(readRel('src/hooks/auth/use-auth-bootstrap.ts'), /AuthRetryableFetchError/);
 
-  const bootstrapSrc = fs.readFileSync(
-    path.resolve(process.cwd(), 'src/hooks/auth/use-auth-bootstrap.ts'),
-    'utf8',
-  );
-  assert.match(bootstrapSrc, /AuthRetryableFetchError/);
+  // Test 12: Transient Supabase network timeouts classify as transient (503), never 401 kickout
+  assert.equal(isTransientAuthNetworkError({ name: 'AuthRetryableFetchError', message: 'fetch failed' }), true);
+  assert.equal(isTransientAuthNetworkError({ message: 'TypeError: fetch failed', cause: { code: 'UND_ERR_CONNECT_TIMEOUT' } }), true);
+  assert.equal(isTransientAuthNetworkError({ status: 401, message: 'invalid JWT' }), false);
+  assert.match(readRel('src/app/api/auth/session/heartbeat/route.ts'), /status:\s*503/);
 
   console.log('All single session guard & atomic CAS unit tests passed successfully!');
 }

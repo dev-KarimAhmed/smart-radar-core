@@ -85,9 +85,13 @@ test('toSupabaseAuthRole accurately maps all roles with case insensitivity and f
 test('getDemoPhoneForCountry provides valid defaults without Saudi leakage', () => {
   const saudiCountry = { id: 3, country_code: 'SA', name_ar: 'السعودية', name_en: 'Saudi Arabia' };
   const jordanCountry = { id: 1, country_code: 'JO', name_ar: 'الأردن', name_en: 'Jordan' };
+  const egyptCountry = { id: 2, country_code: 'EG', name_ar: 'مصر', name_en: 'Egypt' };
+  const uaeCountry = { id: 4, country_code: 'AE', name_ar: 'الإمارات', name_en: 'UAE' };
 
-  // Jordan should provide valid Jordan number
+  // Jordan, Egypt, and UAE provide valid country-specific phone examples
   assert.ok(getDemoPhoneForCountry(jordanCountry).startsWith('+962'));
+  assert.ok(getDemoPhoneForCountry(egyptCountry).startsWith('+20'));
+  assert.ok(getDemoPhoneForCountry(uaeCountry).startsWith('+971'));
 
   // Saudi country must NEVER return a Saudi number, must fallback to safe default
   assert.equal(getDemoPhoneForCountry(saudiCountry), '+962790000000');

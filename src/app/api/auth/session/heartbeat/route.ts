@@ -3,7 +3,7 @@ import {
   consumeRateLimit,
   extractJwtSessionId,
   getClientIp,
-  getVerifiedUser,
+  getVerifiedUserResult,
   getServerSupabaseAdmin,
 } from '@/shared/server/api-auth-guard';
 
@@ -20,10 +20,17 @@ export async function POST(req: Request) {
       );
     }
 
-    const caller = await getVerifiedUser(req, { allowSuspended: true });
-    if (!caller) {
+    const authResult = await getVerifiedUserResult(req, { allowSuspended: true });
+    if (authResult.status === 'transient_error') {
+      return NextResponse.json(
+        { active: true, transient: true, error: 'auth_upstream_unavailable' },
+        { status: 503 },
+      );
+    }
+    if (authResult.status !== 'ok') {
       return NextResponse.json({ active: false, error: 'authentication_required' }, { status: 401 });
     }
+    const caller = authResult.user;
 
     const body = await req.json().catch(() => ({}));
     const requestedUserId = typeof body.userId === 'string' ? body.userId.trim() : '';

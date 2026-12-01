@@ -50,9 +50,11 @@ export function useCaptainPersonalStep(
   }, [countryRows, values.country, detectedCountryCode]);
 
   const phonePlaceholder = React.useMemo(() => {
-    const demoPhone = getDemoPhoneForCountry(selectedCountry);
+    const demoPhone = getDemoPhoneForCountry(
+      selectedCountry ?? (detectedCountryCode ? { id: 0, country_code: detectedCountryCode } : null),
+    );
     return isArabic ? `مثال: ${demoPhone}` : `Example: ${demoPhone}`;
-  }, [selectedCountry, isArabic]);
+  }, [selectedCountry, detectedCountryCode, isArabic]);
 
   const countryOptions = React.useMemo(
     () => countryRows.map((row) => ({ value: String(row.id), label: getCountryLabel(row, language) })),

@@ -51,19 +51,57 @@ export async function POST(req: Request) {
         new Date(String(wallet?.time_bundle_expires_at)).getTime() <= Date.now();
 
       if (totalMinutes <= 0 || isExpired) {
-        return NextResponse.json(
-          { success: false, error: 'captain_time_bundle_required' },
-          { status: 403 }
-        );
+        let hasActiveFreeTrial = false;
+
+        try {
+          const { data: profilePkg, error: profilePkgErr } = await supabaseAdmin
+            .from('profiles')
+            .select('ad_package_active, ad_package_expires_at')
+            .eq('id', uid)
+            .maybeSingle();
+
+          if (!profilePkgErr && profilePkg?.ad_package_active) {
+            const expMs = profilePkg.ad_package_expires_at
+              ? new Date(String(profilePkg.ad_package_expires_at)).getTime()
+              : Number.POSITIVE_INFINITY;
+            if (!Number.isNaN(expMs) && expMs > Date.now()) {
+              hasActiveFreeTrial = true;
+            }
+          }
+        } catch {}
+
+        if (!hasActiveFreeTrial) {
+          try {
+            const { data: authData } = await supabaseAdmin.auth.admin.getUserById(uid);
+            const meta = (authData?.user?.user_metadata || {}) as Record<string, unknown>;
+            if (meta.ad_package_active === true) {
+              const expMs = meta.ad_package_expires_at
+                ? new Date(String(meta.ad_package_expires_at)).getTime()
+                : Number.POSITIVE_INFINITY;
+              if (!Number.isNaN(expMs) && expMs > Date.now()) {
+                hasActiveFreeTrial = true;
+              }
+            }
+          } catch {}
+        }
+
+        if (!hasActiveFreeTrial) {
+          return NextResponse.json(
+            { success: false, error: 'captain_time_bundle_required' },
+            { status: 403 }
+          );
+        }
       }
 
-      await supabaseAdmin
-        .from('wallet_accounts')
-        .update({
-          last_minute_tick_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        })
-        .eq('profile_id', uid);
+      if (wallet) {
+        await supabaseAdmin
+          .from('wallet_accounts')
+          .update({
+            last_minute_tick_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          })
+          .eq('profile_id', uid);
+      }
     }
 
     const { error: updateErr } = await supabaseAdmin

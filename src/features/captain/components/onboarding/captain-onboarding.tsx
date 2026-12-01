@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import { useDashboardLanguage } from '@/hooks/use-dashboard-language';
 import { LegalDataAccuracyModal } from '@/shared/components/legal-data-accuracy-modal';
 import { capturePendingWhatsAppGroupFromUrl } from '@/features/whatsapp-groups/contract';
+import { capturePendingReferralFromUrl } from '@/features/referral/contract';
 import { CaptainPersonalStep } from './captain-personal-step';
 import { CaptainAffiliationStep } from './captain-affiliation-step';
 import { CaptainVehicleStep } from './captain-vehicle-step';
@@ -24,6 +25,7 @@ export function CaptainOnboarding() {
   React.useEffect(() => {
     setIsHydrated(true);
     capturePendingWhatsAppGroupFromUrl();
+    capturePendingReferralFromUrl();
   }, []);
 
   const {
@@ -85,6 +87,21 @@ export function CaptainOnboarding() {
             <h1 className={styles.title}>{t('title')}</h1>
             <p className={styles.subtitle}>{t('subtitle')}</p>
           </header>
+
+          {step === 1 ? (
+            <div className="mb-4 grid grid-cols-2 gap-1.5 rounded-2xl border border-white/10 bg-[#070B14] p-1">
+              <button
+                type="button"
+                onClick={() => navigateAuth('register', 'rider')}
+                className="flex items-center justify-center rounded-xl px-3 py-2 text-xs font-bold text-slate-300 transition hover:bg-white/5 hover:text-white cursor-pointer"
+              >
+                {isArabic ? 'تسجيل كراكب' : 'Register as Rider'}
+              </button>
+              <span className="flex items-center justify-center rounded-xl bg-[#14B8A6] px-3 py-2 text-xs font-black text-[#06101E] shadow-sm">
+                {isArabic ? 'تسجيل ككابتن' : 'Register as Captain'}
+              </span>
+            </div>
+          ) : null}
 
           {step !== 'done' ? (
             <div className={styles.stepRow}>

@@ -12,6 +12,7 @@ import {
   executeCaptainPackageActivation,
   navigateToLegalRecord,
 } from '../services/captain-package-activation-flow';
+import { syncCaptainAdPackageFromDb } from '../services/captain-package-sync';
 
 type DriverOperations = ReturnType<typeof useDriverOperations>;
 
@@ -58,12 +59,23 @@ export function useCaptainViewController({
   }, [adPackage, wallet?.totalUsableMinutes, user]);
 
   React.useEffect(() => {
+    let active = true;
     const onPkgUpdated = (e: any) => {
       if (e?.detail?.package) setAdPackage(e.detail.package);
       else setAdPackage(getCaptainAdPackage(user?.uid || '', user));
     };
     window.addEventListener('radar_captain_ad_package_updated', onPkgUpdated);
-    return () => window.removeEventListener('radar_captain_ad_package_updated', onPkgUpdated);
+
+    if (user?.uid) {
+      void syncCaptainAdPackageFromDb(user.uid).then((synced) => {
+        if (active && synced) setAdPackage(synced);
+      });
+    }
+
+    return () => {
+      active = false;
+      window.removeEventListener('radar_captain_ad_package_updated', onPkgUpdated);
+    };
   }, [user]);
 
   // Check and dispatch 2-day expiration reminder notification automatically

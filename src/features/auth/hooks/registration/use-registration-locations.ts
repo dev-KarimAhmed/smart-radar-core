@@ -160,7 +160,13 @@ export function useRegistrationLocations({
     [districtRows],
   );
 
-  const phonePlaceholder = useMemo(() => getDemoPhoneForCountry(selectedCountry), [selectedCountry]);
+  const phonePlaceholder = useMemo(
+    () =>
+      getDemoPhoneForCountry(
+        selectedCountry ?? (detectedCountryCode ? { id: 0, country_code: detectedCountryCode } : null),
+      ),
+    [selectedCountry, detectedCountryCode],
+  );
   const phoneValidationHint =
     lang === 'ar'
       ? tAuto('key_1a0de9e5')

@@ -81,8 +81,13 @@ export function ReferredRidersModal({
                     <UserCheck className="h-4.5 w-4.5" />
                   </div>
                   <div className="min-w-0 text-start">
-                    <h5 className="font-bold text-white text-xs truncate">
-                      {rider.rider_name || t('defaultRiderName')}
+                    <h5 className="font-bold text-white text-xs truncate flex items-center gap-1.5">
+                      <span>{rider.rider_name || t('defaultRiderName')}</span>
+                      {(rider.referred_role === 'CAPTAIN' || rider.referred_role === 'DRIVER') && (
+                        <span className="shrink-0 rounded-full border border-teal-400/35 bg-teal-500/15 px-1.5 py-0.5 text-[9px] font-black text-[#14F5D5]">
+                          {isArabic ? 'كابتن' : 'Captain'}
+                        </span>
+                      )}
                     </h5>
                     {rider.rider_serial && (
                       <span className="text-[10px] font-mono text-teal-400/80 bg-teal-950/40 border border-teal-500/20 px-1.5 py-0.5 rounded mt-0.5 inline-block">

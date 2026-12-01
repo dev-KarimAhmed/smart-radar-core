@@ -14,6 +14,7 @@ import {
 
 export function useReferralListener(isArabic = true) {
   const { user, isPassenger } = useAuth();
+  const isEligibleReferralUser = Boolean(user?.uid && (isPassenger || user.role === 'driver'));
   const { toast } = useToast();
   const t = useTranslations('referral.listener');
   const [conflictModalInfo, setConflictModalInfo] = useState<{
@@ -26,28 +27,27 @@ export function useReferralListener(isArabic = true) {
     existingCaptainSerial: '',
   });
 
-  // 1. Capture ref from URL as soon as any unauthenticated page loads (excluding login)
+  // 1. Capture ref from URL as soon as any page loads (preserving ?ref= across /login <-> /register switches)
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
-      if (window.location.pathname.includes('/login')) {
-        clearPendingCaptainReferral();
-        removeReferralParamFromUrl();
-        return;
-      }
       const params = new URLSearchParams(window.location.search);
       const ref = params.get('ref') || params.get('captain');
       if (ref && ref.trim()) {
         storePendingCaptainReferral(ref.trim());
+        return;
+      }
+      if (window.location.pathname.includes('/login')) {
+        clearPendingCaptainReferral();
       }
     } catch {
       // ignore
     }
   }, []);
 
-  // 2. Process newly registered referral fallback, or clear if already authenticated
+  // 2. Process newly registered referral fallback (for both Riders & Captains), or clear if already authenticated
   useEffect(() => {
-    if (!user?.uid || !isPassenger) return;
+    if (!isEligibleReferralUser || !user?.uid) return;
     if (typeof window === 'undefined') return;
 
     try {
@@ -79,11 +79,11 @@ export function useReferralListener(isArabic = true) {
       clearPendingCaptainReferral();
       removeReferralParamFromUrl();
     }
-  }, [user?.uid, isPassenger, user?.name, isArabic, t, toast]);
+  }, [isEligibleReferralUser, user?.uid, user?.name, isArabic, t, toast]);
 
-  // 3. Welcome toast when rider registers through referral link
+  // 3. Welcome toast when user (rider or captain) registers through referral link
   useEffect(() => {
-    if (!user?.uid || !isPassenger) return;
+    if (!isEligibleReferralUser || !user?.uid) return;
     if (typeof window === 'undefined') return;
 
     try {
@@ -100,7 +100,7 @@ export function useReferralListener(isArabic = true) {
     } catch {
       // ignore
     }
-  }, [user?.uid, isPassenger, isArabic, t, toast]);
+  }, [isEligibleReferralUser, user?.uid, isArabic, t, toast]);
 
   return {
     conflictModalInfo,

@@ -76,10 +76,52 @@ export async function POST(req: Request) {
       });
     }
 
+    const now = new Date();
+    const existingSubscribedAt = (profile as Record<string, unknown>).ad_package_subscribed_at as string | undefined;
+    const existingExpiresAt = (profile as Record<string, unknown>).ad_package_expires_at as string | undefined;
+    const subscribedAtIso = existingSubscribedAt || now.toISOString();
+    const expiresAtIso =
+      existingExpiresAt || new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
+    const packageStillActive = new Date(expiresAtIso).getTime() > now.getTime();
+
+    // Persist 30-day free Launch Package activation cleanly on profiles + auth metadata
+    const { error: pkgUpdateErr } = await supabaseAdmin
+      .from('profiles')
+      .update({
+        ad_package_active: packageStillActive,
+        ad_package_subscribed_at: subscribedAtIso,
+        ad_package_expires_at: expiresAtIso,
+        updated_at: now.toISOString(),
+      })
+      .eq('id', captainId);
+    if (pkgUpdateErr) {
+      console.warn('[Contract Activate API] profiles ad_package update warning:', pkgUpdateErr.message);
+    }
+
+    try {
+      const { data: authData } = await supabaseAdmin.auth.admin.getUserById(captainId);
+      const currentMeta = (authData?.user?.user_metadata || {}) as Record<string, unknown>;
+      await supabaseAdmin.auth.admin.updateUserById(captainId, {
+        user_metadata: {
+          ...currentMeta,
+          ad_package_active: packageStillActive,
+          ad_package_subscribed_at: subscribedAtIso,
+          ad_package_expires_at: expiresAtIso,
+        },
+      });
+    } catch (metaErr) {
+      console.warn('[Contract Activate API] user_metadata package sync warning:', metaErr);
+    }
+
     return NextResponse.json({
       success: true,
       contractHash: contractRes.contractHash,
       acceptedAt: contractRes.acceptedAt,
+      adPackage: {
+        active: packageStillActive,
+        subscribedAt: subscribedAtIso,
+        expiresAt: expiresAtIso,
+      },
       version: 'V2.6-Secured',
     });
   } catch (err: any) {

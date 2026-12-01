@@ -8,11 +8,13 @@ import { StateCard, formatMinutes } from './radar-map.helpers';
 import { RadarRequestCard } from './radar-request-card';
 import type { RadarCopyType } from './radar-copy';
 import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
+import type { CaptainAdPackage } from '../../services/captain-ads-package';
 
 interface RadarRequestsQueueProps {
   language: 'ar' | 'en';
   currency: string;
   totalMinutes?: number;
+  adPackage?: CaptainAdPackage;
   copy: RadarCopyType;
   requests: Trip[];
   sortedRequests: Trip[];
@@ -46,6 +48,7 @@ export function RadarRequestsQueue({
   language,
   currency,
   totalMinutes = 0,
+  adPackage,
   copy,
   requests,
   sortedRequests,
@@ -74,15 +77,27 @@ export function RadarRequestsQueue({
   onClearPriceError,
   onEditTariff,
 }: RadarRequestsQueueProps) {
+  const isFreeMonthActive = Boolean(
+    adPackage?.status === 'ACTIVE' &&
+      (!adPackage.expiresAt || new Date(adPackage.expiresAt).getTime() > Date.now()),
+  );
+  const freeDaysLeft = adPackage?.expiresAt
+    ? Math.max(1, Math.ceil((new Date(adPackage.expiresAt).getTime() - Date.now()) / 86_400_000))
+    : 30;
+
   return (
     <aside className={styles.style201_22}>
       <div className="flex items-center justify-between gap-2 rounded-2xl border border-teal-500/30 bg-[#06101E]/90 px-4 py-3 text-xs sm:text-sm font-black text-[#14F5D5] shadow-lg backdrop-blur-sm">
         <div className="flex items-center gap-2">
           <Clock className="h-4 w-4 text-[#14F5D5] shrink-0" />
           <span>
-            {language === 'ar'
-              ? `رصيد الانتشار ${formatMinutes(totalMinutes, language)}`
-              : `Broadcast Quota: ${formatMinutes(totalMinutes, language)}`}
+            {isFreeMonthActive
+              ? language === 'ar'
+                ? `الشهر المجاني نشط (متبقي ${freeDaysLeft} يوم)`
+                : `Free Month Active (${freeDaysLeft}d left)`
+              : language === 'ar'
+                ? `رصيد الانتشار ${formatMinutes(totalMinutes, language)}`
+                : `Broadcast Quota: ${formatMinutes(totalMinutes, language)}`}
           </span>
         </div>
         <div className="flex items-center gap-2">

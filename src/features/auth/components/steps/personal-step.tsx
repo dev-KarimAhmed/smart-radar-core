@@ -106,6 +106,21 @@ export function PersonalStep() {
             loginSubtitle={state.t.loginSubtitle}
           />
 
+          {state.mode === 'register' && state.role === 'rider' ? (
+            <div className="mb-4 grid grid-cols-2 gap-1.5 rounded-2xl border border-white/10 bg-[#070B14] p-1">
+              <span className="flex items-center justify-center rounded-xl bg-[#14B8A6] px-3 py-2 text-xs font-black text-[#06101E] shadow-sm">
+                {state.isArabic ? 'تسجيل كراكب' : 'Register as Rider'}
+              </span>
+              <button
+                type="button"
+                onClick={() => navigateAuth('register', 'driver')}
+                className="flex items-center justify-center rounded-xl px-3 py-2 text-xs font-bold text-slate-300 transition hover:bg-white/5 hover:text-white cursor-pointer"
+              >
+                {state.isArabic ? 'تسجيل ككابتن' : 'Register as Captain'}
+              </button>
+            </div>
+          ) : null}
+
           <PersonalAuthForm
             mode={state.mode}
             isArabic={state.isArabic}

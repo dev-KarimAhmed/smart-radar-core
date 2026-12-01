@@ -6,6 +6,7 @@ import {
   normalizeInternationalPhone,
 } from '@/features/auth/contract';
 import { navigateAuth } from '@/lib/auth-routing';
+import { claimPendingReferralOnRegistration } from '@/features/referral/contract';
 import type { CaptainPersonalValues } from './captain-personal-step';
 
 interface UseCaptainActivationOtpProps {
@@ -65,6 +66,7 @@ export function useCaptainActivationOtp({
             expectedRole: 'CAPTAIN',
             email: confirmedEmail || personal.email.trim(),
           });
+          await claimPendingReferralOnRegistration('driver');
           window.location.replace('/captain');
           return;
         } catch (loginErr) {

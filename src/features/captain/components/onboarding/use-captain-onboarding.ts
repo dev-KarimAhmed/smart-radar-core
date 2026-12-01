@@ -5,6 +5,7 @@ import { mapSupabaseAuthError } from '@/features/auth/contract';
 import { navigateAuth } from '@/lib/auth-routing';
 import type { AffiliationType } from '@/core/types';
 import { recordLegalDeclaration } from '@/features/account/services/legal-log-service';
+import { claimPendingReferralOnRegistration, getPendingCaptainReferral } from '@/features/referral/contract';
 import type { CaptainPersonalValues } from './captain-personal-step';
 import type { CaptainVehicleValues } from './captain-vehicle-step';
 import {
@@ -134,6 +135,14 @@ export function useCaptainOnboarding(isArabic: boolean) {
         return;
       }
 
+      const queryRef = typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search).get('ref') || new URLSearchParams(window.location.search).get('captain')
+        : null;
+      const pendingRef = (getPendingCaptainReferral() || queryRef || '').trim();
+      if (pendingRef && typeof window !== 'undefined') {
+        window.sessionStorage.setItem('radar_newly_registered_referral', pendingRef);
+      }
+
       const result = await submitCaptainSignUp(personal, vehicle, affiliation, rememberMe);
 
       if ((result as any).needsEmailConfirmation) {
@@ -170,6 +179,7 @@ export function useCaptainOnboarding(isArabic: boolean) {
       }
 
       if (result.session) {
+        if (pendingRef) await claimPendingReferralOnRegistration('driver', pendingRef);
         if (personal.email?.trim().includes('@')) {
           const { supabase } = await import('@/lib/supabase-client');
           const { getAuthRedirectUrl } = await import('@/lib/utils');

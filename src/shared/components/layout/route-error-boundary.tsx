@@ -25,6 +25,21 @@ interface RouteErrorBoundaryState {
   error: Error | null;
 }
 
+const CHUNK_RELOAD_GUARD_KEY = 'radar_chunk_reload_at';
+const CHUNK_RELOAD_COOLDOWN_MS = 10_000;
+
+function isChunkLoadError(error: Error | null): boolean {
+  if (!error) return false;
+  const name = String(error.name || '');
+  const message = String(error.message || '');
+  return (
+    name === 'ChunkLoadError' ||
+    message.includes('ChunkLoadError') ||
+    message.includes('Failed to load chunk') ||
+    message.includes('Loading chunk')
+  );
+}
+
 export class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, RouteErrorBoundaryState> {
   public state: RouteErrorBoundaryState = {
     hasError: false,
@@ -37,6 +52,15 @@ export class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, Route
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     trackSovereignError(error, { componentStack: errorInfo.componentStack });
+    if (isChunkLoadError(error) && typeof window !== 'undefined') {
+      try {
+        const lastReload = Number(window.sessionStorage.getItem(CHUNK_RELOAD_GUARD_KEY) || '0');
+        if (!Number.isFinite(lastReload) || Date.now() - lastReload > CHUNK_RELOAD_COOLDOWN_MS) {
+          window.sessionStorage.setItem(CHUNK_RELOAD_GUARD_KEY, String(Date.now()));
+          window.location.reload();
+        }
+      } catch {}
+    }
   }
 
   public render() {
@@ -71,7 +95,13 @@ export class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, Route
             <div className="mt-4 flex justify-center">
               <button
                 type="button"
-                onClick={() => this.setState({ hasError: false, error: null })}
+                onClick={() => {
+                  if (isChunkLoadError(this.state.error) && typeof window !== 'undefined') {
+                    window.location.reload();
+                    return;
+                  }
+                  this.setState({ hasError: false, error: null });
+                }}
                 className="px-4 py-2 rounded-xl bg-destructive hover:bg-destructive/80 text-white text-xs font-bold transition-all cursor-pointer"
               >
                 {isArabic ? 'إعادة المحاولة' : 'Try Again'}

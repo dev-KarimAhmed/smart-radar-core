@@ -12,6 +12,7 @@ import { DriverPrivacyPolicyPanel } from './profile/driver-privacy-policy-panel'
 import { DriverVehiclePanel } from './profile/driver-vehicle-panel';
 import { DriverTariffPanel } from './profile/driver-tariff-panel';
 import { DriverReferralCard } from '@/features/referral/components/driver-referral-card';
+import { CaptainGroupCodeCard } from './captain-group-code-card';
 import { LegalDataAccuracyModal } from '@/shared/components/legal-data-accuracy-modal';
 
 interface DriverProfileTabProps {
@@ -199,6 +200,7 @@ export function DriverProfileTab({ user, language }: DriverProfileTabProps) {
       <div className={styles.style430_61}>
         <div className="w-full min-w-0 space-y-5">
           <DriverReferralCard user={user} isArabic={language === 'ar'} />
+          <CaptainGroupCodeCard user={user} language={language} />
           <DriverAccountPanel state={state} user={user} />
           <DriverPrivacyPolicyPanel state={state} user={user} language={language} />
         </div>

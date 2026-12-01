@@ -4,6 +4,7 @@ import React from 'react';
 import dynamic from 'next/dynamic';
 import type { Trip, User } from '@/core/types';
 import type { CaptainTripStep } from '../../state/captain-state-machine';
+import type { CaptainAdPackage } from '../../services/captain-ads-package';
 import { CaptainActiveTripOverlay } from '../captain-active-trip-overlay';
 import { BiddingProposalSheet } from '../bidding-proposal-sheet';
 import { CaptainReturnHomeBar } from './captain-return-home-bar';
@@ -36,6 +37,7 @@ export interface CaptainMainContentProps {
   currency: string;
   paidMinutes: number;
   bonusMinutes: number;
+  adPackage?: CaptainAdPackage;
   tripStep: CaptainTripStep;
   selectedRequest: Trip | null;
   currentTariff: any;
@@ -62,6 +64,7 @@ export function CaptainMainContent({
   currency,
   paidMinutes,
   bonusMinutes,
+  adPackage,
   tripStep,
   selectedRequest,
   currentTariff,
@@ -131,6 +134,7 @@ export function CaptainMainContent({
           currentH3Cell={driverOps.currentH3Cell}
           paidMinutes={paidMinutes}
           bonusMinutes={bonusMinutes}
+          adPackage={adPackage}
           currency={currency}
           radarLockMessage={driverOps.radarLockMessage}
           cancelCooldown={driverOps.cancelCooldown}

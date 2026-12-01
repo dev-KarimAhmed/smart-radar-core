@@ -1,6 +1,6 @@
-import { useEffect, type MutableRefObject } from 'react';
+import { useEffect, useRef, type MutableRefObject } from 'react';
 import type { User as SovereignUser } from '@/core/types';
-import { getClientAccessToken } from '@/shared/services/supabase-auth-headers';
+import { getClientAccessToken, getRefreshedClientAccessToken } from '@/shared/services/supabase-auth-headers';
 
 export { useProfileLanguageSync } from './use-profile-language-sync';
 
@@ -9,9 +9,13 @@ export function useSessionTakeover(
   forceKickoutRef: MutableRefObject<() => Promise<void>>,
   toast: (options: { title: string; description?: string; variant?: any; duration?: number }) => void,
 ): void {
+  const toastRef = useRef(toast);
+  toastRef.current = toast;
+
   useEffect(() => {
     if (!user?.uid) return;
     let isMounted = true;
+    let isKickingOut = false;
     let channel: any = null;
     let channelPhone: any = null;
     let channelPhoneDigits: any = null;
@@ -32,49 +36,67 @@ export function useSessionTakeover(
       }
     }
 
+    const triggerKickout = (description: string) => {
+      if (!isMounted || isKickingOut) return;
+      isKickingOut = true;
+      toastRef.current({
+        variant: 'destructive',
+        title: 'تم إنهاء الجلسة',
+        description,
+        duration: 10000,
+      });
+      void forceKickoutRef.current();
+    };
+
+    const postHeartbeat = (token: string) =>
+      fetch('/api/auth/session/heartbeat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ deviceId }),
+      });
+
     // 1. Authoritative heartbeat to claim & verify active session
     const sendHeartbeat = async () => {
-      if (!isMounted || !user?.uid || !deviceId) return;
+      if (!isMounted || isKickingOut || !user?.uid || !deviceId) return;
       try {
         const token = await getClientAccessToken();
-        if (!token) return;
+        if (!isMounted || isKickingOut || !token) return;
 
-        const res = await fetch('/api/auth/session/heartbeat', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ deviceId }),
-        });
+        let res = await postHeartbeat(token);
+        if (!isMounted || isKickingOut) return;
 
         if (res.status === 401) {
-          toast({
-            variant: 'destructive',
-            title: 'تم إنهاء الجلسة',
-            description: 'انتهت صلاحية الجلسة أو تم تسجيل الدخول من جهاز آخر.',
-            duration: 10000,
-          });
-          void forceKickoutRef.current();
+          // Retry once with a freshly refreshed token before treating the session as revoked
+          const freshToken = await getRefreshedClientAccessToken();
+          if (!isMounted || isKickingOut) return;
+          if (freshToken && freshToken !== token) {
+            res = await postHeartbeat(freshToken);
+            if (!isMounted || isKickingOut) return;
+          } else if (typeof navigator !== 'undefined' && !navigator.onLine) {
+            return;
+          }
+        }
+
+        if (res.status === 401) {
+          triggerKickout('انتهت صلاحية الجلسة أو تم تسجيل الدخول من جهاز آخر.');
           return;
         }
 
         if (res.ok) {
           const data = await res.json().catch(() => ({}));
           if (data?.conflict) {
-            toast({
-              variant: 'destructive',
-              title: 'تم إنهاء الجلسة',
-              description: 'تم تسجيل الدخول إلى هذا الحساب من جهاز آخر، تم إنهاء هذه الجلسة.',
-              duration: 10000,
-            });
-            void forceKickoutRef.current();
+            triggerKickout('تم تسجيل الدخول إلى هذا الحساب من جهاز آخر، تم إنهاء هذه الجلسة.');
           }
         }
       } catch {}
     };
 
-    void sendHeartbeat();
+    const initialTimer = setTimeout(() => {
+      void sendHeartbeat();
+    }, 80);
     const heartbeatInterval = setInterval(sendHeartbeat, 15000);
 
     const handleVisibilityChange = () => {
@@ -107,8 +129,9 @@ export function useSessionTakeover(
 
       const handleForeignTakeover = (payload: any) => {
         const foreignDeviceId = payload?.payload?.deviceId || payload?.deviceId;
-        if (foreignDeviceId && deviceId && foreignDeviceId !== deviceId) {
-          toast({
+        if (foreignDeviceId && deviceId && foreignDeviceId !== deviceId && isMounted && !isKickingOut) {
+          isKickingOut = true;
+          toastRef.current({
             variant: 'destructive',
             title: 'تم تسجيل الدخول من جهاز آخر',
             description: 'تم تسجيل الدخول إلى هذا الحساب من جهاز آخر، تم إنهاء هذه الجلسة.',
@@ -147,6 +170,7 @@ export function useSessionTakeover(
 
     return () => {
       isMounted = false;
+      clearTimeout(initialTimer);
       clearInterval(heartbeatInterval);
       if (typeof document !== 'undefined') {
         document.removeEventListener('visibilitychange', handleVisibilityChange);
@@ -160,5 +184,5 @@ export function useSessionTakeover(
         } catch {}
       });
     };
-  }, [user?.uid, user?.phone, (user as any)?.email, toast, forceKickoutRef]);
+  }, [user?.uid, user?.phone, (user as any)?.email, forceKickoutRef]);
 }

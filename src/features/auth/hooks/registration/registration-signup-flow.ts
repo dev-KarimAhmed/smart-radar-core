@@ -67,7 +67,7 @@ export async function executeRegistrationSignUp({
     : null;
   const pendingRef = (getPendingCaptainReferral() || queryRef || '').trim();
 
-  if (role === 'rider' && pendingRef && typeof window !== 'undefined') {
+  if ((role === 'rider' || role === 'driver') && pendingRef && typeof window !== 'undefined') {
     window.sessionStorage.setItem('radar_newly_registered_referral', pendingRef);
   }
 
@@ -129,7 +129,7 @@ export async function executeRegistrationSignUp({
     return;
   }
 
-  if (role === 'rider' && pendingRef) {
+  if ((role === 'rider' || role === 'driver') && pendingRef) {
     let hasActiveSession = Boolean(signUpResult.session);
     if (!hasActiveSession) {
       try {
@@ -137,7 +137,7 @@ export async function executeRegistrationSignUp({
           phone: normalizedPhone.phone,
           password: authPassword,
           rememberMe,
-          expectedRole: 'RIDER',
+          expectedRole: toSupabaseAuthRole(role),
         });
         if (signInRes.session) hasActiveSession = true;
       } catch (autoSignInErr) {

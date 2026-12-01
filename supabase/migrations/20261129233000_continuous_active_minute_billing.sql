@@ -4,7 +4,13 @@
 
 begin;
 
--- 1. Enforce positive wallet minutes when activating 'active' status & reset tick baseline
+-- 0. Ensure Launch Package free-month columns exist on profiles
+alter table public.profiles
+  add column if not exists ad_package_active boolean not null default false,
+  add column if not exists ad_package_subscribed_at timestamptz,
+  add column if not exists ad_package_expires_at timestamptz;
+
+-- 1. Enforce free-month Launch Package OR positive wallet minutes when activating 'active' status & reset tick baseline
 create or replace function public.set_captain_status(p_status text)
 returns jsonb
 language plpgsql
@@ -18,6 +24,9 @@ declare
   status_value text;
   wallet_minutes numeric := 0;
   wallet_expiry timestamptz;
+  free_month_active boolean := false;
+  free_month_expires timestamptz;
+  has_free_month boolean := false;
   has_bundle boolean := false;
 begin
   if auth.uid() is null then
@@ -42,8 +51,12 @@ begin
     raise exception 'invalid_captain_status';
   end if;
 
-  select upper(p.role::text), upper(coalesce(p.status::text, ''))
-    into captain_role, current_status
+  select
+    upper(p.role::text),
+    upper(coalesce(p.status::text, '')),
+    coalesce(p.ad_package_active, false),
+    p.ad_package_expires_at
+  into captain_role, current_status, free_month_active, free_month_expires
   from public.profiles p
   where p.id = auth.uid();
 
@@ -68,8 +81,14 @@ begin
     from public.wallet_accounts w
     where w.profile_id = auth.uid();
 
-    has_bundle := coalesce(wallet_minutes, 0) > 0
-      and (wallet_expiry is null or wallet_expiry > clock_timestamp());
+    has_free_month := coalesce(free_month_active, false)
+      and (free_month_expires is null or free_month_expires > clock_timestamp());
+
+    has_bundle := has_free_month
+      or (
+        coalesce(wallet_minutes, 0) > 0
+        and (wallet_expiry is null or wallet_expiry > clock_timestamp())
+      );
 
     if not has_bundle then
       raise exception 'captain_time_bundle_required';
@@ -116,6 +135,9 @@ declare
   v_active_label text;
   v_idle_label text;
   v_profile_status text;
+  v_ad_pkg_active boolean := false;
+  v_ad_pkg_expires timestamptz;
+  v_has_free_month boolean := false;
   v_on_active_trip boolean := false;
   v_wallet public.wallet_accounts%rowtype;
   v_elapsed_seconds numeric;
@@ -154,7 +176,11 @@ begin
     and lower(e.enumlabel) = 'idle'
   limit 1;
 
-  select p.status::text into v_profile_status
+  select
+    p.status::text,
+    coalesce(p.ad_package_active, false),
+    p.ad_package_expires_at
+  into v_profile_status, v_ad_pkg_active, v_ad_pkg_expires
   from public.profiles p
   where p.id = v_caller
   for update;
@@ -184,6 +210,27 @@ begin
       'reason', 'not_active',
       'has_active_bundle', false,
       'on_active_trip', false
+    );
+  end if;
+
+  v_has_free_month := coalesce(v_ad_pkg_active, false)
+    and (v_ad_pkg_expires is null or v_ad_pkg_expires > clock_timestamp());
+
+  if v_has_free_month then
+    -- Launch Package 30-day free operating period: keep baseline fresh and skip wallet deduction
+    update public.wallet_accounts
+    set last_minute_tick_at = clock_timestamp(),
+        updated_at          = clock_timestamp()
+    where profile_id = v_caller;
+
+    return jsonb_build_object(
+      'consumed_minutes',        0,
+      'paid_minutes_remaining',  0,
+      'bonus_minutes_remaining', 0,
+      'has_active_bundle',       true,
+      'free_trial_active',       true,
+      'on_active_trip',          v_on_active_trip,
+      'auto_deactivated',        false
     );
   end if;
 

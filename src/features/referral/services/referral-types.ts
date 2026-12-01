@@ -14,6 +14,7 @@ export interface ReferredRiderInfo {
   rider_name?: string;
   rider_phone?: string;
   rider_serial?: string;
+  referred_role?: string;
   linked_at: string;
   last_interacted_at?: string;
   is_active?: boolean;
