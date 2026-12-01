@@ -13,6 +13,7 @@ import {
   UsersRound,
   ShieldAlert,
   MessageSquare,
+  HelpCircle,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useTranslations } from "next-intl";
@@ -128,6 +129,16 @@ export function AdminViewTabsList({
             >
               <MessageSquare className="w-4 h-4" />
               <span>{t('whatsappGroups')}</span>
+            </TabsTrigger>
+          )}
+
+          {(isGeneral || canAccessSector('riders')) && (
+            <TabsTrigger
+              value="quick_faq"
+              className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-bold transition-all data-[state=active]:bg-[#14B8A6] data-[state=active]:text-[#0B0F19] text-slate-300 hover:text-white cursor-pointer"
+            >
+              <HelpCircle className="w-4 h-4" />
+              <span>{isArabic ? 'المستشار الذكي' : 'Smart Advisor'}</span>
             </TabsTrigger>
           )}
         </TabsList>
