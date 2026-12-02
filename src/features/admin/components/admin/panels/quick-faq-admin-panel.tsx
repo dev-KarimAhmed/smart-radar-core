@@ -8,7 +8,13 @@ import { useDashboardLanguage } from '@/hooks/use-dashboard-language';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
 import { adminFetch } from '../../../lib/admin-api-client';
-import type { QuickFaqItem, QuickFaqRole, QuickFaqScope, UpdateQuickFaqInput } from '@/features/quick-faq/types';
+import {
+  QUICK_FAQ_SCOPES_BY_ROLE,
+  type QuickFaqItem,
+  type QuickFaqRole,
+  type QuickFaqScope,
+  type UpdateQuickFaqInput,
+} from '@/features/quick-faq/types';
 import { QuickFaqAdminItemRow } from './quick-faq-admin-item-row';
 import { QuickFaqRoleSelect } from './quick-faq-role-select';
 
@@ -122,6 +128,12 @@ export function QuickFaqAdminPanel() {
     }
   };
 
+  const handleRoleChange = (nextRole: QuickFaqRole) => {
+    setRole(nextRole);
+    const allowed = QUICK_FAQ_SCOPES_BY_ROLE[nextRole].map((s) => s.value);
+    if (!allowed.includes(scope)) setScope(allowed[0] || 'general');
+  };
+
   return (
     <Card dir={isArabic ? 'rtl' : 'ltr'} className="rounded-3xl border border-[#14B8A6]/25 bg-[#0B0F19]/90 text-white shadow-2xl">
       <CardHeader className="p-5 pb-3 border-b border-white/10">
@@ -143,25 +155,21 @@ export function QuickFaqAdminPanel() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <QuickFaqRoleSelect value={role} onChange={setRole} isArabic={isArabic} />
+            <QuickFaqRoleSelect value={role} onChange={handleRoleChange} isArabic={isArabic} />
 
-            <div className="flex rounded-xl border border-white/10 bg-black/30 p-1">
-              <button
-                type="button"
-                onClick={() => setScope('general')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${scope === 'general' ? 'bg-[#14B8A6] text-[#06111f]' : 'text-slate-300'
+            <div className="flex flex-wrap rounded-xl border border-white/10 bg-black/30 p-1 gap-1">
+              {QUICK_FAQ_SCOPES_BY_ROLE[role].map((sc) => (
+                <button
+                  key={sc.value}
+                  type="button"
+                  onClick={() => setScope(sc.value)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                    scope === sc.value ? 'bg-[#14B8A6] text-[#06111f]' : 'text-slate-300'
                   }`}
-              >
-                {isArabic ? 'عام عن المنصة' : 'General'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setScope('role_specific')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${scope === 'role_specific' ? 'bg-[#14B8A6] text-[#06111f]' : 'text-slate-300'
-                  }`}
-              >
-                {isArabic ? 'ما يخص المستخدم' : 'User Specific'}
-              </button>
+                >
+                  {isArabic ? sc.labelAr : sc.labelEn}
+                </button>
+              ))}
             </div>
           </div>
         </div>

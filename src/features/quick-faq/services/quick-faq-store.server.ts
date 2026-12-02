@@ -1,17 +1,18 @@
 import { getServerSupabaseAdmin } from '@/shared/server/api-auth-guard';
-import type {
-  CreateQuickFaqInput,
-  QuickFaqItem,
-  QuickFaqRole,
-  QuickFaqScope,
-  UpdateQuickFaqInput,
+import {
+  isValidQuickFaqScope,
+  type CreateQuickFaqInput,
+  type QuickFaqItem,
+  type QuickFaqRole,
+  type QuickFaqScope,
+  type UpdateQuickFaqInput,
 } from '../types';
 
 function mapRow(row: Record<string, any>): QuickFaqItem {
   return {
     id: String(row.id),
     role: (row.role === 'captain' ? 'captain' : 'rider') as QuickFaqRole,
-    scope: (row.scope === 'role_specific' ? 'role_specific' : 'general') as QuickFaqScope,
+    scope: isValidQuickFaqScope(row.scope) ? row.scope : 'general',
     questionAr: String(row.question_ar || ''),
     answerAr: String(row.answer_ar || ''),
     questionEn: String(row.question_en || ''),
@@ -90,11 +91,18 @@ export async function deleteQuickFaqItem(id: string): Promise<boolean> {
   return !error;
 }
 
-export async function seedQuickFaqItems(itemsToSeed: CreateQuickFaqInput[]): Promise<{
+export async function seedQuickFaqItems(
+  itemsToSeed: CreateQuickFaqInput[],
+  targetRole?: QuickFaqRole,
+): Promise<{
   target: 'supabase';
   count: number;
 }> {
   const admin = getServerSupabaseAdmin();
+  const rolesToReplace = targetRole
+    ? [targetRole]
+    : Array.from(new Set(itemsToSeed.map((item) => item.role)));
+
   const rows = itemsToSeed.map((item, index) => ({
     role: item.role,
     scope: item.scope,
@@ -106,9 +114,11 @@ export async function seedQuickFaqItems(itemsToSeed: CreateQuickFaqInput[]): Pro
     is_active: item.isActive !== false,
   }));
 
-  const { error: delError } = await admin.from('quick_faq_items').delete().eq('role', 'rider');
-  if (delError) {
-    throw new Error(delError.message);
+  for (const r of rolesToReplace) {
+    const { error: delError } = await admin.from('quick_faq_items').delete().eq('role', r);
+    if (delError) {
+      throw new Error(delError.message);
+    }
   }
 
   const { error: insError } = await admin.from('quick_faq_items').insert(rows);
