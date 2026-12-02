@@ -23,6 +23,10 @@ const {
   clearPendingCaptainReferral,
   claimCaptainReferral,
 } = await import('./captain-referral');
+const {
+  checkCaptainInactiveRiders,
+  simulateReferralInactivity,
+} = await import('./referral-activity');
 
 // 1. URL Building
 assert.equal(buildCaptainReferralLink('C-1002'), '/register/rider?ref=C-1002');
@@ -53,5 +57,23 @@ assert.match(contractSrc, /targetRole !== 'rider' && targetRole !== 'driver'/);
 const sqlRefSrc = fs.readFileSync(path.resolve('supabase/migrations/20261130020000_referral_allow_captains.sql'), 'utf8');
 assert.match(sqlRefSrc, /v_caller_role = 'RIDER'/);
 assert.match(sqlRefSrc, /'referred_role'/);
+assert.match(sqlRefSrc, /'is_active'/);
+assert.match(sqlRefSrc, /'days_inactive'/);
+assert.match(sqlRefSrc, /REVOKE ALL ON FUNCTION public\.simulate_referral_inactivity\(uuid, integer\) FROM PUBLIC, anon, authenticated/);
+assert.match(sqlRefSrc, /REVOKE INSERT, UPDATE, DELETE ON public\.captain_rider_referrals FROM anon, authenticated/);
+assert.match(sqlRefSrc, /WHERE rider_id = NEW\.accepted_captain_id/);
+
+// 5. Verify client inactivity & simulation RPCs are blocked from browser
+const clientInactCheck = await checkCaptainInactiveRiders();
+assert.equal(clientInactCheck.success, false);
+assert.equal(clientInactCheck.error, 'server_admin_only');
+const clientSimCheck = await simulateReferralInactivity('00000000-0000-0000-0000-000000000001', 11);
+assert.equal(clientSimCheck.success, false);
+assert.equal(clientSimCheck.error, 'server_admin_only');
+
+// 6. Verify authoritative favorite reconciliation & pruning
+const favSrc = fs.readFileSync(path.resolve('src/features/account/services/favorite-captains.ts'), 'utf8');
+assert.match(favSrc, /pruneStaleFavoriteCache\(remoteIds\)/);
+assert.match(favSrc, /removePreferredCaptainKey\(captainId\)/);
 
 console.log('captain referral unit checks passed');

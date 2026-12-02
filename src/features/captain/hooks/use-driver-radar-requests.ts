@@ -209,7 +209,7 @@ export function useDriverRadarRequests({
       });
 
     return () => {
-      void channel.unsubscribe();
+      void supabase.removeChannel(channel);
     };
   }, [driverStatus, fetchPendingRequests, user?.uid]);
 

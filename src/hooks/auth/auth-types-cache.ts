@@ -131,9 +131,19 @@ export function purgeTransientFrontendCache(): void {
     'radar_rider_local_reports',
     'radar_user_notifications_v1',
     'radar_pending_whatsapp_group_code',
+    'radar_pending_captain_ref',
+    'radar_rider_last_activity_sync',
+  ];
+
+  const extraSessionKeys = [
+    'radar_newly_registered_referral',
+    'radar_just_linked_captain_name',
   ];
 
   for (const key of sessionKeys) {
+    window.sessionStorage.removeItem(key);
+  }
+  for (const key of extraSessionKeys) {
     window.sessionStorage.removeItem(key);
   }
 
@@ -149,7 +159,9 @@ export function purgeTransientFrontendCache(): void {
         (key.startsWith('radar_user_notifications_') ||
           key === 'radar_user_notifications_v1' ||
           key.startsWith('cached_captain_ads_') ||
-          key.startsWith('radar_preferred_captain_'))
+          key.startsWith('radar_preferred_captain_') ||
+          key.startsWith('radar_captain_favorite_riders_') ||
+          key.startsWith('radar_favorites_legacy_migrated_'))
       ) {
         window.localStorage.removeItem(key);
       }
@@ -171,6 +183,12 @@ export function purgeTransientFrontendCache(): void {
   try {
     void import('@/shared/hooks/use-notifications').then(({ clearNotificationMemoryStore }) => {
       clearNotificationMemoryStore();
+    }).catch(() => {});
+    void import('@/lib/dexie-db').then(async ({ dexieDb }) => {
+      await Promise.allSettled([
+        dexieDb.favoriteCaptainIds.clear(),
+        dexieDb.favoriteCaptains.clear(),
+      ]);
     }).catch(() => {});
   } catch {}
 }

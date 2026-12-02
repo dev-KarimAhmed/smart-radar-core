@@ -30,6 +30,7 @@ export function useCaptainSyncEffects({
 }: CaptainSyncEffectsParams) {
   const knownRequestIdsRef = React.useRef<Set<string> | null>(null);
   const lastActiveTripRef = React.useRef<{ requestId: string; riderId: string; riderName?: string } | null>(null);
+  const pendingOfflineIdleSyncRef = React.useRef(false);
 
   React.useEffect(() => {
     if (driverOps?.activeRequest?.id) {
@@ -44,10 +45,20 @@ export function useCaptainSyncEffects({
     }
   }, [driverOps?.activeRequest, driverOps?.acceptedRider]);
 
-  // Auto idle on network offline
+  // Auto idle on network offline, and reconcile with server as soon as connectivity returns
   React.useEffect(() => {
-    if (!driverOps || !isOffline) return;
-    if (driverOps.driverStatus === 'active') void driverOps.toggleDriverStatus('idle');
+    if (!driverOps) return;
+    if (isOffline) {
+      if (driverOps.driverStatus === 'active') {
+        pendingOfflineIdleSyncRef.current = true;
+        void driverOps.toggleDriverStatus('idle');
+      }
+      return;
+    }
+    if (pendingOfflineIdleSyncRef.current) {
+      pendingOfflineIdleSyncRef.current = false;
+      void driverOps.toggleDriverStatus('idle');
+    }
   }, [driverOps, isOffline]);
 
   // Sync active trip status with server

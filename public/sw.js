@@ -71,7 +71,7 @@ async function handleNavigationRequest(request, url) {
   const pathnameKey = new Request(url.origin + url.pathname, { method: 'GET' });
   try {
     const networkResponse = await fetch(request);
-    if (networkResponse && networkResponse.ok && !isNeverCachedPath(url.pathname)) {
+    if (isCacheableSuccess(networkResponse) && !isNeverCachedPath(url.pathname)) {
       const copy = networkResponse.clone();
       caches
         .open(PAGES_CACHE)

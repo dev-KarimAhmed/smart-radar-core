@@ -51,19 +51,40 @@ export function useOffersLifecycle(
   } = useCaptainSearchRadius(state.screen, state.requestStartedAt, state.requestCancelledAt);
 
   const firstSeenAtRef = React.useRef<Map<string, number>>(new Map());
+  const favoriteIdsRef = React.useRef<string[]>([]);
+
+  React.useEffect(() => {
+    let active = true;
+    const loadFavorites = () => {
+      void fetchFavoriteCaptainIds()
+        .then((favIdsSet) => {
+          if (!active) return;
+          const nextIds = Array.from(favIdsSet);
+          favoriteIdsRef.current = nextIds;
+          setPreferredCaptainIds(nextIds);
+        })
+        .catch(() => {});
+    };
+
+    loadFavorites();
+    window.addEventListener('rider-favorites-updated', loadFavorites);
+    window.addEventListener('radar_favorites_updated', loadFavorites);
+    return () => {
+      active = false;
+      window.removeEventListener('rider-favorites-updated', loadFavorites);
+      window.removeEventListener('radar_favorites_updated', loadFavorites);
+    };
+  }, [state.requestId, state.screen]);
 
   const refreshOffers = React.useCallback(async (isActive?: () => boolean) => {
     if (!state.requestId || state.screen !== 'RECEIVING_OFFERS' || state.requestCancelledAt) return;
 
     try {
-      const [offers, favIdsSet] = await Promise.all([
-        fetchRideOffers(supabase, state.requestId),
-        fetchFavoriteCaptainIds().catch(() => new Set<string>()),
-      ]);
+      const offers = await fetchRideOffers(supabase, state.requestId);
 
       if (isActive && !isActive()) return;
 
-      const favoriteIds = Array.from(favIdsSet);
+      const favoriteIds = favoriteIdsRef.current;
       const sortedOffers = prioritizeRiderOffers(offers, favoriteIds, pricingPreference).slice(0, 9);
       const nowTs = getServerTime();
       let hasNewOffer = false;

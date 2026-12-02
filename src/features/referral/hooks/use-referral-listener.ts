@@ -50,28 +50,52 @@ export function useReferralListener(isArabic = true) {
     if (!isEligibleReferralUser || !user?.uid) return;
     if (typeof window === 'undefined') return;
 
+    const handleClaimOutcome = (res: Awaited<ReturnType<typeof claimCaptainReferral>>) => {
+      if (res.success && res.captain_name) {
+        window.sessionStorage.setItem('radar_just_linked_captain_name', res.captain_name);
+        window.dispatchEvent(new CustomEvent('radar_favorites_updated'));
+        toast({
+          title: t('linkedSuccessTitle'),
+          description: t('linkedSuccessDesc', {
+            captainName: res.captain_name.trim() || (isArabic ? 'كابتنك المعلن المعتمد' : 'Your Captain'),
+          }),
+        });
+      } else if (!res.success && res.error === 'already_linked_to_other_captain') {
+        setConflictModalInfo({
+          open: true,
+          existingCaptainName: res.existing_captain_name || t('anotherCaptain'),
+          existingCaptainSerial: res.existing_captain_serial || '',
+        });
+      }
+    };
+
     try {
       const newlyRegisteredRef = window.sessionStorage.getItem('radar_newly_registered_referral');
       if (newlyRegisteredRef && newlyRegisteredRef.trim()) {
         window.sessionStorage.removeItem('radar_newly_registered_referral');
         clearPendingCaptainReferral();
         removeReferralParamFromUrl();
-        void claimCaptainReferral(newlyRegisteredRef.trim()).then((res) => {
-          if (res.success && res.captain_name) {
-            window.sessionStorage.setItem('radar_just_linked_captain_name', res.captain_name);
-            window.dispatchEvent(new CustomEvent('radar_favorites_updated'));
-            toast({
-              title: t('linkedSuccessTitle'),
-              description: t('linkedSuccessDesc', {
-                captainName: res.captain_name.trim() || (isArabic ? 'كابتنك المعلن المعتمد' : 'Your Captain'),
-              }),
-            });
-          }
-        });
+        void claimCaptainReferral(newlyRegisteredRef.trim()).then(handleClaimOutcome);
         return;
       }
     } catch {
       // ignore
+    }
+
+    const urlRef = (() => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        return (params.get('ref') || params.get('captain') || '').trim();
+      } catch {
+        return '';
+      }
+    })();
+
+    if (urlRef) {
+      clearPendingCaptainReferral();
+      removeReferralParamFromUrl();
+      void claimCaptainReferral(urlRef).then(handleClaimOutcome);
+      return;
     }
 
     const pending = getPendingCaptainReferral();

@@ -1,75 +1,18 @@
 import { dexieDb } from '@/lib/dexie-db';
 import { supabase } from '@/lib/supabase-client';
+import {
+  pruneStaleFavoriteCache,
+  pushFavoritesFromLegacyCache,
+  readFavoriteIdsCache,
+  removePreferredCaptainKey,
+} from './favorite-captains-cache';
 
 /**
  * Rider -> captain favourites. The single owner of this concept.
  *
- * public.rider_favorite_captains is the source of truth, keyed by (rider, captain).
- * dexieDb.favoriteCaptainIds is its local mirror, keyed by captainId, so the hearts still
- * render offline.
- *
- * What this replaced: two screens each writing their own record — the rating modal to
- * reviews.gave_heart, the trip history to a Dexie row keyed by tripId — with no shared
- * notion of what a favourite is. That is why the same captain showed a filled heart on one
- * trip and an empty one on the next, and why the captain's own card never saw it.
+ * public.rider_favorite_captains is the authoritative source of truth, keyed by (rider, captain).
+ * dexieDb.favoriteCaptainIds is its local offline mirror; remote reconciles & prunes stale local entries.
  */
-
-/** Legacy per-trip favourites are pushed to the server once, then stop being consulted. */
-let legacyPushAttempted = false;
-
-async function readCache(): Promise<Set<string>> {
-  try {
-    const rows = await dexieDb.favoriteCaptainIds.toArray();
-    return new Set(rows.map((row) => String(row.captainId)));
-  } catch {
-    return new Set();
-  }
-}
-
-async function writeCache(captainIds: Set<string>) {
-  try {
-    await dexieDb.favoriteCaptainIds.clear();
-    await dexieDb.favoriteCaptainIds.bulkPut(
-      [...captainIds].map((captainId) => ({ captainId, heartedAt: Date.now() })),
-    );
-  } catch {
-    // An unwritable cache costs offline rendering, nothing else.
-  }
-}
-
-/**
- * Rescues favourites that only ever existed on this device.
- *
- * The trip-history heart wrote Dexie and localStorage and never called the server, so those
- * favourites exist nowhere else. Dropping the per-trip table without this would silently
- * delete real rider data. Runs once per session, and is safe to run again: the upsert is
- * keyed by the pair.
- */
-async function pushFavoritesFromLegacyCache(riderId: string) {
-  if (legacyPushAttempted) return;
-  legacyPushAttempted = true;
-
-  try {
-    const legacy = await dexieDb.favoriteCaptains.toArray();
-    const captainIds = [...new Set(
-      legacy.map((row) => String(row?.captainId || '')).filter(Boolean),
-    )];
-    if (captainIds.length === 0) return;
-
-    const { error } = await supabase
-      .from('rider_favorite_captains')
-      .upsert(
-        captainIds.map((captainId) => ({ rider_id: riderId, captain_id: captainId })),
-        { onConflict: 'rider_id,captain_id' },
-      );
-
-    if (error && (process.env.NODE_ENV !== 'production')) {
-      console.warn('[Favorites] legacy migration failed:', error);
-    }
-  } catch (error) {
-    if ((process.env.NODE_ENV !== 'production')) console.warn('[Favorites] legacy migration error:', error);
-  }
-}
 
 async function getEffectiveRiderId(): Promise<string | null> {
   const { data: session } = await supabase.auth.getSession();
@@ -97,7 +40,7 @@ async function getEffectiveRiderId(): Promise<string | null> {
 }
 
 export async function fetchFavoriteCaptainIds(): Promise<Set<string>> {
-  const localIds = await readCache();
+  const localIds = await readFavoriteIdsCache();
   const riderId = await getEffectiveRiderId();
 
   // If signed out or offline, the local cache is returned immediately
@@ -110,11 +53,12 @@ export async function fetchFavoriteCaptainIds(): Promise<Set<string>> {
       .from('rider_favorite_captains')
       .select('captain_id');
 
-    if (!error && data) {
-      for (const row of data) {
-        if (row.captain_id) localIds.add(String(row.captain_id));
-      }
-      await writeCache(localIds);
+    if (!error && Array.isArray(data)) {
+      const remoteIds = new Set(
+        data.map((row) => String(row?.captain_id || '')).filter(Boolean),
+      );
+      await pruneStaleFavoriteCache(remoteIds);
+      return remoteIds;
     }
   } catch (error) {
     if (process.env.NODE_ENV !== 'production') console.warn('[Favorites] fetch failed:', error);
@@ -211,6 +155,7 @@ export async function setFavoriteCaptain(
     }
   } else {
     try {
+      removePreferredCaptainKey(captainId);
       await dexieDb.favoriteCaptainIds.delete(captainId);
       const stale = await dexieDb.favoriteCaptains.filter((row) => String(row?.captainId || '') === captainId).toArray();
       await Promise.all(stale.map((row) => (row.id === undefined ? null : dexieDb.favoriteCaptains.delete(row.id))));

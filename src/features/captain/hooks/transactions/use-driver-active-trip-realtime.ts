@@ -108,7 +108,7 @@ export function useDriverActiveTripRealtime({
       window.clearInterval(interval);
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('focus', onFocus);
-      void channel.unsubscribe();
+      void supabase.removeChannel(channel);
     };
   }, [activeRequest?.id, applyCancellationCooldownFromRequest, cleanUpAndReset, selfCancelledTripId, setActiveReq, t, toast]);
 }

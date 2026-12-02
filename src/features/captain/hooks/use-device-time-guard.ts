@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { RadarAntiCheatKernel } from '@/core/RadarAntiCheatKernel';
+import { syncServerTime } from '@/lib/server-time';
 
 const CHECK_INTERVAL_MS = 5000;
 // If more than 10 seconds passed between 5-second ticks, the device was sleeping,
@@ -35,6 +36,7 @@ export function useDeviceTimeGuard() {
     const handleVisibilityOrResume = () => {
       reAnchor();
       skipNextTickRef.current = true;
+      void syncServerTime(true);
     };
 
     if (typeof document !== 'undefined') {
@@ -42,6 +44,7 @@ export function useDeviceTimeGuard() {
     }
     window.addEventListener('focus', handleVisibilityOrResume);
     window.addEventListener('pageshow', handleVisibilityOrResume);
+    window.addEventListener('online', handleVisibilityOrResume);
 
     const interval = window.setInterval(() => {
       // If tab is in background or hidden, do not perform tampering check
@@ -105,6 +108,7 @@ export function useDeviceTimeGuard() {
       }
       window.removeEventListener('focus', handleVisibilityOrResume);
       window.removeEventListener('pageshow', handleVisibilityOrResume);
+      window.removeEventListener('online', handleVisibilityOrResume);
     };
   }, []);
 

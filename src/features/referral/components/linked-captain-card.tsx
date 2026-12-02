@@ -14,7 +14,12 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { UserCheck, Unlink, Sparkles } from 'lucide-react';
-import { getRiderLinkedCaptain, removeCaptainReferral, type LinkedCaptainInfo } from '../services/captain-referral';
+import {
+  clearPendingCaptainReferral,
+  getRiderLinkedCaptain,
+  removeCaptainReferral,
+  type LinkedCaptainInfo,
+} from '../services/captain-referral';
 import { useToast } from '@/hooks/use-toast';
 
 interface LinkedCaptainCardProps {
@@ -50,6 +55,15 @@ export function LinkedCaptainCard({ isArabic = true, onUnlinkSuccess }: LinkedCa
     try {
       const result = await removeCaptainReferral();
       if (result.success) {
+        clearPendingCaptainReferral();
+        if (typeof window !== 'undefined') {
+          try {
+            window.sessionStorage.removeItem('radar_just_linked_captain_name');
+            window.localStorage.removeItem('radar_rider_last_activity_sync');
+          } catch {}
+          window.dispatchEvent(new CustomEvent('rider-favorites-updated', { detail: { captainId: result.removed_captain_id, isFavorite: false } }));
+          window.dispatchEvent(new CustomEvent('radar_favorites_updated', { detail: { captainId: result.removed_captain_id, isFavorite: false } }));
+        }
         toast({
           title: t('unlinkSuccessTitle'),
           description: t('unlinkSuccessDesc'),

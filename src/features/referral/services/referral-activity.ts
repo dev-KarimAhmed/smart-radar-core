@@ -28,38 +28,20 @@ export async function recordRiderActivity(activityType: string = 'ad_view'): Pro
 }
 
 /**
- * Checks for inactive referred riders and triggers captain notifications.
+ * Inactivity checks and simulations are restricted strictly to admin server routes (/api/admin/users).
+ * Client-side direct RPC invocation is disabled to enforce least privilege.
  */
 export async function checkCaptainInactiveRiders(): Promise<{
   success: boolean;
   notifications_dispatched?: number;
   error?: string;
 }> {
-  try {
-    const { data, error } = await supabase.rpc('check_captain_inactive_riders');
-    if (error) return { success: false, error: error.message };
-    return (data as any) || { success: true };
-  } catch (err: any) {
-    return { success: false, error: err?.message || 'failed' };
-  }
+  return { success: false, error: 'server_admin_only' };
 }
 
-/**
- * Simulates referral inactivity for a specific rider by shifting last_interacted_at
- * back by `daysAgo` (e.g. 10 or 15 days) and clearing last_inactivity_notified_at.
- */
 export async function simulateReferralInactivity(
-  riderId: string,
-  daysAgo: number = 11,
+  _riderId: string,
+  _daysAgo: number = 11,
 ): Promise<{ success: boolean; simulated_days_ago?: number; error?: string }> {
-  try {
-    const { data, error } = await supabase.rpc('simulate_referral_inactivity', {
-      p_rider_id: riderId,
-      p_days_ago: daysAgo,
-    });
-    if (error) return { success: false, error: error.message };
-    return (data as any) || { success: true };
-  } catch (err: any) {
-    return { success: false, error: err?.message || 'failed' };
-  }
+  return { success: false, error: 'server_admin_only' };
 }
