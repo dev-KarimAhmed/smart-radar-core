@@ -7,7 +7,11 @@ import {
   listQuickFaqItems,
   updateQuickFaqItem,
 } from '@/features/quick-faq/services/quick-faq-store.server';
-import type { QuickFaqRole, QuickFaqScope } from '@/features/quick-faq/types';
+import {
+  isValidQuickFaqScope,
+  type QuickFaqRole,
+  type QuickFaqScope,
+} from '@/features/quick-faq/types';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,7 +50,7 @@ export async function GET(req: Request) {
   const role: QuickFaqRole | undefined =
     roleParam === 'rider' || roleParam === 'captain' ? roleParam : undefined;
   const scope: QuickFaqScope | undefined =
-    scopeParam === 'general' || scopeParam === 'role_specific' ? scopeParam : undefined;
+    isValidQuickFaqScope(scopeParam) ? scopeParam : undefined;
 
   const items = await listQuickFaqItems({ role, scope, includeInactive: true });
   return NextResponse.json({ success: true, items });
@@ -70,7 +74,7 @@ export async function POST(req: Request) {
 
   const item = await createQuickFaqItem({
     role: body?.role === 'captain' ? 'captain' : 'rider',
-    scope: body?.scope === 'role_specific' ? 'role_specific' : 'general',
+    scope: isValidQuickFaqScope(body?.scope) ? body.scope : 'general',
     questionAr,
     answerAr,
     questionEn: String(body?.questionEn || ''),
@@ -96,7 +100,7 @@ export async function PATCH(req: Request) {
 
   const updated = await updateQuickFaqItem(id, {
     role: body?.role === 'captain' || body?.role === 'rider' ? body.role : undefined,
-    scope: body?.scope === 'general' || body?.scope === 'role_specific' ? body.scope : undefined,
+    scope: isValidQuickFaqScope(body?.scope) ? body.scope : undefined,
     questionAr: body?.questionAr !== undefined ? String(body.questionAr) : undefined,
     answerAr: body?.answerAr !== undefined ? String(body.answerAr) : undefined,
     questionEn: body?.questionEn !== undefined ? String(body.questionEn) : undefined,

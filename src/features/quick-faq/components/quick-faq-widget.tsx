@@ -2,11 +2,18 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { usePathname } from 'next/navigation';
-import { HelpCircle, MessageSquareText, Globe2, UserCheck, ChevronRight, ChevronLeft, X } from 'lucide-react';
+import { HelpCircle, MessageSquareText, Globe2, UserCheck, Link2, Megaphone, ChevronRight, ChevronLeft, X } from 'lucide-react';
 import { useDashboardLanguage } from '@/hooks/use-dashboard-language';
 import { useAuth } from '@/hooks/use-auth';
-import type { QuickFaqItem, QuickFaqScope } from '../types';
-import { shouldShowForRiderRoute } from './quick-faq-trigger-button';
+import { QUICK_FAQ_SCOPES_BY_ROLE, type QuickFaqItem, type QuickFaqRole, type QuickFaqScope } from '../types';
+import { getQuickFaqRoleForRoute, shouldShowFloatingQuickFaqTrigger } from './quick-faq-trigger-button';
+
+function getScopeIcon(scope: QuickFaqScope) {
+  if (scope === 'general') return Globe2;
+  if (scope === 'referral') return Link2;
+  if (scope === 'advertiser') return Megaphone;
+  return UserCheck;
+}
 
 export function QuickFaqWidget() {
   const pathname = usePathname();
@@ -17,14 +24,13 @@ export function QuickFaqWidget() {
   const [scope, setScope] = useState<QuickFaqScope | null>(null);
   const [selectedItem, setSelectedItem] = useState<QuickFaqItem | null>(null);
   const [items, setItems] = useState<QuickFaqItem[]>([]);
+  const [loadedRole, setLoadedRole] = useState<QuickFaqRole | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [reloadNonce, setReloadNonce] = useState(0);
 
-  const visible = shouldShowForRiderRoute(pathname, user?.role);
-  const path = pathname || '/';
-  const showFloatingTrigger =
-    path.startsWith('/login/rider') || path.startsWith('/register/rider') || path === '/register';
+  const activeRole = getQuickFaqRoleForRoute(pathname, user?.role);
+  const showFloatingTrigger = shouldShowFloatingQuickFaqTrigger(pathname);
 
   useEffect(() => {
     const handleToggle = () => setIsOpen((prev) => !prev);
@@ -33,11 +39,22 @@ export function QuickFaqWidget() {
   }, []);
 
   useEffect(() => {
-    if (!visible || !isOpen || items.length > 0) return;
+    if (activeRole && loadedRole && activeRole !== loadedRole) {
+      setItems([]);
+      setScope(null);
+      setSelectedItem(null);
+      setLoadedRole(null);
+    }
+  }, [activeRole, loadedRole]);
+
+  useEffect(() => {
+    if (!activeRole || !isOpen) return;
+    if (loadedRole === activeRole && items.length > 0 && reloadNonce === 0) return;
+
     let active = true;
     setLoading(true);
     setLoadError(false);
-    fetch('/api/quick-faq?role=rider')
+    fetch(`/api/quick-faq?role=${activeRole}`)
       .then((res) => {
         if (!res.ok) throw new Error('Failed');
         return res.json();
@@ -45,6 +62,7 @@ export function QuickFaqWidget() {
       .then((data) => {
         if (active && Array.isArray(data?.items)) {
           setItems(data.items);
+          setLoadedRole(activeRole);
         } else if (active) {
           setLoadError(true);
         }
@@ -58,16 +76,18 @@ export function QuickFaqWidget() {
     return () => {
       active = false;
     };
-  }, [visible, isOpen, items.length, reloadNonce]);
+  }, [activeRole, isOpen, loadedRole, items.length, reloadNonce]);
 
   const scopedItems = useMemo(
     () => (scope ? items.filter((item) => item.scope === scope) : []),
     [items, scope],
   );
 
-  if (!visible) return null;
+  if (!activeRole) return null;
 
   const BackIcon = isArabic ? ChevronRight : ChevronLeft;
+  const scopeOptions = QUICK_FAQ_SCOPES_BY_ROLE[activeRole];
+  const horizontalPos = isArabic ? 'right-4' : 'left-4';
 
   return (
     <>
@@ -77,7 +97,7 @@ export function QuickFaqWidget() {
           dir={isArabic ? 'rtl' : 'ltr'}
           onClick={() => setIsOpen((prev) => !prev)}
           aria-label={isArabic ? 'المستشار الذكي' : 'Smart Advisor'}
-          className="fixed bottom-4 left-4 z-[9990] inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#14B8A6]/45 bg-[#0B0F19]/95 p-0 text-xs font-black text-[#14F5D5] shadow-xl backdrop-blur-md transition hover:scale-105 cursor-pointer sm:h-auto sm:w-auto sm:gap-2 sm:px-3.5 sm:py-2.5"
+          className={`fixed bottom-4 ${horizontalPos} z-[9990] inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#14B8A6]/45 bg-[#0B0F19]/95 p-0 text-xs font-black text-[#14F5D5] shadow-xl backdrop-blur-md transition hover:scale-105 cursor-pointer sm:h-auto sm:w-auto sm:gap-2 sm:px-3.5 sm:py-2.5`}
         >
           <MessageSquareText className="h-4 w-4 shrink-0" />
           <span className="hidden sm:inline">{isArabic ? 'المستشار الذكي' : 'Smart Advisor'}</span>
@@ -88,7 +108,7 @@ export function QuickFaqWidget() {
         <div
           dir={isArabic ? 'rtl' : 'ltr'}
           className={`fixed z-[9995] flex max-h-[75vh] w-[92vw] max-w-sm flex-col overflow-hidden rounded-3xl border border-[#14B8A6]/35 bg-[#0B0F19] text-white shadow-2xl ${
-            showFloatingTrigger ? 'bottom-16 left-4' : 'bottom-20 start-4'
+            showFloatingTrigger ? `bottom-16 ${horizontalPos}` : `bottom-20 ${horizontalPos}`
           }`}
         >
           <div className="flex items-center justify-between border-b border-white/10 bg-[#111827] px-4 py-3">
@@ -111,49 +131,36 @@ export function QuickFaqWidget() {
           <div className="flex-1 overflow-y-auto p-4 space-y-3">
             {!scope ? (
               <div className="space-y-3">
-                <div className="rounded-2xl border border-[#14B8A6]/25 bg-[#14B8A6]/10 p-3 text-xs leading-relaxed text-slate-200">
+                <div className="rounded-2xl border border-[#14B8A6]/25 bg-[#14B8A6]/10 p-3 text-xs leading-relaxed text-slate-200 text-start">
                   {isArabic
                     ? 'مرحباً بك. اختر القسم الذي تود الاستفسار عنه لعرض الأسئلة المعتمدة وإجاباتها فوراً:'
                     : 'Welcome. Choose a category below to view approved questions and instant answers:'}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setScope('general');
-                    setSelectedItem(null);
-                  }}
-                  className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 text-start transition hover:border-[#14B8A6]/50 cursor-pointer"
-                >
-                  <Globe2 className="h-5 w-5 shrink-0 text-[#14F5D5]" />
-                  <div>
-                    <p className="text-xs sm:text-sm font-black text-white">
-                      {isArabic ? 'أسئلة عامة عن المنصة' : 'General Platform Questions'}
-                    </p>
-                    <p className="text-[11px] text-slate-400">
-                      {isArabic ? 'فكرة المشروع، الصفر عمولة، الخصوصية، وتثبيت التطبيق' : 'Platform concept, 0% commission, privacy & PWA install'}
-                    </p>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setScope('role_specific');
-                    setSelectedItem(null);
-                  }}
-                  className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 text-start transition hover:border-[#14B8A6]/50 cursor-pointer"
-                >
-                  <UserCheck className="h-5 w-5 shrink-0 text-[#14F5D5]" />
-                  <div>
-                    <p className="text-xs sm:text-sm font-black text-white">
-                      {isArabic ? 'أسئلة تخص حسابك ورحلاتك' : 'Your Account & Trips'}
-                    </p>
-                    <p className="text-[11px] text-slate-400">
-                      {isArabic ? 'طلب الرحلة، العروض، الكباتن المفضلون، السجل والأمان' : 'Ride requests, offers, favorite captains, history & safety'}
-                    </p>
-                  </div>
-                </button>
+                {scopeOptions.map((opt) => {
+                  const Icon = getScopeIcon(opt.value);
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => {
+                        setScope(opt.value);
+                        setSelectedItem(null);
+                      }}
+                      className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 text-start transition hover:border-[#14B8A6]/50 cursor-pointer"
+                    >
+                      <Icon className="h-5 w-5 shrink-0 text-[#14F5D5]" />
+                      <div>
+                        <p className="text-xs sm:text-sm font-black text-white">
+                          {isArabic ? opt.labelAr : opt.labelEn}
+                        </p>
+                        <p className="text-[11px] text-slate-400">
+                          {isArabic ? opt.descAr : opt.descEn}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             ) : selectedItem ? (
               <div className="space-y-3">

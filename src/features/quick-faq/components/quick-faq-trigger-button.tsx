@@ -2,34 +2,63 @@
 
 import React from 'react';
 import { MessageSquareText } from 'lucide-react';
+import type { QuickFaqRole } from '../types';
 
 interface QuickFaqTriggerButtonProps {
   isArabic?: boolean;
 }
 
-export function shouldShowForRiderRoute(pathname: string | null, userRole?: string | null): boolean {
+export function getQuickFaqRoleForRoute(
+  pathname: string | null,
+  userRole?: string | null,
+): QuickFaqRole | null {
   const path = pathname || '/';
   if (
     path.startsWith('/admin') ||
-    path.startsWith('/captain') ||
-    path.startsWith('/driver') ||
     path.startsWith('/advertiser') ||
     path.startsWith('/delegate') ||
     path.startsWith('/blocked-region') ||
-    path.startsWith('/track')
+    path.startsWith('/track') ||
+    path.includes('/login/admin') ||
+    path.includes('/login/advertiser') ||
+    path.includes('/login/delegate')
   ) {
-    return false;
+    return null;
   }
+
   if (path.startsWith('/login/rider') || path.startsWith('/register/rider') || path === '/register') {
-    return true;
+    return 'rider';
+  }
+  if (path.startsWith('/login/driver') || path.startsWith('/register/driver')) {
+    return 'captain';
   }
   if (path.startsWith('/login') || path.startsWith('/register')) {
-    return false;
+    return null;
   }
   if (path.startsWith('/rider')) {
-    return true;
+    return 'rider';
   }
-  return String(userRole || '').toUpperCase() === 'RIDER';
+  if (path.startsWith('/captain') || path.startsWith('/driver')) {
+    return 'captain';
+  }
+
+  const roleUpper = String(userRole || '').toUpperCase();
+  if (roleUpper === 'RIDER') return 'rider';
+  if (roleUpper === 'CAPTAIN' || roleUpper === 'DRIVER') return 'captain';
+  return null;
+}
+
+export function shouldShowFloatingQuickFaqTrigger(pathname: string | null): boolean {
+  const path = pathname || '/';
+  return (
+    path.startsWith('/login/rider') ||
+    path.startsWith('/register/rider') ||
+    path === '/register' ||
+    path.startsWith('/login/driver') ||
+    path.startsWith('/register/driver') ||
+    path.startsWith('/captain') ||
+    path.startsWith('/driver')
+  );
 }
 
 export function QuickFaqTriggerButton({ isArabic = true }: QuickFaqTriggerButtonProps) {
