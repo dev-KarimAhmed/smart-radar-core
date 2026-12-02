@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -199,7 +199,7 @@ export function CaptainAdPackageModal({
                   className={`w-full h-12 inline-flex items-center justify-center gap-2 rounded-2xl px-4 text-xs sm:text-sm font-black transition cursor-pointer ${
                     hasAgreedContract && !isActivating
                       ? 'bg-gradient-to-r from-teal-400 via-[#00ffcc] to-emerald-400 text-slate-950 shadow-lg shadow-teal-500/25 hover:shadow-[0_0_25px_rgba(0,255,204,0.4)] hover:brightness-105 active:scale-[0.99]'
-                      : 'bg-slate-800 text-slate-500 cursor-not-allowed opacity-60'
+                      : 'border border-slate-700/70 bg-slate-800 text-slate-500 cursor-not-allowed opacity-70'
                   }`}
                 >
                   <Sparkles className="h-4 w-4 shrink-0" />

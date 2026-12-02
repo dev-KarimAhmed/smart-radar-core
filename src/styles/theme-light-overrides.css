@@ -132,15 +132,15 @@
   [class*="from-orange-950"],
   [class*="from-rose-950"],
   [class*="from-red-950"],
-  [class*="from-[#0"],
-  [class*="from-[#1"],
-  [class*="via-[#0"],
-  [class*="via-[#1"],
-  [class*="to-[#0"],
-  [class*="to-[#1"],
+  [class*="from-[#0"]:not([class*="from-[#00"]):not([class*="from-[#0D9488"]):not([class*="from-[#0fa596"]),
+  [class*="from-[#1"]:not([class*="from-[#10B981"]):not([class*="from-[#14B8A6"]):not([class*="from-[#14F5D5"]),
+  [class*="via-[#0"]:not([class*="via-[#00"]):not([class*="via-[#0D9488"]):not([class*="via-[#0fa596"]),
+  [class*="via-[#1"]:not([class*="via-[#10B981"]):not([class*="via-[#14B8A6"]):not([class*="via-[#14F5D5"]),
+  [class*="to-[#0"]:not([class*="to-[#00"]):not([class*="to-[#0D9488"]):not([class*="to-[#0fa596"]),
+  [class*="to-[#1"]:not([class*="to-[#10B981"]):not([class*="to-[#14B8A6"]):not([class*="to-[#14F5D5"]),
   [class*="to-slate-9"],
   [class*="from-orange-500/"]
-):not([class*="from-[#14B8A6]"]):not([class*="from-[#14F5D5]"]) {
+) {
   background-image: none !important;
   background-color: var(--app-surface) !important;
 }
