@@ -4,10 +4,9 @@ import React, { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Users, Heart, Sparkles, UserCheck, Phone, Trash2, ChevronDown } from 'lucide-react';
+import { Users, Heart, Sparkles, UserCheck, Trash2, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getCaptainFavoriteRiders, setCaptainFavoriteRider, type ReferredRiderInfo } from '../services/captain-referral';
-import { formatTelUri } from '@/lib/utils';
 import { supabase } from '@/lib/supabase-client';
 import { useToast } from '@/hooks/use-toast';
 import type { User } from '@/core/types';
@@ -156,18 +155,8 @@ export function HistoryFavoriteRiders({ user, isArabic = true }: HistoryFavorite
                   </div>
                 </div>
 
-                {/* Actions: Call and Remove */}
+                {/* Actions: Remove (rider phone is shown only inside a trip) */}
                 <div className="flex items-center gap-2 shrink-0">
-                  {rider.rider_phone && (
-                    <a
-                      href={formatTelUri(rider.rider_phone)}
-                      className="inline-flex items-center justify-center gap-2 h-9 px-4 rounded-xl bg-gradient-to-r from-[#14B8A6] to-[#0ea5e9] text-slate-950 font-black text-xs hover:brightness-110 active:scale-[0.98] transition-all shadow-md shadow-teal-500/15"
-                      style={{ textDecoration: 'none' }}
-                    >
-                      <Phone className="h-3.5 w-3.5 stroke-[2.5]" />
-                      <span>{t('call')}</span>
-                    </a>
-                  )}
 
                   <Button
                     variant="ghost"

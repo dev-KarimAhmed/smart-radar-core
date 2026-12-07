@@ -12,6 +12,7 @@ export interface LinkedCaptainInfo {
 export interface ReferredRiderInfo {
   rider_id: string;
   rider_name?: string;
+  /** Never returned by the server any more; kept optional so old cached entries still type-check. */
   rider_phone?: string;
   rider_serial?: string;
   referred_role?: string;
@@ -26,11 +27,20 @@ export interface ReferredRiderInfo {
 export interface ClaimReferralResult {
   success: boolean;
   status?: 'newly_linked' | 'already_linked_to_this_captain';
-  error?: 'captain_not_found' | 'cannot_refer_self' | 'already_linked_to_other_captain' | 'authentication_required' | 'missing_referral_ref' | string;
+  error?:
+    | 'captain_not_found'
+    | 'cannot_refer_self'
+    | 'already_linked_to_other_captain'
+    | 'authentication_required'
+    | 'missing_referral_ref'
+    | 'role_not_eligible'
+    | 'no_pending_referral'
+    | string;
+  referred_role?: 'RIDER' | 'CAPTAIN' | 'DRIVER' | string;
+  source?: 'server_pending';
   captain_id?: string;
   captain_name?: string;
   captain_serial?: string;
-  captain_phone?: string;
   existing_captain_id?: string;
   existing_captain_name?: string;
   existing_captain_serial?: string;

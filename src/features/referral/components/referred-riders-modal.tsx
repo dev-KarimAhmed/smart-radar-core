@@ -9,8 +9,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { Users, Sparkles, UserCheck, Phone, Heart } from 'lucide-react';
-import { formatTelUri } from '@/lib/utils';
+import { Users, Sparkles, UserCheck, Heart } from 'lucide-react';
 import type { ReferredRiderInfo } from '../services/captain-referral';
 
 interface ReferredRidersModalProps {
@@ -117,16 +116,6 @@ export function ReferredRidersModal({
                     </span>
                   )}
 
-                  {rider.rider_phone && (
-                    <a
-                      href={formatTelUri(rider.rider_phone)}
-                      className="inline-flex items-center justify-center h-7 w-7 rounded-lg border border-teal-500/30 bg-teal-500/15 text-teal-300 hover:bg-teal-500/25 active:scale-95 transition-all"
-                      title={t('callRiderTooltip')}
-                      style={{ textDecoration: 'none' }}
-                    >
-                      <Phone className="h-3 w-3 stroke-[2.5]" />
-                    </a>
-                  )}
                 </div>
               </div>
             ))

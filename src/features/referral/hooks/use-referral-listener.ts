@@ -10,6 +10,7 @@ import {
   clearPendingCaptainReferral,
   removeReferralParamFromUrl,
   claimCaptainReferral,
+  claimServerPendingReferral,
 } from '../services/captain-referral';
 
 export function useReferralListener(isArabic = true) {
@@ -51,7 +52,7 @@ export function useReferralListener(isArabic = true) {
     if (typeof window === 'undefined') return;
 
     const handleClaimOutcome = (res: Awaited<ReturnType<typeof claimCaptainReferral>>) => {
-      if (res.success && res.captain_name) {
+      if (res.success && res.captain_name && res.status !== 'already_linked_to_this_captain') {
         window.sessionStorage.setItem('radar_just_linked_captain_name', res.captain_name);
         window.dispatchEvent(new CustomEvent('radar_favorites_updated'));
         toast({
@@ -68,6 +69,20 @@ export function useReferralListener(isArabic = true) {
         });
       }
     };
+
+    // Server-side pending referral (stored at registration). Survives email confirmation in a new
+    // tab or on another device. Checked once per account per browser session.
+    try {
+      const serverCheckKey = `radar_server_referral_checked_${user.uid}`;
+      if (!window.sessionStorage.getItem(serverCheckKey)) {
+        window.sessionStorage.setItem(serverCheckKey, '1');
+        void claimServerPendingReferral().then((res) => {
+          if (res.error !== 'no_pending_referral') handleClaimOutcome(res);
+        });
+      }
+    } catch {
+      // ignore
+    }
 
     try {
       const newlyRegisteredRef = window.sessionStorage.getItem('radar_newly_registered_referral');

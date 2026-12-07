@@ -1,5 +1,6 @@
 export {
   claimCaptainReferral,
+  claimServerPendingReferral,
   removeCaptainReferral,
   getRiderLinkedCaptain,
   getCaptainReferredRiders,
@@ -19,6 +20,7 @@ export type {
 
 import {
   claimCaptainReferral,
+  claimServerPendingReferral,
   storePendingCaptainReferral,
   getPendingCaptainReferral,
   clearPendingCaptainReferral,
@@ -56,10 +58,14 @@ export async function claimPendingReferralOnRegistration(
       ? window.sessionStorage.getItem('radar_newly_registered_referral')
       : null;
   const refCode = (explicitRef || getPendingCaptainReferral() || sessionRef || queryRef || '').trim();
-  if (!refCode) return;
 
   try {
-    const claimResult = await claimCaptainReferral(refCode);
+    // 1. The server-side pending referral (stored by /api/auth/register) is the source of truth.
+    let claimResult = await claimServerPendingReferral();
+    // 2. Fallback to the browser-stored code (older accounts, or the RPC not deployed yet).
+    if (!claimResult.success && refCode && claimResult.error !== 'already_linked_to_other_captain') {
+      claimResult = await claimCaptainReferral(refCode);
+    }
     if (claimResult.success && typeof window !== 'undefined') {
       window.sessionStorage.setItem('radar_just_linked_captain_name', claimResult.captain_name || '');
     }

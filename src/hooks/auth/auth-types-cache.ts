@@ -138,6 +138,7 @@ export function purgeTransientFrontendCache(): void {
   const extraSessionKeys = [
     'radar_newly_registered_referral',
     'radar_just_linked_captain_name',
+    'radar_registered_auth',
   ];
 
   for (const key of sessionKeys) {
@@ -173,7 +174,9 @@ export function purgeTransientFrontendCache(): void {
       const key = window.sessionStorage.key(i);
       if (
         key &&
-        (key.startsWith('cached_captain_ads_') || key.startsWith('radar_preferred_captain_'))
+        (key.startsWith('cached_captain_ads_') ||
+          key.startsWith('radar_preferred_captain_') ||
+          key.startsWith('radar_server_referral_checked_'))
       ) {
         window.sessionStorage.removeItem(key);
       }

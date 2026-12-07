@@ -61,8 +61,8 @@ export function LinkedCaptainCard({ isArabic = true, onUnlinkSuccess }: LinkedCa
             window.sessionStorage.removeItem('radar_just_linked_captain_name');
             window.localStorage.removeItem('radar_rider_last_activity_sync');
           } catch {}
-          window.dispatchEvent(new CustomEvent('rider-favorites-updated', { detail: { captainId: result.removed_captain_id, isFavorite: false } }));
-          window.dispatchEvent(new CustomEvent('radar_favorites_updated', { detail: { captainId: result.removed_captain_id, isFavorite: false } }));
+          // Unlinking does not remove the captain from favorites (audit RC-01): just ask lists to refresh.
+          window.dispatchEvent(new CustomEvent('radar_favorites_updated'));
         }
         toast({
           title: t('unlinkSuccessTitle'),
