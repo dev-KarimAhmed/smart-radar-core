@@ -36,6 +36,7 @@ export async function POST(req: Request) {
       governorateId,
       districtId,
       captainProfile,
+      referralRef,
     } = input;
 
     // 2. Uniqueness checks
@@ -150,6 +151,21 @@ export async function POST(req: Request) {
         .eq('id', userId);
     } catch (profileSyncErr) {
       console.warn('[Registration API] Failed to update preferred_language in profile:', profileSyncErr);
+    }
+
+    // Keep the captain referral server-side so it survives email confirmation in any tab or device.
+    // It is claimed by claim_pending_referral() on the account's first authenticated session.
+    if (referralRef) {
+      try {
+        const { error: pendingErr } = await supabaseAdmin
+          .from('pending_referrals')
+          .upsert({ user_id: userId, captain_ref: referralRef }, { onConflict: 'user_id' });
+        if (pendingErr) {
+          console.warn('[Registration API] Failed to store pending referral:', pendingErr.message);
+        }
+      } catch (pendingErr) {
+        console.warn('[Registration API] Failed to store pending referral:', pendingErr);
+      }
     }
 
     // 5. Grant welcome credit for new captain

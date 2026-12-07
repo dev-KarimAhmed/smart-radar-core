@@ -120,6 +120,7 @@ export async function submitCaptainSignUp(
   vehicle: CaptainVehicleValues,
   affiliation: AffiliationType,
   rememberMe: boolean,
+  referralRef?: string,
 ) {
   const captainProfile = buildCaptainProfile(personal, vehicle, affiliation);
 
@@ -133,5 +134,6 @@ export async function submitCaptainSignUp(
     districtId: Number(personal.district),
     rememberMe,
     captainProfile,
+    referralRef: referralRef || undefined,
   });
 }

@@ -26,9 +26,13 @@ export async function claimCaptainReferral(captainRef: string): Promise<ClaimRef
     return { success: false, error: error.message };
   }
 
-  const result = data as ClaimReferralResult;
+  return cacheClaimedCaptainLocally(data as ClaimReferralResult);
+}
 
-  if (result.success && result.captain_id) {
+async function cacheClaimedCaptainLocally(result: ClaimReferralResult): Promise<ClaimReferralResult> {
+  // Only a referred rider gets the captain seeded into favorites (a referred captain never does).
+  const isRiderClaim = !result.referred_role || result.referred_role === 'RIDER';
+  if (result.success && result.captain_id && isRiderClaim) {
     try {
       await dexieDb.favoriteCaptainIds.put({
         captainId: result.captain_id,
@@ -43,13 +47,27 @@ export async function claimCaptainReferral(captainRef: string): Promise<ClaimRef
 }
 
 /**
- * Removes the referral link and mutual favorites between rider and captain.
- * Returns the rider to "حر طليق" (free) state to link with any other captain.
+ * Claims the referral that /api/auth/register stored on the server for this account.
+ * Works after email confirmation in any tab or device, because nothing depends on browser storage.
+ * Returns error 'no_pending_referral' when there is nothing to claim.
+ */
+export async function claimServerPendingReferral(): Promise<ClaimReferralResult> {
+  const { data, error } = await supabase.rpc('claim_pending_referral');
+  if (error) {
+    return { success: false, error: error.message };
+  }
+  return cacheClaimedCaptainLocally(data as ClaimReferralResult);
+}
+
+/**
+ * Unlinks the referral (soft archive on the server). Favorites are kept on both sides.
+ * The user can link to any other captain right away.
  */
 export async function removeCaptainReferral(): Promise<{
   success: boolean;
   removed_captain_id?: string;
   removed_captain_name?: string;
+  favorites_kept?: boolean;
   error?: string;
 }> {
   const { data, error } = await supabase.rpc('remove_captain_referral');
@@ -62,24 +80,13 @@ export async function removeCaptainReferral(): Promise<{
     success: boolean;
     removed_captain_id?: string;
     removed_captain_name?: string;
+    favorites_kept?: boolean;
     error?: string;
   };
 
-  if (result.success && result.removed_captain_id) {
-    try {
-      if (typeof window !== 'undefined') {
-        window.localStorage.removeItem(`radar_preferred_captain_${result.removed_captain_id}`);
-      }
-      await dexieDb.favoriteCaptainIds.delete(result.removed_captain_id);
-      const stale = await dexieDb.favoriteCaptains
-        .filter((row) => String(row?.captainId || '') === result.removed_captain_id)
-        .toArray();
-      await Promise.all(
-        stale.map((row) => (row.id === undefined ? null : dexieDb.favoriteCaptains.delete(row.id))),
-      );
-    } catch {
-      // offline cache only
-    }
+  // Favorites are independent of the referral (audit RC-01): the local favorites cache is kept as is.
+  if (result.success && typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('radar_favorites_updated'));
   }
 
   return result;

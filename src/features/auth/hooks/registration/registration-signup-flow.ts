@@ -82,6 +82,8 @@ export async function executeRegistrationSignUp({
     districtId,
     rememberMe,
     lang: (lang === 'en' ? 'en' : 'ar') as 'ar' | 'en',
+    // Sent to /api/auth/register, which keeps it server-side until the account's first session.
+    referralRef: (role === 'rider' || role === 'driver') && pendingRef ? pendingRef : undefined,
   };
 
   if (process.env.NODE_ENV !== 'production') {
@@ -100,7 +102,10 @@ export async function executeRegistrationSignUp({
   registeredAuthRef.current = regAuthPayload;
   if (typeof window !== 'undefined') {
     try {
-      window.sessionStorage.setItem('radar_registered_auth', JSON.stringify(regAuthPayload));
+      // Never persist the password in browser storage. It stays in memory (registeredAuthRef)
+      // for the auto sign-in after the email code; after a reload the user signs in by hand.
+      const { password: _password, ...persistablePayload } = regAuthPayload;
+      window.sessionStorage.setItem('radar_registered_auth', JSON.stringify(persistablePayload));
     } catch {}
   }
   const signUpResult = await signUpRiderWithPhone(signUpInput);

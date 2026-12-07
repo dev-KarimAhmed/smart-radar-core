@@ -32,6 +32,8 @@ export interface RiderSupabaseSignUpInput {
   rememberMe?: boolean;
   captainProfile?: CaptainProfileMetadata;
   lang?: 'ar' | 'en' | string;
+  /** Captain referral code (serial_id or uuid) captured from ?ref=. Stored server-side at registration. */
+  referralRef?: string;
 }
 
 export interface RiderSupabaseSignInInput {

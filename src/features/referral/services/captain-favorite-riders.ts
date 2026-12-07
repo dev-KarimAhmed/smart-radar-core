@@ -9,16 +9,25 @@ function getLocalFavoriteRiders(captainId: string): ReferredRiderInfo[] {
     const raw = window.localStorage.getItem(CAPTAIN_FAVORITES_KEY_PREFIX + captainId);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed) ? parsed.map(stripRiderPhone) : [];
   } catch {
     return [];
   }
 }
 
+// Rider phone numbers are never cached on the captain's device (privacy, audit RC-07/RC-09).
+function stripRiderPhone(rider: ReferredRiderInfo): ReferredRiderInfo {
+  const { rider_phone: _omit, ...rest } = rider;
+  return rest;
+}
+
 function saveLocalFavoriteRiders(captainId: string, riders: ReferredRiderInfo[]) {
   if (typeof window === 'undefined' || !captainId) return;
   try {
-    window.localStorage.setItem(CAPTAIN_FAVORITES_KEY_PREFIX + captainId, JSON.stringify(riders));
+    window.localStorage.setItem(
+      CAPTAIN_FAVORITES_KEY_PREFIX + captainId,
+      JSON.stringify(riders.map(stripRiderPhone)),
+    );
   } catch {}
 }
 
@@ -64,7 +73,11 @@ export async function getCaptainFavoriteRiders(captainId?: string): Promise<Refe
     }
 
     const { data, error } = await query;
-    if (!error && Array.isArray(data) && data.length > 0) {
+    if (!error && Array.isArray(data) && data.length === 0) {
+      // Server is the source of truth: an empty list must also empty the local cache.
+      resultMap.clear();
+      if (resolvedCaptainId) saveLocalFavoriteRiders(resolvedCaptainId, []);
+    } else if (!error && Array.isArray(data)) {
       const riderIds = Array.from(
         new Set(data.map((row: any) => String(row?.rider_id || '')).filter(Boolean)),
       );
@@ -86,15 +99,17 @@ export async function getCaptainFavoriteRiders(captainId?: string): Promise<Refe
         }
       }
 
+      // Rebuild from the server rows only, so riders removed elsewhere drop out of the cache.
+      const localById = new Map(resultMap);
+      resultMap.clear();
       for (const row of data) {
         const rId = String(row.rider_id);
         const profile = profileMap.get(rId);
-        const existingLocal = resultMap.get(rId);
+        const existingLocal = localById.get(rId);
 
         resultMap.set(rId, {
           rider_id: rId,
           rider_name: profile?.full_name || existingLocal?.rider_name,
-          rider_phone: profile?.phone || existingLocal?.rider_phone,
           rider_serial: profile?.serial_id || existingLocal?.rider_serial,
           linked_at: row.created_at || existingLocal?.linked_at || new Date().toISOString(),
           rating: profile?.rating,
@@ -144,14 +159,12 @@ export async function setCaptainFavoriteRider(
       localList[existsIndex] = {
         ...localList[existsIndex],
         rider_name: riderMeta?.name || localList[existsIndex].rider_name,
-        rider_phone: riderMeta?.phone || localList[existsIndex].rider_phone,
         rider_serial: riderMeta?.serial || localList[existsIndex].rider_serial,
       };
     } else {
       localList.unshift({
         rider_id: riderId,
         rider_name: riderMeta?.name,
-        rider_phone: riderMeta?.phone,
         rider_serial: riderMeta?.serial,
         linked_at: new Date().toISOString(),
       });

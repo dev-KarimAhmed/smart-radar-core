@@ -20,6 +20,8 @@ export interface RegistrationInput {
   governorateId: number;
   districtId: number;
   captainProfile: any;
+  /** Sanitized captain referral code, or null. Only letters, digits, '-' and '_' (serial_id or uuid). */
+  referralRef: string | null;
 }
 
 export function validateRegistrationInput(body: any): { error?: string; input?: RegistrationInput } {
@@ -33,6 +35,8 @@ export function validateRegistrationInput(body: any): { error?: string; input?: 
   const governorateId = Number(body.governorateId || 1);
   const districtId = Number(body.districtId || 1);
   const captainProfile = body.captainProfile || null;
+  const rawRef = typeof body.ref === 'string' ? body.ref.trim() : '';
+  const referralRef = /^[A-Za-z0-9_-]{1,64}$/.test(rawRef) ? rawRef : null;
 
   if (!PUBLIC_REGISTRATION_ROLES.has(role)) {
     return { error: 'نوع الحساب المطلوب غير صالح للتسجيل العام.' };
@@ -78,6 +82,7 @@ export function validateRegistrationInput(body: any): { error?: string; input?: 
       governorateId,
       districtId,
       captainProfile,
+      referralRef,
     },
   };
 }

@@ -143,7 +143,7 @@ export function useCaptainOnboarding(isArabic: boolean) {
         window.sessionStorage.setItem('radar_newly_registered_referral', pendingRef);
       }
 
-      const result = await submitCaptainSignUp(personal, vehicle, affiliation, rememberMe);
+      const result = await submitCaptainSignUp(personal, vehicle, affiliation, rememberMe, pendingRef);
 
       if ((result as any).needsEmailConfirmation) {
         setConfirmedEmail(personal.email.trim());
