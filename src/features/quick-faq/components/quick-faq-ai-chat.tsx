@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Building2, Database, Send, Loader2, ChevronRight, ChevronLeft } from 'lucide-react';
+import { Building2, UserCheck, Send, Loader2, ChevronRight, ChevronLeft } from 'lucide-react';
 import { supabase } from '@/lib/supabase-client';
 
 type ScopeChoice = 'business' | 'personal';
@@ -104,12 +104,12 @@ export function QuickFaqAiChat({ isArabic }: QuickFaqAiChatProps) {
           <Building2 className="h-5 w-5 shrink-0 text-[#14F5D5]" />
           <div>
             <p className="text-xs sm:text-sm font-black text-white">
-              {isArabic ? 'عن البيزنس والمنصة (PDF)' : 'About the Business (PDF)'}
+              {isArabic ? 'عن المنصة والبيزنس' : 'About the Business'}
             </p>
             <p className="text-[11px] text-slate-400">
               {isArabic
-                ? 'أسئلة عن القواعد والسياسات وفكرة العمل من ملف المعرفة المرفوع'
-                : 'Answers from the uploaded business knowledge PDF'}
+                ? 'أسئلة عن القواعد والسياسات وآلية عمل المنصة'
+                : 'Questions about platform rules, policies, and how it works'}
             </p>
           </div>
         </button>
@@ -122,15 +122,15 @@ export function QuickFaqAiChat({ isArabic }: QuickFaqAiChatProps) {
           }}
           className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 text-start transition hover:border-[#14B8A6]/50 cursor-pointer"
         >
-          <Database className="h-5 w-5 shrink-0 text-[#14F5D5]" />
+          <UserCheck className="h-5 w-5 shrink-0 text-[#14F5D5]" />
           <div>
             <p className="text-xs sm:text-sm font-black text-white">
-              {isArabic ? 'استفسار خاص بك (من قاعدة البيانات)' : 'Personal Inquiry (Database)'}
+              {isArabic ? 'استفسار خاص بك' : 'Personal Inquiry'}
             </p>
             <p className="text-[11px] text-slate-400">
               {isArabic
-                ? 'أسئلة مرتبطة ببيانات النظام المسجلة وحسابك'
-                : 'Answers queried safely from the live database'}
+                ? 'أسئلة مرتبطة ببيانات حسابك ورصيدك ورحلاتك'
+                : 'Questions about your account, balance, and trips'}
             </p>
           </div>
         </button>
@@ -151,8 +151,8 @@ export function QuickFaqAiChat({ isArabic }: QuickFaqAiChatProps) {
         </button>
         <span className="rounded-full bg-[#14B8A6]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#14F5D5]">
           {scopeChoice === 'business'
-            ? isArabic ? 'ملف البيزنس' : 'Business PDF'
-            : isArabic ? 'قاعدة البيانات' : 'Database'}
+            ? isArabic ? 'عن المنصة' : 'Business'
+            : isArabic ? 'حسابك الشخصي' : 'Personal'}
         </span>
       </div>
 
