@@ -1,8 +1,15 @@
 'use client';
 
 import React from 'react';
-import { MessageSquareText } from 'lucide-react';
-import type { QuickFaqRole } from '../types';
+import { MessageSquareText, Globe2, UserCheck, Link2, Megaphone } from 'lucide-react';
+import type { QuickFaqRole, QuickFaqScope } from '../types';
+
+export function getQuickFaqScopeIcon(scope: QuickFaqScope) {
+  if (scope === 'general') return Globe2;
+  if (scope === 'referral') return Link2;
+  if (scope === 'advertiser') return Megaphone;
+  return UserCheck;
+}
 
 interface QuickFaqTriggerButtonProps {
   isArabic?: boolean;
