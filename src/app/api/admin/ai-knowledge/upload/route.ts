@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { verifyAdminCaller } from '@/lib/admin-auth-verifier';
 import { supabaseAdmin } from '@/lib/supabase-admin';
-import { uploadRagPdf } from '@/features/quick-faq/services/rag-client.server';
+import { deleteRagSector, uploadRagPdf } from '@/features/quick-faq/services/rag-client.server';
 
 export const dynamic = 'force-dynamic';
 
@@ -83,22 +83,63 @@ export async function POST(req: Request) {
   }
 
   try {
+    const { data: existing } = await supabaseAdmin
+      .from('ai_knowledge_uploads')
+      .select('id, filename')
+      .eq('sector', sector)
+      .limit(1);
+
+    if (existing && existing.length > 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `يوجد ملف PDF مرفوع بالفعل لهذا القسم (${existing[0].filename}). يرجى حذفه أولاً قبل رفع ملف جديد.`,
+        },
+        { status: 409 },
+      );
+    }
+
     const result = await uploadRagPdf({ fileBuffer: buffer, filename, sector });
 
     try {
       await supabaseAdmin.from('ai_knowledge_uploads').insert({
         filename: result.filename,
-        sector: result.sector,
+        sector,
         pages_parsed: result.pages_parsed,
         chunks_indexed: result.chunks_indexed,
         uploaded_by: caller.id || null,
       });
     } catch {}
 
-    return NextResponse.json({ ...result, success: true });
+    return NextResponse.json({ ...result, sector, success: true });
   } catch (err: any) {
     return NextResponse.json(
       { success: false, error: String(err?.message || 'Failed to upload PDF to RAG engine') },
+      { status: 502 },
+    );
+  }
+}
+
+export async function DELETE(req: Request) {
+  const caller = await requireAdminCaller(req);
+  if (!caller) {
+    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 403 });
+  }
+
+  const { searchParams } = new URL(req.url);
+  const rawSector = String(searchParams.get('sector') || '').trim().toLowerCase();
+  const sector = rawSector === 'general' || rawSector === 'rider' || rawSector === 'captain' ? rawSector : null;
+  if (!sector) {
+    return NextResponse.json({ success: false, error: 'Invalid sector' }, { status: 400 });
+  }
+
+  try {
+    await deleteRagSector(sector);
+    await supabaseAdmin.from('ai_knowledge_uploads').delete().eq('sector', sector);
+    return NextResponse.json({ success: true, sector });
+  } catch (err: any) {
+    return NextResponse.json(
+      { success: false, error: String(err?.message || 'Failed to delete sector PDF') },
       { status: 502 },
     );
   }

@@ -95,3 +95,16 @@ export async function uploadRagPdf(params: {
   }
   return data as RagUploadResult;
 }
+
+export async function deleteRagSector(sector: string): Promise<void> {
+  const { baseUrl, apiKey } = getRagConfig();
+  const res = await fetch(`${baseUrl}/api/upload-pdf/${encodeURIComponent(sector)}`, {
+    method: 'DELETE',
+    headers: buildHeaders(apiKey),
+    signal: AbortSignal.timeout(30_000),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new Error(data?.detail || data?.error || `RAG delete failed (${res.status})`);
+  }
+}
