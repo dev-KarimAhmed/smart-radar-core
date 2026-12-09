@@ -58,7 +58,8 @@ export async function POST(req: Request) {
 
   const formData = await req.formData().catch(() => null);
   const file = formData?.get('file');
-  const sector = String(formData?.get('sector') || 'auto').trim() || 'auto';
+  const rawSector = String(formData?.get('sector') || 'general').trim().toLowerCase();
+  const sector = rawSector === 'rider' || rawSector === 'captain' ? rawSector : 'general';
 
   if (!(file instanceof File)) {
     return NextResponse.json({ success: false, error: 'Missing PDF file' }, { status: 400 });

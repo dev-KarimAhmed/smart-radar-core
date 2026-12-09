@@ -54,21 +54,35 @@ export async function POST(req: Request) {
   }
 
   const roleUpper = String(caller?.role || '').toUpperCase();
-  const sector =
+  const roleHint = body?.roleHint === 'captain' || body?.roleHint === 'rider' ? body.roleHint : null;
+  const resolvedRoleSector: 'rider' | 'captain' | null =
     roleUpper === 'CAPTAIN' || roleUpper === 'DRIVER'
       ? 'captain'
       : roleUpper === 'RIDER'
         ? 'rider'
-        : 'all';
+        : roleHint;
 
   try {
-    const result = await sendRagChat({
+    let result = await sendRagChat({
       query,
       mode: scopeChoice === 'business' ? 'pdf' : 'database',
-      sector: scopeChoice === 'business' ? 'all' : sector,
+      sector: scopeChoice === 'business' ? 'general' : resolvedRoleSector || 'all',
       sessionId,
       tenantId: scopeChoice === 'personal' ? caller?.id : undefined,
     });
+
+    if (
+      scopeChoice === 'business' &&
+      result.sources.length === 0 &&
+      resolvedRoleSector
+    ) {
+      result = await sendRagChat({
+        query,
+        mode: 'pdf',
+        sector: resolvedRoleSector,
+        sessionId: result.sessionId || sessionId,
+      });
+    }
 
     return NextResponse.json(
       {

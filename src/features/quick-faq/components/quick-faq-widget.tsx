@@ -141,7 +141,7 @@ export function QuickFaqWidget() {
 
           <div className="flex-1 overflow-y-auto p-4 space-y-3">
             {tab === 'ai' ? (
-              <QuickFaqAiChat isArabic={isArabic} />
+              <QuickFaqAiChat isArabic={isArabic} activeRole={activeRole} />
             ) : !scope ? (
               <div className="space-y-3">
                 <div className="rounded-2xl border border-[#14B8A6]/25 bg-[#14B8A6]/10 p-3 text-xs leading-relaxed text-slate-200 text-start">

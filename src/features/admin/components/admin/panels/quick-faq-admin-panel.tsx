@@ -54,32 +54,18 @@ export function QuickFaqAdminPanel() {
     }
   }, [role, scope, toast, isArabic, adminId]);
 
-  useEffect(() => {
-    void loadItems();
-  }, [loadItems]);
+  useEffect(() => { void loadItems(); }, [loadItems]);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!questionAr.trim() || !answerAr.trim()) return;
     setSaving(true);
     try {
-      const res = await adminFetch(
-        '/api/admin/quick-faq',
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            role,
-            scope,
-            questionAr,
-            answerAr,
-            questionEn,
-            answerEn,
-            sortOrder: items.length + 1,
-          }),
-        },
-        adminId,
-      );
+      const res = await adminFetch('/api/admin/quick-faq', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role, scope, questionAr, answerAr, questionEn, answerEn, sortOrder: items.length + 1 }),
+      }, adminId);
       if (res.ok) {
         setQuestionAr('');
         setAnswerAr('');
@@ -134,47 +120,51 @@ export function QuickFaqAdminPanel() {
   return (
     <Card dir={isArabic ? 'rtl' : 'ltr'} className="rounded-3xl border border-[#14B8A6]/25 bg-[#0B0F19]/90 text-white shadow-2xl">
       <CardHeader className="p-5 pb-3 border-b border-white/10">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#14B8A6]/30 bg-[#14B8A6]/15 text-[#14F5D5]">
-              <HelpCircle className="h-5 w-5" />
-            </div>
-            <div className="text-start">
-              <CardTitle className="text-base font-black text-white">
-                {isArabic ? 'بوابة المستشار الذكي' : 'Smart Advisor Portal'}
-              </CardTitle>
-              <CardDescription className="text-xs text-slate-400">
-                {isArabic
-                  ? 'إضافة وإدارة أسئلة المستشار الذكي (عامة عن المنصة أو خاصة بدور المستخدم).'
-                  : 'Add and manage Smart Advisor items (General platform vs Role-specific).'}
-              </CardDescription>
-            </div>
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#14B8A6]/30 bg-[#14B8A6]/15 text-[#14F5D5]">
+            <HelpCircle className="h-5 w-5" />
           </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <QuickFaqRoleSelect value={role} onChange={handleRoleChange} isArabic={isArabic} />
-
-            <div className="flex flex-wrap rounded-xl border border-white/10 bg-black/30 p-1 gap-1">
-              {QUICK_FAQ_SCOPES_BY_ROLE[role].map((sc) => (
-                <button
-                  key={sc.value}
-                  type="button"
-                  onClick={() => setScope(sc.value)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                    scope === sc.value ? 'bg-[#14B8A6] text-[#06111f]' : 'text-slate-300'
-                  }`}
-                >
-                  {isArabic ? sc.labelAr : sc.labelEn}
-                </button>
-              ))}
-            </div>
+          <div className="text-start">
+            <CardTitle className="text-base font-black text-white">
+              {isArabic ? 'بوابة المستشار الذكي' : 'Smart Advisor Portal'}
+            </CardTitle>
+            <CardDescription className="text-xs text-slate-400">
+              {isArabic
+                ? 'إدارة قاعدة معرفة الذكاء الاصطناعي والأسئلة السريعة الثابتة.'
+                : 'Manage AI knowledge base PDFs and static Quick FAQ items.'}
+            </CardDescription>
           </div>
         </div>
       </CardHeader>
 
       <CardContent className="p-5 space-y-6">
         <AiKnowledgeUploadCard isArabic={isArabic} adminId={adminId} />
-        <form onSubmit={handleCreate} className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+
+        <div className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
+            <h3 className="text-xs sm:text-sm font-black text-white">
+              {isArabic ? 'الأسئلة السريعة الثابتة' : 'Static Quick FAQs'}
+            </h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <QuickFaqRoleSelect value={role} onChange={handleRoleChange} isArabic={isArabic} />
+              <div className="flex flex-wrap rounded-xl border border-white/10 bg-black/30 p-1 gap-1">
+                {QUICK_FAQ_SCOPES_BY_ROLE[role].map((sc) => (
+                  <button
+                    key={sc.value}
+                    type="button"
+                    onClick={() => setScope(sc.value)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                      scope === sc.value ? 'bg-[#14B8A6] text-[#06111f]' : 'text-slate-300'
+                    }`}
+                  >
+                    {isArabic ? sc.labelAr : sc.labelEn}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <form onSubmit={handleCreate} className="space-y-3 rounded-2xl border border-white/10 bg-black/25 p-4">
           <div className="grid gap-3 md:grid-cols-2">
             <input
               type="text"
@@ -241,6 +231,7 @@ export function QuickFaqAdminPanel() {
               ))}
             </div>
           )}
+        </div>
         </div>
       </CardContent>
     </Card>

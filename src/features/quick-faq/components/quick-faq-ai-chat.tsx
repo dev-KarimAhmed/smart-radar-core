@@ -14,9 +14,10 @@ interface ChatMessage {
 
 interface QuickFaqAiChatProps {
   isArabic: boolean;
+  activeRole?: 'rider' | 'captain';
 }
 
-export function QuickFaqAiChat({ isArabic }: QuickFaqAiChatProps) {
+export function QuickFaqAiChat({ isArabic, activeRole }: QuickFaqAiChatProps) {
   const [scopeChoice, setScopeChoice] = useState<ScopeChoice | null>(null);
   const [sessionId, setSessionId] = useState<string | undefined>(undefined);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -45,7 +46,7 @@ export function QuickFaqAiChat({ isArabic }: QuickFaqAiChatProps) {
           'Content-Type': 'application/json',
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-        body: JSON.stringify({ query, scopeChoice, sessionId }),
+        body: JSON.stringify({ query, scopeChoice, sessionId, roleHint: activeRole }),
       });
 
       const data = await res.json().catch(() => null);

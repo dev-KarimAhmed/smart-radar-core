@@ -23,7 +23,7 @@ interface AiKnowledgeUploadCardProps {
 export function AiKnowledgeUploadCard({ isArabic, adminId }: AiKnowledgeUploadCardProps) {
   const { toast } = useToast();
   const [file, setFile] = useState<File | null>(null);
-  const [sector, setSector] = useState<'auto' | 'general' | 'rider' | 'captain'>('auto');
+  const [sector, setSector] = useState<'general' | 'rider' | 'captain'>('general');
   const [uploading, setUploading] = useState(false);
   const [uploads, setUploads] = useState<UploadRecord[]>([]);
 
@@ -96,7 +96,7 @@ export function AiKnowledgeUploadCard({ isArabic, adminId }: AiKnowledgeUploadCa
         </div>
 
         <div className="flex flex-wrap gap-1 rounded-xl border border-white/10 bg-black/30 p-1">
-          {(['auto', 'general', 'rider', 'captain'] as const).map((sec) => (
+          {(['general', 'rider', 'captain'] as const).map((sec) => (
             <button
               key={sec}
               type="button"
@@ -105,13 +105,11 @@ export function AiKnowledgeUploadCard({ isArabic, adminId }: AiKnowledgeUploadCa
                 sector === sec ? 'bg-[#14B8A6] text-[#06111f]' : 'text-slate-300'
               }`}
             >
-              {sec === 'auto'
-                ? isArabic ? 'تلقائي' : 'Auto'
-                : sec === 'general'
-                  ? isArabic ? 'عام' : 'General'
-                  : sec === 'rider'
-                    ? isArabic ? 'الراكب' : 'Rider'
-                    : isArabic ? 'الكابتن' : 'Captain'}
+              {sec === 'general'
+                ? isArabic ? 'عام' : 'General'
+                : sec === 'rider'
+                  ? isArabic ? 'الراكب' : 'Rider'
+                  : isArabic ? 'الكابتن' : 'Captain'}
             </button>
           ))}
         </div>
