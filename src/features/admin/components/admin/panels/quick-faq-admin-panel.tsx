@@ -9,14 +9,11 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
 import { adminFetch } from '../../../lib/admin-api-client';
 import {
-  QUICK_FAQ_SCOPES_BY_ROLE,
-  type QuickFaqItem,
-  type QuickFaqRole,
-  type QuickFaqScope,
-  type UpdateQuickFaqInput,
+  QUICK_FAQ_SCOPES_BY_ROLE, type QuickFaqItem, type QuickFaqRole, type QuickFaqScope, type UpdateQuickFaqInput,
 } from '@/features/quick-faq/types';
 import { QuickFaqAdminItemRow } from './quick-faq-admin-item-row';
 import { QuickFaqRoleSelect } from './quick-faq-role-select';
+import { AiKnowledgeUploadCard } from './ai-knowledge-upload-card';
 
 export function QuickFaqAdminPanel() {
   const { isArabic } = useDashboardLanguage();
@@ -176,6 +173,7 @@ export function QuickFaqAdminPanel() {
       </CardHeader>
 
       <CardContent className="p-5 space-y-6">
+        <AiKnowledgeUploadCard isArabic={isArabic} adminId={adminId} />
         <form onSubmit={handleCreate} className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
           <div className="grid gap-3 md:grid-cols-2">
             <input

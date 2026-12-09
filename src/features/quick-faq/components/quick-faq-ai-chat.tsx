@@ -1,0 +1,205 @@
+'use client';
+
+import React, { useState } from 'react';
+import { Building2, Database, Send, Loader2, ChevronRight, ChevronLeft } from 'lucide-react';
+import { supabase } from '@/lib/supabase-client';
+
+type ScopeChoice = 'business' | 'personal';
+
+interface ChatMessage {
+  id: string;
+  sender: 'user' | 'assistant';
+  text: string;
+}
+
+interface QuickFaqAiChatProps {
+  isArabic: boolean;
+}
+
+export function QuickFaqAiChat({ isArabic }: QuickFaqAiChatProps) {
+  const [scopeChoice, setScopeChoice] = useState<ScopeChoice | null>(null);
+  const [sessionId, setSessionId] = useState<string | undefined>(undefined);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [input, setInput] = useState('');
+  const [sending, setSending] = useState(false);
+
+  const BackIcon = isArabic ? ChevronRight : ChevronLeft;
+
+  const handleSend = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const query = input.trim();
+    if (!query || !scopeChoice || sending) return;
+
+    const userMsg: ChatMessage = { id: `${Date.now()}-u`, sender: 'user', text: query };
+    setMessages((prev) => [...prev, userMsg]);
+    setInput('');
+    setSending(true);
+
+    try {
+      const { data: sessionData } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
+      const token = sessionData?.session?.access_token;
+
+      const res = await fetch('/api/ai-assistant/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ query, scopeChoice, sessionId }),
+      });
+
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `${Date.now()}-e`,
+            sender: 'assistant',
+            text:
+              data?.error ||
+              (isArabic
+                ? 'تعذر الاتصال بالمساعد الذكي حالياً. تأكد من تشغيل خدمة RAG وإعداد المفاتيح.'
+                : 'Could not reach the Smart Assistant right now.'),
+          },
+        ]);
+        return;
+      }
+
+      if (data.sessionId) setSessionId(data.sessionId);
+      setMessages((prev) => [
+        ...prev,
+        { id: `${Date.now()}-a`, sender: 'assistant', text: String(data.answer || '') },
+      ]);
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `${Date.now()}-e`,
+          sender: 'assistant',
+          text: isArabic ? 'حدث خطأ في الاتصال بالخادم.' : 'Network error.',
+        },
+      ]);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  if (!scopeChoice) {
+    return (
+      <div className="space-y-3">
+        <div className="rounded-2xl border border-[#14B8A6]/25 bg-[#14B8A6]/10 p-3 text-xs leading-relaxed text-slate-200 text-start">
+          {isArabic
+            ? 'اختر نوع الاستفسار قبل كتابة سؤالك:'
+            : 'Choose what you want to ask about before typing:'}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            setScopeChoice('business');
+            setMessages([]);
+          }}
+          className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 text-start transition hover:border-[#14B8A6]/50 cursor-pointer"
+        >
+          <Building2 className="h-5 w-5 shrink-0 text-[#14F5D5]" />
+          <div>
+            <p className="text-xs sm:text-sm font-black text-white">
+              {isArabic ? 'عن البيزنس والمنصة (PDF)' : 'About the Business (PDF)'}
+            </p>
+            <p className="text-[11px] text-slate-400">
+              {isArabic
+                ? 'أسئلة عن القواعد والسياسات وفكرة العمل من ملف المعرفة المرفوع'
+                : 'Answers from the uploaded business knowledge PDF'}
+            </p>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setScopeChoice('personal');
+            setMessages([]);
+          }}
+          className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 text-start transition hover:border-[#14B8A6]/50 cursor-pointer"
+        >
+          <Database className="h-5 w-5 shrink-0 text-[#14F5D5]" />
+          <div>
+            <p className="text-xs sm:text-sm font-black text-white">
+              {isArabic ? 'استفسار خاص بك (من قاعدة البيانات)' : 'Personal Inquiry (Database)'}
+            </p>
+            <p className="text-[11px] text-slate-400">
+              {isArabic
+                ? 'أسئلة مرتبطة ببيانات النظام المسجلة وحسابك'
+                : 'Answers queried safely from the live database'}
+            </p>
+          </div>
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between">
+        <button
+          type="button"
+          onClick={() => setScopeChoice(null)}
+          className="inline-flex items-center gap-1 text-xs font-bold text-[#14F5D5] hover:underline cursor-pointer"
+        >
+          <BackIcon className="h-3.5 w-3.5" />
+          <span>{isArabic ? 'تغيير نوع الاستفسار' : 'Change topic'}</span>
+        </button>
+        <span className="rounded-full bg-[#14B8A6]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#14F5D5]">
+          {scopeChoice === 'business'
+            ? isArabic ? 'ملف البيزنس' : 'Business PDF'
+            : isArabic ? 'قاعدة البيانات' : 'Database'}
+        </span>
+      </div>
+
+      <div className="max-h-60 min-h-[140px] space-y-2 overflow-y-auto rounded-2xl border border-white/10 bg-black/30 p-3">
+        {messages.length === 0 && (
+          <p className="py-8 text-center text-xs text-slate-400">
+            {isArabic ? 'اكتب سؤالك بالأسفل وسيرد عليك مساعدك الذكي فوراً.' : 'Type your question below.'}
+          </p>
+        )}
+        {messages.map((m) => (
+          <div
+            key={m.id}
+            className={`rounded-xl px-3 py-2 text-xs sm:text-sm leading-relaxed whitespace-pre-line text-start ${
+              m.sender === 'user'
+                ? 'ms-6 bg-[#14B8A6]/20 text-white font-bold'
+                : 'me-4 bg-white/[0.06] text-slate-100'
+            }`}
+          >
+            {m.text}
+          </div>
+        ))}
+        {sending && (
+          <div className="flex items-center gap-2 text-xs text-slate-400">
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#14F5D5]" />
+            <span>{isArabic ? 'جاري البحث والتحليل...' : 'Thinking...'}</span>
+          </div>
+        )}
+      </div>
+
+      <form onSubmit={handleSend} className="flex items-center gap-2">
+        <input
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          maxLength={500}
+          placeholder={isArabic ? 'اكتب سؤالك هنا...' : 'Type your question...'}
+          className="flex-1 rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-xs sm:text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#14B8A6]"
+        />
+        <button
+          type="submit"
+          disabled={!input.trim() || sending}
+          aria-label={isArabic ? 'إرسال' : 'Send'}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#14B8A6] text-[#06111f] transition hover:bg-[#2DD4BF] disabled:opacity-50 cursor-pointer"
+        >
+          <Send className="h-4 w-4" />
+        </button>
+      </form>
+    </div>
+  );
+}

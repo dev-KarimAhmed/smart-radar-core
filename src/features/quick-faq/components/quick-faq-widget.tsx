@@ -2,25 +2,19 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { usePathname } from 'next/navigation';
-import { HelpCircle, MessageSquareText, Globe2, UserCheck, Link2, Megaphone, ChevronRight, ChevronLeft, X } from 'lucide-react';
+import { HelpCircle, MessageSquareText, ChevronRight, ChevronLeft, X } from 'lucide-react';
 import { useDashboardLanguage } from '@/hooks/use-dashboard-language';
 import { useAuth } from '@/hooks/use-auth';
 import { QUICK_FAQ_SCOPES_BY_ROLE, type QuickFaqItem, type QuickFaqRole, type QuickFaqScope } from '../types';
-import { getQuickFaqRoleForRoute, shouldShowFloatingQuickFaqTrigger } from './quick-faq-trigger-button';
-
-function getScopeIcon(scope: QuickFaqScope) {
-  if (scope === 'general') return Globe2;
-  if (scope === 'referral') return Link2;
-  if (scope === 'advertiser') return Megaphone;
-  return UserCheck;
-}
-
+import { getQuickFaqRoleForRoute, getQuickFaqScopeIcon, shouldShowFloatingQuickFaqTrigger } from './quick-faq-trigger-button';
+import { QuickFaqAiChat } from './quick-faq-ai-chat';
 export function QuickFaqWidget() {
   const pathname = usePathname();
   const { isArabic } = useDashboardLanguage();
   const { user } = useAuth();
 
   const [isOpen, setIsOpen] = useState(false);
+  const [tab, setTab] = useState<'faq' | 'ai'>('faq');
   const [scope, setScope] = useState<QuickFaqScope | null>(null);
   const [selectedItem, setSelectedItem] = useState<QuickFaqItem | null>(null);
   const [items, setItems] = useState<QuickFaqItem[]>([]);
@@ -128,8 +122,27 @@ export function QuickFaqWidget() {
             </button>
           </div>
 
+          <div className="flex items-center gap-2 border-b border-white/10 bg-[#0d1322] px-4 py-2">
+            {(['faq', 'ai'] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setTab(t)}
+                className={`flex-1 rounded-xl py-1.5 text-xs font-black transition cursor-pointer ${
+                  tab === t ? 'bg-[#14B8A6] text-[#06111f]' : 'text-slate-300 hover:bg-white/5'
+                }`}
+              >
+                {t === 'faq'
+                  ? isArabic ? 'أسئلة سريعة' : 'Quick FAQ'
+                  : isArabic ? 'مساعدك الذكي' : 'Smart Assistant'}
+              </button>
+            ))}
+          </div>
+
           <div className="flex-1 overflow-y-auto p-4 space-y-3">
-            {!scope ? (
+            {tab === 'ai' ? (
+              <QuickFaqAiChat isArabic={isArabic} />
+            ) : !scope ? (
               <div className="space-y-3">
                 <div className="rounded-2xl border border-[#14B8A6]/25 bg-[#14B8A6]/10 p-3 text-xs leading-relaxed text-slate-200 text-start">
                   {isArabic
@@ -138,7 +151,7 @@ export function QuickFaqWidget() {
                 </div>
 
                 {scopeOptions.map((opt) => {
-                  const Icon = getScopeIcon(opt.value);
+                  const Icon = getQuickFaqScopeIcon(opt.value);
                   return (
                     <button
                       key={opt.value}
