@@ -194,6 +194,8 @@ export async function handlePatchAdminWhatsAppGroups(
     const nextStatus = String(body.status || '').trim().toUpperCase();
     if (!WHATSAPP_GROUP_UUID_REGEX.test(id)) return jsonError('Valid group id UUID is required', 400);
     if (nextStatus !== 'ACTIVE' && nextStatus !== 'INACTIVE') return jsonError('Status must be ACTIVE or INACTIVE', 400);
+    // Disabling a link is permanent: re-enabling is never allowed (also enforced by a DB trigger).
+    if (nextStatus === 'ACTIVE') return postError('Disabled group links cannot be re-enabled', 409, 'LINK_DISABLED_PERMANENTLY');
 
     let { data: existing, error: fetchErr } = await db
       .from('whatsapp_group_links').select('id, leader_captain_id, status, owner_unlinked_at').eq('id', id).maybeSingle();
@@ -213,15 +215,6 @@ export async function handlePatchAdminWhatsAppGroups(
     const currentStatus = String(existing.status || '').trim().toUpperCase();
     if (currentStatus === nextStatus) {
       return NextResponse.json({ success: true, unchanged: true, group: existing }, { headers: ADMIN_NO_STORE_HEADERS });
-    }
-
-    if (nextStatus === 'ACTIVE') {
-      const { data: leaderProfile, error: leaderErr } = await db
-        .from('profiles').select('id, role, status, rank_audit_log').eq('id', existing.leader_captain_id).maybeSingle();
-      if (leaderErr) throw leaderErr;
-      if (!leaderProfile || !isEligibleCaptainProfile(leaderProfile)) {
-        return postError('Selected profile is not an active non-restricted captain', 400, 'CAPTAIN_INELIGIBLE');
-      }
     }
 
     const { data: updated, error: updateErr } = await db

@@ -13,6 +13,7 @@ export type AdminFetchLike = typeof adminFetch;
 
 export interface CreateWhatsAppGroupResult {
   groupCode?: string;
+  groupId?: string;
 }
 
 export class AdminWhatsAppGroupsApiError extends Error {
@@ -57,8 +58,11 @@ export function createAdminWhatsAppGroupsGateway(
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      const data = await parseAdminJson<{ success?: boolean; error?: string; errorCode?: string; group?: { groupCode?: string } }>(res, fallbackError);
-      return { groupCode: typeof data.group?.groupCode === 'string' ? data.group.groupCode : undefined };
+      const data = await parseAdminJson<{ success?: boolean; error?: string; errorCode?: string; group?: { groupCode?: string; id?: string } }>(res, fallbackError);
+      return {
+        groupCode: typeof data.group?.groupCode === 'string' ? data.group.groupCode : undefined,
+        groupId: typeof data.group?.id === 'string' ? data.group.id : undefined,
+      };
     },
     async toggleStatus(payload: ToggleWhatsAppGroupStatusPayload, fallbackError: string): Promise<void> {
       const res = await fetcher(endpoint, {

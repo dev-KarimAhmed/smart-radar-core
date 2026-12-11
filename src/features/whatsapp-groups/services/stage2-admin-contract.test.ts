@@ -160,7 +160,7 @@ assert.match(sources.serverService, /schemaReady/);
 
 // Gate 6: Active Links Hardening (DEF-AL-01..07)
 const patchBlock = sources.serverService.slice(sources.serverService.indexOf('export async function handlePatchAdminWhatsAppGroups'));
-assert.match(patchBlock, /isEligibleCaptainProfile\(leaderProfile\)/, 'DEF-AL-01: PATCH reactivation must enforce leader eligibility');
+assert.match(patchBlock, /nextStatus === 'ACTIVE'\) return postError\([^)]*LINK_DISABLED_PERMANENTLY/, 'Disabling is permanent: PATCH must reject INACTIVE -> ACTIVE');
 assert.match(patchBlock, /unchanged:\s*true/, 'DEF-AL-06: PATCH must skip redundant status writes');
 assert.match(patchBlock, /status_changed:/, 'DEF-AL-06: PATCH must log admin audit trail');
 assert.match(sources.serverValidation, /rank_audit_log, governorate_id, district_id/, 'DEF-AL-01: resolveLeaderMap must select rank_audit_log');
@@ -238,11 +238,12 @@ const unassignedView = filterAndSortWhatsAppGroupZones(unassignedSamples, { sear
 assert.deepEqual(unassignedView.items.map((x) => x.id), ['z-unassigned'], 'DEF-ZB-01: UNASSIGNED governorate filter isolates unassigned zones');
 assert.ok(unassignedView.governorateOptions.some((o) => o.id === 'UNASSIGNED'), 'DEF-ZB-01: UNASSIGNED option exposed');
 assert.match(sources.card, /dir="ltr"/, 'DEF-ZB-04: sharePath and code render LTR inside RTL cards');
-assert.match(sources.card, /activateDisabledRestricted/, 'DEF-ZB-04: inactive link with restricted leader disables reactivation button');
+assert.match(sources.card, /disabledPermanentNote/, 'Disabled links show a permanent-disable note and no re-enable button');
+assert.equal(/t\('activateBtn'\)/.test(sources.card), false, 'Card must not offer re-enabling a disabled link');
 assert.match(sources.panel, /disabled=\{!canResetFilters\}/, 'DEF-ZB-05: reset button disables when no filter or non-default sort is active');
 assert.match(sources.panel, /emptyFilteredDesc/, 'DEF-ZB-05: filtered empty state distinguishes filter mismatch from zero groups');
 assert.match(sources.serverService, /UNLINK_OWNER/); assert.match(sources.serverService, /OWNER_UNLINKED/);
 assert.match(sources.serverUnlink, /admin_unlink_whatsapp_group_owner/); assert.match(sources.serverUnlink, /from\('user_notifications'\)/);
-assert.match(sources.card, /ownerUnlinkedBadge/);
+assert.equal(/onUnlinkOwner|unlinkOwnerBtn|codeLabel/.test(sources.card), false, 'Card must not show the unlink button or the group code (token)');
 assert.deepEqual(Object.keys(arJson.adminWhatsappGroups || {}).sort(), Object.keys(enJson.adminWhatsappGroups || {}).sort());
 console.log('CMD-STAGE-02 admin sector, RBAC, purity, no-delete, unlink, zone-analytics & UI contract gates passed');
