@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Heart, Zap } from 'lucide-react';
+import { Heart, Play, Zap } from 'lucide-react';
 import { useDashboardLanguage } from '@/hooks/use-dashboard-language';
 import { cn } from '@/lib/utils';
 import { highlightBrand } from '@/shared/components/brand-highlight';
@@ -81,6 +81,12 @@ export function AdDisplayCard({
   const resolvedBadgeText = badgeText || (language === 'en' && ad?.badgeTextEn ? ad.badgeTextEn : copy.defaultBadge);
   const isPlaceholder = Boolean(ad?.isPlaceholder);
   const isSectorAd = Boolean(ad?.isCaptainSectorAd || ad?.isRiderSectorAd);
+  const videoUrl =
+    ad?.content?.media?.type === 'video' && ad?.content?.media?.url
+      ? String(ad.content.media.url)
+      : ad?.videoUrl
+        ? String(ad.videoUrl)
+        : '';
 
   return (
     <article
@@ -109,22 +115,39 @@ export function AdDisplayCard({
         'box-border flex-shrink-0 flex-grow-0 overflow-hidden'
       )}
     >
-      {/* For sector ads: full bleed poster filling 100% of the frame */}
+      {/* For sector ads: full bleed poster or video filling 100% of the frame */}
       {isSectorAd ? (
-        <img
-          src={image}
-          alt={title}
-          onError={(event) => {
-            if (ad?.fallbackImageUrl && event.currentTarget.src !== ad.fallbackImageUrl) {
-              event.currentTarget.src = ad.fallbackImageUrl;
-            } else {
-              event.currentTarget.src = FALLBACK_IMAGE;
-            }
-          }}
-          className="relative z-[1] h-full w-full max-h-full max-w-full rounded-[inherit] overflow-hidden object-contain p-0 transition-transform duration-500 group-hover:scale-[1.02]"
-          referrerPolicy="no-referrer"
-          draggable={false}
-        />
+        videoUrl ? (
+          <div className="relative z-[1] h-full w-full max-h-full max-w-full rounded-[inherit] overflow-hidden">
+            <video
+              src={`${videoUrl}#t=0.1`}
+              muted
+              playsInline
+              preload="auto"
+              className="h-full w-full object-cover p-0 transition-transform duration-500 group-hover:scale-[1.02]"
+            />
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/25 transition-colors duration-300 group-hover:bg-black/15">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-[#0B0F19]/80 text-[#14F5D5] shadow-[0_8px_24px_rgba(0,0,0,0.5)] backdrop-blur-md transition-transform duration-300 group-hover:scale-110">
+                <Play className="h-5 w-5 fill-[#14F5D5] translate-x-[1px]" />
+              </span>
+            </div>
+          </div>
+        ) : (
+          <img
+            src={image}
+            alt={title}
+            onError={(event) => {
+              if (ad?.fallbackImageUrl && event.currentTarget.src !== ad.fallbackImageUrl) {
+                event.currentTarget.src = ad.fallbackImageUrl;
+              } else {
+                event.currentTarget.src = FALLBACK_IMAGE;
+              }
+            }}
+            className="relative z-[1] h-full w-full max-h-full max-w-full rounded-[inherit] overflow-hidden object-contain p-0 transition-transform duration-500 group-hover:scale-[1.02]"
+            referrerPolicy="no-referrer"
+            draggable={false}
+          />
+        )
       ) : (
         <>
           <img

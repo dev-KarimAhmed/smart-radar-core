@@ -7,6 +7,7 @@ export interface RiderSectorAd {
   bannerUrl: string;
   imageUrl: string;
   image: string;
+  videoUrl?: string;
   fallbackImageUrl?: string;
   buttonText: string;
   buttonTextEn?: string;
@@ -28,7 +29,7 @@ export interface RiderSectorAd {
     descriptionEn?: string;
     media: {
       url: string;
-      type: 'image';
+      type: 'image' | 'video';
     };
   };
   action: {

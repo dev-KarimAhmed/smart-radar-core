@@ -11,26 +11,6 @@ export async function POST(req: Request) {
   const ip = getClientIp(req);
   const caller = await getVerifiedUser(req);
 
-  const rl = checkAiAssistantRateLimit({
-    userId: caller?.id,
-    role: caller?.role,
-    ip,
-  });
-
-  if (!rl.allowed) {
-    return NextResponse.json(
-      { success: false, error: rl.message, retryAfterSeconds: rl.retryAfterSeconds },
-      {
-        status: 429,
-        headers: {
-          'Retry-After': String(rl.retryAfterSeconds),
-          'X-RateLimit-Limit': String(rl.limit),
-          'X-RateLimit-Remaining': '0',
-        },
-      },
-    );
-  }
-
   const body = await req.json().catch(() => null);
   const query = String(body?.query || '').trim();
   const scopeChoice: ScopeChoice = body?.scopeChoice === 'personal' ? 'personal' : 'business';
@@ -50,6 +30,26 @@ export async function POST(req: Request) {
         error: 'يرجى تسجيل الدخول أولاً للاستفسار عن بياناتك الخاصة.',
       },
       { status: 401 },
+    );
+  }
+
+  const rl = checkAiAssistantRateLimit({
+    userId: caller?.id,
+    role: caller?.role,
+    ip,
+  });
+
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { success: false, error: rl.message, retryAfterSeconds: rl.retryAfterSeconds },
+      {
+        status: 429,
+        headers: {
+          'Retry-After': String(rl.retryAfterSeconds),
+          'X-RateLimit-Limit': String(rl.limit),
+          'X-RateLimit-Remaining': '0',
+        },
+      },
     );
   }
 

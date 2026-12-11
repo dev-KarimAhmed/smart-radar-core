@@ -55,8 +55,8 @@ test('CAPTAIN_SECTOR_ADS contains complete bilingual copy for all 5 ads', () => 
   }
 });
 
-test('RIDER_SECTOR_ADS contains complete bilingual copy for all 3 rider ads', () => {
-  assert.equal(RIDER_SECTOR_ADS.length, 3);
+test('RIDER_SECTOR_ADS contains complete bilingual copy for all 4 rider ads', () => {
+  assert.equal(RIDER_SECTOR_ADS.length, 4);
 
   for (const ad of RIDER_SECTOR_ADS) {
     assert.ok(ad.title && ad.title.length > 0, `Ad ${ad.id} missing Arabic title`);

@@ -143,12 +143,20 @@ function AdTakeoverMedia({ ad }: { ad: any }) {
     >
       {media.kind === 'video' && media.url ? (
         <video
-          className="aspect-video w-full bg-black object-cover"
+          className="h-full w-full max-h-[62vh] bg-black object-contain"
           src={media.url}
           poster={media.posterUrl || fallbackImage}
+          autoPlay
           controls
           playsInline
-          preload="metadata"
+          preload="auto"
+          ref={(el) => {
+            if (!el) return;
+            void el.play().catch(() => {
+              el.muted = true;
+              void el.play().catch(() => undefined);
+            });
+          }}
         />
       ) : (
         <img
