@@ -6,7 +6,7 @@ import type {
   GroupLinkCaptainDefault, GroupLinkRewardRow, GroupLinkRewardsResponse, ZoneHourRateTables, ZoneProfileRef,
 } from '../types';
 
-type Db = typeof supabaseAdmin;
+export type Db = typeof supabaseAdmin;
 const NO_STORE = { 'Cache-Control': 'no-store, private' } as const;
 const PAGE = 1000;
 const MAX_PAGES = 50;
@@ -33,7 +33,7 @@ async function authorize(req: Request) {
   return null;
 }
 
-async function fetchPaged<T>(build: (from: number, to: number) => PromiseLike<{ data: unknown; error: { code?: unknown } | null }>): Promise<T[]> {
+export async function fetchPaged<T>(build: (from: number, to: number) => PromiseLike<{ data: unknown; error: { code?: unknown } | null }>): Promise<T[]> {
   const rows: T[] = [];
   for (let page = 0; page < MAX_PAGES; page += 1) {
     const { data, error } = await build(page * PAGE, page * PAGE + PAGE - 1);
@@ -76,7 +76,7 @@ async function fetchZoneTables(db: Db): Promise<ZoneHourRateTables> {
 }
 
 /** Sums radar_minute_consumption minutes per captain inside each captain's [joined_at, disabled_at) window. */
-async function sumConsumedMinutes(db: Db, windows: Map<string, { from: number; until: number }>): Promise<Map<string, number>> {
+export async function sumConsumedMinutes(db: Db, windows: Map<string, { from: number; until: number }>): Promise<Map<string, number>> {
   const totals = new Map<string, number>();
   const ids = Array.from(windows.keys());
   for (let i = 0; i < ids.length; i += ID_CHUNK) {

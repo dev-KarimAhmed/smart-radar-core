@@ -5009,7 +5009,22 @@
     "leavingProgress": "Leaving...",
     "leaveConfirmHint": "You will unlink immediately while your account, rank, and favorites remain unchanged.",
     "leftSuccess": "You have left the group. All your account rights and records remain intact.",
-    "leaveError": "Could not leave right now. Please try again."
+    "leaveError": "Could not leave right now. Please try again.",
+    "myGroupTitle": "My group log",
+    "myGroupSubtitle": "Group links the admin created for you, and the activity of captains and riders who joined through you.",
+    "myGroupStatusActive": "Active",
+    "myGroupStatusDisabled": "Disabled",
+    "myGroupLinkLabel": "Special link:",
+    "myGroupCaptains": "Link captains",
+    "myGroupRiders": "Link riders",
+    "myGroupActiveOps": "Trip-active: {count}",
+    "myGroupCaptainsMinutes": "Referred captains' minutes",
+    "myGroupCaptainsMinutesSub": "Used by {count} captains while available",
+    "myGroupTrips": "qualified trips",
+    "myGroupTotalJoined": "Total joined: {count}",
+    "myGroupCopyLink": "Copy link",
+    "myGroupCopied": "Copied",
+    "myGroupDisabledNote": "The admin disabled this link"
   },
   "cqm": {
     "captainHeader": {

@@ -8,12 +8,17 @@ import {
   Users,
   Award,
   Layers,
+  MessageSquare,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useNotifications } from '@/shared/hooks/use-notifications';
 import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
-export type HistoryCategoryKey = 'all' | 'financial' | 'legal' | 'activity' | 'customers' | 'ranks';
+export type HistoryCategoryKey = 'all' | 'financial' | 'legal' | 'activity' | 'customers' | 'mygroup' | 'ranks';
+
+const styles = {
+  gridCaptainWithGroup: 'grid-cols-2 sm:grid-cols-4 md:grid-cols-7',
+} as const;
 
 interface CategoryTabItem {
   key: HistoryCategoryKey;
@@ -66,6 +71,14 @@ export const HISTORY_CATEGORIES: CategoryTabItem[] = [
     activeClass: 'bg-blue-500/20 border-blue-500/40 text-blue-300 shadow-md shadow-blue-500/10',
   },
   {
+    key: 'mygroup',
+    labelAr: 'سجل مجموعتي',
+    labelEn: 'My Group',
+    icon: MessageSquare,
+    color: 'text-teal-400',
+    activeClass: 'bg-teal-500/20 border-teal-500/40 text-teal-300 shadow-md shadow-teal-500/10',
+  },
+  {
     key: 'ranks',
     labelAr: 'سجل الرتب والنقاط',
     labelEn: 'Ranks & Points',
@@ -82,6 +95,8 @@ export interface HistoryFilterBarProps {
   isArabic: boolean;
   activityUnreadCount?: number;
   hasActivityUnread?: boolean;
+  /** Captains only: show "سجل مجموعتي" when the admin created a group link for them. */
+  showMyGroup?: boolean;
 }
 
 export function HistoryFilterBar({
@@ -91,14 +106,15 @@ export function HistoryFilterBar({
   isArabic,
   activityUnreadCount,
   hasActivityUnread,
+  showMyGroup = false,
 }: HistoryFilterBarProps) {
   const { tripUnreadCount, hasTripUnread, legalUnreadCount, hasLegalUnread } = useNotifications();
   const count = activityUnreadCount ?? tripUnreadCount;
   const hasUnread = hasActivityUnread ?? hasTripUnread;
 
   const categories = isPassenger
-    ? HISTORY_CATEGORIES.filter((cat) => cat.key !== 'financial' && cat.key !== 'ranks')
-    : HISTORY_CATEGORIES;
+    ? HISTORY_CATEGORIES.filter((cat) => cat.key !== 'financial' && cat.key !== 'ranks' && cat.key !== 'mygroup')
+    : HISTORY_CATEGORIES.filter((cat) => cat.key !== 'mygroup' || showMyGroup);
 
   return (
     <div className="w-full space-y-2">
@@ -113,7 +129,9 @@ export function HistoryFilterBar({
           'grid gap-2 w-full select-none',
           isPassenger
             ? 'grid-cols-2 sm:grid-cols-4'
-            : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-6'
+            : showMyGroup
+              ? styles.gridCaptainWithGroup
+              : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-6'
         )}
       >
         {categories.map((cat) => {

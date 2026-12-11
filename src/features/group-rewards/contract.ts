@@ -5,6 +5,8 @@ export type {
   GroupLinkRewardCurrency,
   GroupLinkRewardRow,
   GroupLinkRewardsResponse,
+  MyGroupLinkItem,
+  MyGroupLinksResponse,
   SetGroupLinkRewardRatePayload,
 } from './types';
 export {

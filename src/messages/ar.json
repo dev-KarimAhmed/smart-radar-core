@@ -5009,7 +5009,22 @@
     "leavingProgress": "جاري المغادرة...",
     "leaveConfirmHint": "ستنفصل فوراً عن المجموعة مع بقاء حسابك ورتبتك ومفضلتك دون أي تغيير.",
     "leftSuccess": "تمت مغادرة المجموعة بنجاح مع بقاء جميع حقوقك ومكتسباتك كما هي.",
-    "leaveError": "تعذر إتمام المغادرة الآن، يرجى المحاولة لاحقاً."
+    "leaveError": "تعذر إتمام المغادرة الآن، يرجى المحاولة لاحقاً.",
+    "myGroupTitle": "سجل مجموعتي",
+    "myGroupSubtitle": "روابط المجموعات اللي الإدارة عملتها لك، ونشاط الكباتن والركاب اللي دخلوا من خلالك.",
+    "myGroupStatusActive": "مفعّل",
+    "myGroupStatusDisabled": "معطّل",
+    "myGroupLinkLabel": "الرابط المميز:",
+    "myGroupCaptains": "كباتن الرابط",
+    "myGroupRiders": "ركاب الرابط",
+    "myGroupActiveOps": "نشط بالرحلات: {count}",
+    "myGroupCaptainsMinutes": "دقائق الكباتن المحالين",
+    "myGroupCaptainsMinutesSub": "استهلكها {count} كابتن وهم متاحين",
+    "myGroupTrips": "رحلة مكتملة مؤهلة",
+    "myGroupTotalJoined": "إجمالي المنضمين: {count}",
+    "myGroupCopyLink": "نسخ الرابط",
+    "myGroupCopied": "تم النسخ",
+    "myGroupDisabledNote": "الإدارة عطّلت هذا الرابط"
   },
   "cqm": {
     "captainHeader": {

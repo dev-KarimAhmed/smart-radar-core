@@ -48,3 +48,28 @@ export interface ZoneProfileRef {
   governorate_id?: number | null;
   country_id?: number | null;
 }
+
+/** What a captain sees in "My group log" for a link the admin created for them. Intentionally has no rate/price fields. */
+export interface MyGroupLinkItem {
+  id: string;
+  groupName: string;
+  groupCode: string;
+  status: 'ACTIVE' | 'INACTIVE';
+  governorateName: string;
+  districtName: string;
+  captainsCount: number;
+  ridersCount: number;
+  activeCaptainsCount: number;
+  activeRidersCount: number;
+  totalJoinedCount: number;
+  qualifiedTripsCount: number;
+  consumedMinutes: number;
+  contributingCaptains: number;
+  createdAt: string;
+}
+
+export interface MyGroupLinksResponse {
+  success: boolean;
+  links: MyGroupLinkItem[];
+  error?: string;
+}
