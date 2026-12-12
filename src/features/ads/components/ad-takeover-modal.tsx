@@ -1,8 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { MessageCircle, Phone, ShieldCheck, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, ShieldCheck, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getAdDescription, getAdImage, getAdTitle } from '../services/ad-card-helpers';
 import { getAdMedia, PLACEHOLDER_BANNER_URL } from '../services/ad-media-helpers';
@@ -43,6 +43,11 @@ export function AdTakeoverModal({
   direction,
   language,
 }: AdTakeoverModalProps) {
+  const [showDetails, setShowDetails] = useState(false);
+  useEffect(() => {
+    setShowDetails(false);
+  }, [takeoverAd?.id]);
+
   const adTitle = getAdTitle(takeoverAd, copy.nearbyBadge, language);
   const adDescription = getAdDescription(takeoverAd, copy.emptyDescription, language);
   const badge = getBadgeText(takeoverAd, copy, language);
@@ -94,31 +99,29 @@ export function AdTakeoverModal({
           <h3 className="mt-2 text-xl font-black leading-tight text-white">
             {adTitle}
           </h3>
-          <p className="pt-1 text-xs leading-relaxed text-gray-300">
-            {adDescription}
-          </p>
+          {showDetails && (
+            <p className="pt-1 text-xs leading-relaxed text-gray-300">
+              {adDescription}
+            </p>
+          )}
         </div>
 
         <div className="mt-1.5 flex flex-col gap-3">
-          <a
-            href={`https://wa.me/${takeoverAd.whatsapp || takeoverAd.advertiserData?.whatsapp || '962798888888'}?text=${encodeURIComponent(copy.whatsappMessage(adTitle))}`}
-            target="_blank"
-            rel="noreferrer"
-            onClick={(event) => event.stopPropagation()}
-            className="flex w-full items-center justify-center gap-2.5 rounded-2xl border border-[#00cc66]/50 bg-[#00cc66] p-3.5 text-xs font-black text-white shadow-[0_4px_15px_rgba(0,204,102,0.25)] transition hover:bg-[#00e271]"
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              setShowDetails((prev) => !prev);
+            }}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-[#14B8A6]/45 bg-[#14B8A6] p-3.5 text-xs font-black text-[#041315] shadow-[0_4px_15px_rgba(20,184,166,0.28)] transition hover:bg-[#2DD4BF] cursor-pointer"
           >
-            <MessageCircle className="h-4 w-4 text-white" />
-            {copy.whatsapp}
-          </a>
-
-          <a
-            href={`tel:${takeoverAd.phone || takeoverAd.advertiserData?.phone || '0798888888'}`}
-            onClick={(event) => event.stopPropagation()}
-            className="flex w-full items-center justify-center gap-2.5 rounded-2xl border border-[#14B8A6]/35 bg-[#131C31] p-3.5 text-xs font-black text-[#14F5D5] shadow-[0_4px_10px_rgba(0,0,0,0.3)] transition hover:bg-[#14B8A6]/15"
-          >
-            <Phone className="h-4 w-4 text-[#14F5D5]" />
-            {copy.call}
-          </a>
+            <span>
+              {showDetails
+                ? language === 'en' ? 'Hide details' : 'إخفاء التفاصيل'
+                : language === 'en' ? 'View details' : 'عرض التفاصيل'}
+            </span>
+            {showDetails ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          </button>
         </div>
       </motion.div>
     </div>
@@ -129,21 +132,14 @@ function AdTakeoverMedia({ ad }: { ad: any }) {
   const media = getAdMedia(ad);
   const title = getAdTitle(ad, 'Ad media');
   const fallbackImage = getAdImage(ad) || PLACEHOLDER_BANNER_URL;
-  const isCaptainSectorAd = Boolean(
-    ad?.isCaptainSectorAd ||
-    ad?.isRiderSectorAd ||
-    ad?.adType === 'CAPTAIN_PROFESSIONAL' ||
-    (typeof ad?.id === 'string' && (ad.id.startsWith('captain-sector-ad-') || ad.id.startsWith('rider-sector-ad-')))
-  );
 
   return (
     <div
-      className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#07101F] shadow-[0_18px_40px_rgba(0,0,0,0.35)] flex items-center justify-center p-0 mx-auto w-full max-w-[min(420px,100%)] max-h-[62vh]"
-      style={isCaptainSectorAd ? { aspectRatio: '904 / 1280' } : undefined}
+      className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#07101F] shadow-[0_18px_40px_rgba(0,0,0,0.35)] flex items-center justify-center p-0 mx-auto w-full max-w-[min(420px,100%)] h-[260px] sm:h-[300px]"
     >
       {media.kind === 'video' && media.url ? (
         <video
-          className="h-full w-full max-h-[62vh] bg-black object-contain"
+          className="h-full w-full bg-transparent object-contain"
           src={media.url}
           poster={media.posterUrl || fallbackImage}
           autoPlay
@@ -160,10 +156,9 @@ function AdTakeoverMedia({ ad }: { ad: any }) {
         />
       ) : (
         <img
-          className="w-full h-full max-h-[62vh] object-contain mx-auto block bg-[#07101F]"
+          className="w-full h-full object-contain mx-auto block bg-[#07101F]"
           src={media.url || fallbackImage}
           alt={title}
-          style={isCaptainSectorAd ? { aspectRatio: '904 / 1280' } : undefined}
           onError={(event) => {
             if (ad?.fallbackImageUrl && event.currentTarget.src !== ad.fallbackImageUrl) {
               event.currentTarget.src = ad.fallbackImageUrl;

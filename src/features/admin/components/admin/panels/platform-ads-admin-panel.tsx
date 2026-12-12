@@ -7,6 +7,16 @@ import { useDashboardLanguage } from '@/hooks/use-dashboard-language';
 import { useAuth } from '@/hooks/use-auth';
 import { supabase } from '@/lib/supabase-client';
 import { AD_CAMPAIGNS_QUERY_KEY } from '@/hooks/use-ad-campaigns';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
 import { AdUploadForm } from './platform-ads/ad-upload-form';
 import { PlatformAdItemCard, type PlatformAdRow } from './platform-ads/platform-ad-item-card';
@@ -21,6 +31,7 @@ export function PlatformAdsAdminPanel() {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [editingAd, setEditingAd] = useState<PlatformAdRow | null>(null);
+  const [pendingDeleteAd, setPendingDeleteAd] = useState<PlatformAdRow | null>(null);
 
   const getHeaders = useCallback(async (): Promise<Record<string, string>> => {
     const { data } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
@@ -78,9 +89,13 @@ export function PlatformAdsAdminPanel() {
         method: 'DELETE',
         headers,
       });
-      if (res.ok) await refreshAll();
+      if (res.ok) {
+        if (editingAd?.id === id) setEditingAd(null);
+        await refreshAll();
+      }
     } finally {
       setBusyId(null);
+      setPendingDeleteAd(null);
     }
   };
 
@@ -183,12 +198,43 @@ export function PlatformAdsAdminPanel() {
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 onToggleStatus={(target) => void handleToggleStatus(target)}
-                onDelete={(id) => void handleDelete(id)}
+                onDelete={() => setPendingDeleteAd(item)}
               />
             ))}
           </div>
         )}
       </div>
+
+      <AlertDialog open={Boolean(pendingDeleteAd)} onOpenChange={(open) => { if (!open && !busyId) setPendingDeleteAd(null); }}>
+        <AlertDialogContent dir={direction} className="border-white/10 bg-[#0B1220] text-white">
+          <AlertDialogHeader>
+            <AlertDialogTitle>{isArabic ? 'تأكيد حذف الإعلان' : 'Confirm Ad Deletion'}</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-300">
+              {isArabic
+                ? `هل أنت متأكد من حذف الإعلان "${pendingDeleteAd?.title || ''}"؟ لا يمكن التراجع عن هذا الإجراء.`
+                : `Are you sure you want to delete "${pendingDeleteAd?.title || ''}"? This action cannot be undone.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="gap-2">
+            <AlertDialogCancel
+              disabled={Boolean(busyId)}
+              className="border-white/15 bg-transparent text-slate-200 hover:bg-white/10 hover:text-white cursor-pointer"
+            >
+              {isArabic ? 'إلغاء' : 'Cancel'}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={Boolean(busyId)}
+              onClick={(e) => {
+                e.preventDefault();
+                if (pendingDeleteAd) void handleDelete(pendingDeleteAd.id);
+              }}
+              className="bg-red-600 text-white hover:bg-red-500 cursor-pointer"
+            >
+              {busyId ? <Loader2 className="h-4 w-4 animate-spin" /> : (isArabic ? 'تأكيد الحذف' : 'Delete')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
