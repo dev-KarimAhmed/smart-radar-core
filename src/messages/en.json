@@ -5024,7 +5024,16 @@
     "myGroupTotalJoined": "Total joined: {count}",
     "myGroupCopyLink": "Copy link",
     "myGroupCopied": "Copied",
-    "myGroupDisabledNote": "The admin disabled this link"
+    "myGroupDisabledNote": "The admin disabled this link",
+    "myGroupUnlink": "Unlink",
+    "myGroupConfirmUnlink": "Confirm unlink",
+    "myGroupCancel": "Cancel",
+    "myGroupUnlinkHint": "Unlinking closes this link so no one new can join through it. Captains and riders who already joined keep counting for you. This cannot be undone.",
+    "myGroupUnlinkedTitle": "Unlinked",
+    "myGroupUnlinkedDesc": "You unlinked from {name}. Everyone who joined before still counts for you.",
+    "myGroupUnlinkError": "Could not unlink, please try again.",
+    "myGroupStatusUnlinked": "Unlinked",
+    "myGroupUnlinkedNote": "You unlinked: no one new can join, and everyone who joined before still counts for you"
   },
   "cqm": {
     "captainHeader": {

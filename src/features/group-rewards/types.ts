@@ -66,6 +66,8 @@ export interface MyGroupLinkItem {
   consumedMinutes: number;
   contributingCaptains: number;
   createdAt: string;
+  /** The captain unlinked themself: no new joins, existing members still count. */
+  selfUnlinked: boolean;
 }
 
 export interface MyGroupLinksResponse {

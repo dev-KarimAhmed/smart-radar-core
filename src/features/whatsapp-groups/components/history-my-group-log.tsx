@@ -1,6 +1,6 @@
 'use client';
 
-import { Ban, Car, Check, CheckCircle2, Clock, Link2, MapPin, MessageSquare, Users } from 'lucide-react';
+import { Ban, Car, Check, CheckCircle2, Clock, Link2, Loader2, MapPin, MessageSquare, Unlink, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { MyGroupLinkCardView } from '../hooks/use-my-group-links';
 
@@ -32,6 +32,11 @@ const styles = {
   statSub: 'text-[10px] text-slate-400 mt-0.5 block font-mono',
   actionsRow: 'flex items-center justify-between gap-2 flex-wrap',
   copyBtn: 'inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 h-8 text-xs text-slate-200 hover:bg-white/10 disabled:opacity-50',
+  btnGroup: 'flex items-center gap-1.5 flex-wrap',
+  unlinkBtn: 'inline-flex items-center gap-1.5 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 h-8 text-xs font-bold text-amber-200 hover:bg-amber-500/20 disabled:opacity-50',
+  unlinkConfirmBtn: 'inline-flex items-center gap-1.5 rounded-xl border border-amber-500/50 bg-amber-500/25 px-3 h-8 text-xs font-black text-amber-100 hover:bg-amber-500/35 disabled:opacity-50',
+  confirmHint: 'text-[11px] text-amber-200/90 leading-relaxed',
+  spinner: 'h-4 w-4 animate-spin',
   disabledNote: 'text-[11px] text-red-300/80 font-bold flex items-center gap-1',
 } as const;
 
@@ -52,7 +57,7 @@ export function HistoryMyGroupLog({ cards }: HistoryMyGroupLogProps) {
         </div>
       </div>
       <div className={styles.list}>
-        {cards.map(({ item, usageDuration, sharePath, isCopied, onCopyLink }) => {
+        {cards.map(({ item, usageDuration, sharePath, isCopied, onCopyLink, isConfirmingUnlink, isUnlinking, onRequestUnlink, onConfirmUnlink, onCancelUnlink }) => {
           const isActive = item.status === 'ACTIVE';
           const zone = [item.governorateName, item.districtName].filter(Boolean).join(' • ');
           return (
@@ -64,7 +69,7 @@ export function HistoryMyGroupLog({ cards }: HistoryMyGroupLogProps) {
                 </div>
                 <span className={isActive ? styles.badgeActive : styles.badgeInactive}>
                   {isActive ? <CheckCircle2 className={styles.badgeIcon} /> : <Ban className={styles.badgeIcon} />}
-                  <span>{isActive ? t('myGroupStatusActive') : t('myGroupStatusDisabled')}</span>
+                  <span>{isActive ? t('myGroupStatusActive') : item.selfUnlinked ? t('myGroupStatusUnlinked') : t('myGroupStatusDisabled')}</span>
                 </span>
               </div>
               <div className={styles.content}>
@@ -99,8 +104,25 @@ export function HistoryMyGroupLog({ cards }: HistoryMyGroupLogProps) {
                     {isCopied ? <Check className={styles.icon} /> : <Link2 className={styles.icon} />}
                     <span>{isCopied ? t('myGroupCopied') : t('myGroupCopyLink')}</span>
                   </button>
-                  {!isActive ? <span className={styles.disabledNote}><Ban className={styles.badgeIcon} />{t('myGroupDisabledNote')}</span> : null}
+                  {!isActive ? (
+                    <span className={styles.disabledNote}><Ban className={styles.badgeIcon} />{item.selfUnlinked ? t('myGroupUnlinkedNote') : t('myGroupDisabledNote')}</span>
+                  ) : isConfirmingUnlink ? (
+                    <span className={styles.btnGroup}>
+                      <button type="button" disabled={isUnlinking} onClick={onConfirmUnlink} className={styles.unlinkConfirmBtn}>
+                        <Unlink className={styles.icon} /><span>{t('myGroupConfirmUnlink')}</span>
+                      </button>
+                      <button type="button" disabled={isUnlinking} onClick={onCancelUnlink} className={styles.copyBtn}>
+                        <span>{t('myGroupCancel')}</span>
+                      </button>
+                    </span>
+                  ) : (
+                    <button type="button" disabled={isUnlinking} onClick={onRequestUnlink} className={styles.unlinkBtn}>
+                      {isUnlinking ? <Loader2 className={styles.spinner} /> : <Unlink className={styles.icon} />}
+                      <span>{t('myGroupUnlink')}</span>
+                    </button>
+                  )}
                 </div>
+                {isConfirmingUnlink ? <p className={styles.confirmHint}>{t('myGroupUnlinkHint')}</p> : null}
               </div>
             </div>
           );

@@ -13,7 +13,7 @@ const MAX_PAGES = 50;
 const ID_CHUNK = 150;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-interface LinkRow { id: string; leader_captain_id: string; reward_hour_rate?: number | string | null; disabled_at?: string | null }
+interface LinkRow { id: string; leader_captain_id: string; reward_hour_rate?: number | string | null; disabled_at?: string | null; owner_unlinked_at?: string | null }
 interface MemberRow { group_id: string; user_id: string; user_role: string | null; joined_at: string | null }
 interface ProfileRow extends ZoneProfileRef { id: string }
 
@@ -48,7 +48,7 @@ export async function fetchPaged<T>(build: (from: number, to: number) => Promise
 async function fetchLinks(db: Db): Promise<{ rows: LinkRow[]; schemaReady: boolean }> {
   try {
     const rows = await fetchPaged<LinkRow>((from, to) => db.from('whatsapp_group_links')
-      .select('id, leader_captain_id, reward_hour_rate, disabled_at').order('id', { ascending: true }).range(from, to));
+      .select('id, leader_captain_id, reward_hour_rate, disabled_at, owner_unlinked_at').order('id', { ascending: true }).range(from, to));
     return { rows, schemaReady: true };
   } catch (err: unknown) {
     if (!isMissingColumn(err as { code?: unknown })) throw err;
@@ -117,7 +117,9 @@ export async function handleGetGroupLinkRewards(req: Request, db: Db = supabaseA
       const link = linkById.get(m.group_id);
       const role = String(m.user_role || '').toUpperCase();
       if (!link || m.user_id === link.leader_captain_id || (role !== 'CAPTAIN' && role !== 'DRIVER')) continue;
-      const until = link.disabled_at ? Date.parse(link.disabled_at) : Number.POSITIVE_INFINITY;
+      // Members who joined before the leader unlinked keep counting; an admin disable stops the count.
+      const capAt = link.owner_unlinked_at ? null : link.disabled_at;
+      const until = capAt ? Date.parse(capAt) : Number.POSITIVE_INFINITY;
       windows.set(m.user_id, { from: Date.parse(m.joined_at || '') || 0, until: Number.isFinite(until) ? until : Number.POSITIVE_INFINITY });
       captainGroup.set(m.user_id, m.group_id);
     }

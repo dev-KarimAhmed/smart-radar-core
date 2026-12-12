@@ -5024,7 +5024,16 @@
     "myGroupTotalJoined": "إجمالي المنضمين: {count}",
     "myGroupCopyLink": "نسخ الرابط",
     "myGroupCopied": "تم النسخ",
-    "myGroupDisabledNote": "الإدارة عطّلت هذا الرابط"
+    "myGroupDisabledNote": "الإدارة عطّلت هذا الرابط",
+    "myGroupUnlink": "فك الارتباط",
+    "myGroupConfirmUnlink": "تأكيد فك الارتباط",
+    "myGroupCancel": "إلغاء",
+    "myGroupUnlinkHint": "لو فكّيت الارتباط، الرابط هيتقفل ومحدش جديد هيقدر يدخل منه. الكباتن والركاب اللي دخلوا قبل كده هيفضلوا محسوبين لك عادي. الخطوة دي مش بترجع.",
+    "myGroupUnlinkedTitle": "تم فك الارتباط",
+    "myGroupUnlinkedDesc": "تم فك ارتباطك برابط {name}. اللي دخلوا قبل كده لسه محسوبين لك.",
+    "myGroupUnlinkError": "تعذر فك الارتباط، حاول تاني.",
+    "myGroupStatusUnlinked": "تم فك الارتباط",
+    "myGroupUnlinkedNote": "فكّيت ارتباطك: محدش جديد يقدر يدخل، واللي دخلوا قبل كده لسه محسوبين لك"
   },
   "cqm": {
     "captainHeader": {

@@ -6,7 +6,7 @@ import type { MyGroupLinkItem, MyGroupLinksResponse } from '../types';
 
 const NO_STORE = { 'Cache-Control': 'no-store, private' } as const;
 
-interface LinkRow { id: string; group_code: string; group_name: string; status: string; created_at: string; disabled_at?: string | null }
+interface LinkRow { id: string; group_code: string; group_name: string; status: string; created_at: string; disabled_at?: string | null; owner_unlinked_at?: string | null }
 
 /**
  * "My group log": the group links an admin created for the calling captain, with the same
@@ -20,8 +20,8 @@ export async function handleGetMyGroupLinks(req: Request, db: Db = supabaseAdmin
 
   try {
     const linksRes = await db.from('whatsapp_group_links')
-      .select('id, group_code, group_name, status, created_at, disabled_at')
-      .eq('leader_captain_id', caller.id).is('owner_unlinked_at', null).order('created_at', { ascending: false });
+      .select('id, group_code, group_name, status, created_at, disabled_at, owner_unlinked_at')
+      .eq('leader_captain_id', caller.id).order('created_at', { ascending: false });
     if (linksRes.error) throw linksRes.error;
     const links = (linksRes.data || []) as LinkRow[];
     if (links.length === 0) return NextResponse.json(empty, { headers: NO_STORE });
@@ -58,7 +58,9 @@ export async function handleGetMyGroupLinks(req: Request, db: Db = supabaseAdmin
       const b = bucket(m.group_id);
       if (role === 'CAPTAIN' || role === 'DRIVER') b.captains += 1; else if (role === 'RIDER') b.riders += 1;
       if ((role === 'CAPTAIN' || role === 'DRIVER') && m.user_id !== caller.id) {
-        const disabledAt = linkById.get(m.group_id)?.disabled_at;
+        // Captains who joined before the leader unlinked keep counting; an admin disable stops the count.
+        const link = linkById.get(m.group_id);
+        const disabledAt = link?.owner_unlinked_at ? null : link?.disabled_at;
         const until = disabledAt ? Date.parse(disabledAt) : Number.POSITIVE_INFINITY;
         windows.set(m.user_id, { from: Date.parse(m.joined_at || '') || 0, until: Number.isFinite(until) ? until : Number.POSITIVE_INFINITY });
         captainGroup.set(m.user_id, m.group_id);
@@ -85,11 +87,46 @@ export async function handleGetMyGroupLinks(req: Request, db: Db = supabaseAdmin
         activeCaptainsCount: b.activeCaptains.size, activeRidersCount: b.activeRiders.size,
         totalJoinedCount: b.captains + b.riders, qualifiedTripsCount: tripsCount.get(l.id) || 0,
         consumedMinutes: Math.floor(b.minutes), contributingCaptains: b.contributing, createdAt: l.created_at,
+        selfUnlinked: Boolean(l.owner_unlinked_at),
       };
     });
     return NextResponse.json({ success: true, links: result } satisfies MyGroupLinksResponse, { headers: NO_STORE });
   } catch (err: unknown) {
     console.error('[My Group Links] GET error:', err);
     return NextResponse.json({ success: false, error: 'Failed to load group links' }, { status: 500, headers: NO_STORE });
+  }
+}
+
+/**
+ * The captain unlinks themself from one of their own group links: the link stops accepting new
+ * joins (join RPCs require owner_unlinked_at IS NULL), while everyone who already joined stays a
+ * member and keeps counting for this captain.
+ */
+export async function handleUnlinkMyGroupLink(req: Request, db: Db = supabaseAdmin) {
+  const caller = await getVerifiedUser(req, { allowSuspended: true });
+  if (!caller) return NextResponse.json({ success: false, error: 'authentication_required' }, { status: 401, headers: NO_STORE });
+  try {
+    const body = (await req.json().catch(() => null)) as { id?: unknown; action?: unknown } | null;
+    const id = String(body?.id || '').trim();
+    if (String(body?.action || '').toUpperCase() !== 'UNLINK' || !/^[0-9a-f-]{36}$/i.test(id)) {
+      return NextResponse.json({ success: false, error: 'invalid_request' }, { status: 400, headers: NO_STORE });
+    }
+    const { data: link, error: linkErr } = await db.from('whatsapp_group_links')
+      .select('id, leader_captain_id, owner_unlinked_at').eq('id', id).maybeSingle();
+    if (linkErr) throw linkErr;
+    if (!link || link.leader_captain_id !== caller.id) {
+      return NextResponse.json({ success: false, error: 'group_not_found' }, { status: 404, headers: NO_STORE });
+    }
+    if (link.owner_unlinked_at) return NextResponse.json({ success: true, alreadyUnlinked: true }, { headers: NO_STORE });
+    const now = new Date().toISOString();
+    const { error } = await db.from('whatsapp_group_links')
+      .update({ status: 'INACTIVE', owner_unlinked_at: now, updated_at: now })
+      .eq('id', id).eq('leader_captain_id', caller.id).is('owner_unlinked_at', null);
+    if (error) throw error;
+    console.info('[My Group Links] captain_self_unlink:', { captainId: caller.id, groupId: id });
+    return NextResponse.json({ success: true, unlinkedAt: now }, { headers: NO_STORE });
+  } catch (err: unknown) {
+    console.error('[My Group Links] POST unlink error:', err);
+    return NextResponse.json({ success: false, error: 'Failed to unlink group link' }, { status: 500, headers: NO_STORE });
   }
 }
