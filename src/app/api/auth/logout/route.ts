@@ -39,6 +39,7 @@ export async function POST(req: Request) {
     }
 
     const deviceId = typeof body.deviceId === 'string' ? body.deviceId.trim() : '';
+    const releaseOnly = Boolean(body.releaseOnly);
     const adminClient = getServerSupabaseAdmin();
     const activeDeviceId =
       typeof caller.rawUser?.user_metadata?.active_device_id === 'string'
@@ -54,8 +55,10 @@ export async function POST(req: Request) {
       });
     }
 
-    // Revoke the caller's current Supabase session token server-side
-    await adminClient.auth.admin.signOut(caller.token, 'local').catch(() => {});
+    // Revoke the caller's current Supabase session token server-side unless this is a tab-close lock release
+    if (!releaseOnly) {
+      await adminClient.auth.admin.signOut(caller.token, 'local').catch(() => {});
+    }
 
     return NextResponse.json({ success: true });
   } catch (error) {

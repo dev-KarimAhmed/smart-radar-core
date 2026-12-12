@@ -6,6 +6,7 @@ import {
   getVerifiedUserResult,
   getServerSupabaseAdmin,
 } from '@/shared/server/api-auth-guard';
+import { clearActiveSession } from '@/app/api/auth/login/login-session-guard';
 
 const MAX_DEVICE_ID_LENGTH = 128;
 
@@ -75,6 +76,13 @@ export async function POST(req: Request) {
     }
 
     const tokenSessionId = caller.sessionId ?? extractJwtSessionId(caller.token);
+
+    if (Boolean(body.release)) {
+      if (!currentActiveDevice || currentActiveDevice === deviceId) {
+        await clearActiveSession({ adminClient, userId, deviceId });
+      }
+      return NextResponse.json({ active: false, released: true });
+    }
 
     // Claim lock if currently unclaimed
     if (!currentActiveDevice) {

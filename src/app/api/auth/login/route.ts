@@ -182,7 +182,7 @@ export async function POST(req: Request) {
         adminClient,
         userId: user.id,
         deviceId: incomingDeviceId,
-        force: forceTakeover,
+        force: forceTakeover || Boolean(sessionCheck.staleAbandoned),
         sessionId: newSessionId,
       });
 

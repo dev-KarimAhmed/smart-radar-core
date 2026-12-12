@@ -4,6 +4,7 @@ export interface SessionGuardResult {
   allowed: boolean;
   code?: string;
   error?: string;
+  staleAbandoned?: boolean;
 }
 
 export interface ClaimResult {
@@ -75,9 +76,9 @@ export async function verifySingleSession(params: {
   const lastSeenMs = lastSeenAt ? new Date(lastSeenAt).getTime() : 0;
   const secondsSinceLastSeen = lastSeenMs > 0 ? (Date.now() - lastSeenMs) / 1000 : 0;
 
-  // Active heartbeat is sent every 15s. If last seen was within 45s, the tab is still open and active!
-  // If last seen is older than 45s, the previous tab/device is considered inactive or closed.
-  if (lastSeenMs > 0 && secondsSinceLastSeen < 45) {
+  // Active heartbeat is sent every 15s. If last seen was within 25s, the tab is still open and active!
+  // If last seen is older than 25s, the previous tab/device is considered inactive or closed.
+  if (lastSeenMs > 0 && secondsSinceLastSeen < 25) {
     return {
       allowed: false,
       code: 'account_in_use',
@@ -85,7 +86,7 @@ export async function verifySingleSession(params: {
     };
   }
 
-  return { allowed: true };
+  return { allowed: true, staleAbandoned: true };
 }
 
 /**

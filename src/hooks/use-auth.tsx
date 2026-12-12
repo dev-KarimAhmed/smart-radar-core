@@ -16,6 +16,7 @@ import {
 } from './auth/auth-types-cache';
 import { useAuthBootstrap } from './auth/use-auth-bootstrap';
 import { useSessionTakeover, useProfileLanguageSync } from './auth/use-session-takeover';
+import { useTabCloseRelease } from './auth/use-tab-close-release';
 
 export { purgeTransientFrontendCache } from './auth/auth-types-cache';
 
@@ -81,6 +82,7 @@ function AuthContent({ children }: { children: ReactNode }) {
 
   // 3. Multi-device takeover broadcast & preferred language profile sync
   useSessionTakeover(user, forceKickoutRef, toast);
+  useTabCloseRelease(user?.uid);
   useProfileLanguageSync(user);
 
   const loginAsMockUser = useCallback((mockUser: SovereignUser) => {
