@@ -7,10 +7,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useDashboardLanguage } from '@/hooks/use-dashboard-language';
 import { useAdminWhatsAppGroups } from '@/features/admin/hooks/use-admin-whatsapp-groups';
+import { useAdminGroupLinkRewards } from '@/features/admin/hooks/use-admin-group-link-rewards';
+import type { CreatedGroupLinkInfo } from '@/features/admin/hooks/use-admin-whatsapp-group-create';
 import type { AdminWhatsAppGroupLinkItem, WhatsAppGroupActivityFilter, WhatsAppGroupZoneSortMode } from '@/features/whatsapp-groups/contract';
 import { cn } from '@/lib/utils';
 import { WhatsappGroupCard } from './whatsapp-group-card';
 import { WhatsappGroupCreateModal } from './whatsapp-group-create-modal';
+import { GroupLinkRewardCalculator } from './group-link-reward-calculator';
 
 const styles = {
   rootRtl: 'space-y-6 font-sans text-right',
@@ -68,14 +71,19 @@ export function WhatsappGroupsPanel() {
     filteredCards, governorateOptions, districtOptions,
     totalQualifiedFormatted, totalMonthQualifiedFormatted, overallQualifiedFormatted, loading, searchTerm, statusFilter,
     governorateFilter, districtFilter, activityFilter, sortMode,
-    copiedId, togglingId, pendingDeactivateId, unlinkingId, pendingUnlinkId, modalOpen,
+    copiedId, togglingId, pendingDeactivateId, modalOpen,
     setSearchTerm, setGovernorateFilter, setDistrictFilter, setActivityFilter, setSortMode,
-    setModalOpen, openModal, filterAll, filterActive, filterInactive, resetZoneFilters, cancelDeactivate, cancelUnlink,
-    loadData, handleGroupCreated, handleCopy, handleToggleStatus, handleUnlinkOwner,
+    setModalOpen, openModal, filterAll, filterActive, filterInactive, resetZoneFilters, cancelDeactivate,
+    loadData, handleGroupCreated, handleCopy, handleToggleStatus,
   } = useAdminWhatsAppGroups();
+  const rewards = useAdminGroupLinkRewards(isArabic);
 
   const onToggleItem = (item: AdminWhatsAppGroupLinkItem) => { void handleToggleStatus(item); };
-  const onUnlinkItem = (item: AdminWhatsAppGroupLinkItem) => { void handleUnlinkOwner(item); };
+  const onRefresh = () => { void loadData(); void rewards.reload(); };
+  const onCreatedLink = async (created: CreatedGroupLinkInfo) => {
+    await handleGroupCreated();
+    await rewards.saveRateForNewLink(created.groupId || '', created.groupId ? created.hourRate : null);
+  };
 
   return (
     <div className={isArabic ? styles.rootRtl : styles.rootLtr} dir={direction}>
@@ -88,7 +96,7 @@ export function WhatsappGroupsPanel() {
           <p className={styles.headerSubtitle}>{t('subtitle')}</p>
         </div>
         <div className={styles.headerActions}>
-          <Button variant="outline" onClick={loadData} disabled={loading} className={styles.refreshBtn}>
+          <Button variant="outline" onClick={onRefresh} disabled={loading} className={styles.refreshBtn}>
             <RefreshCw className={cn(styles.btnIcon, loading ? styles.spinner : undefined)} />
             <span>{t('refresh')}</span>
           </Button>
@@ -212,22 +220,25 @@ export function WhatsappGroupsPanel() {
         </div>
       ) : (
         <div className={styles.listGrid}>
-          {filteredCards.map(({ item, formattedDuration, formattedMonthDuration, sharePath }) => (
-            <WhatsappGroupCard
-              key={item.id} item={item} formattedDuration={formattedDuration} formattedMonthDuration={formattedMonthDuration}
-              sharePath={sharePath} copiedKey={copiedId} isToggling={togglingId === item.id}
-              isConfirmingDeactivate={pendingDeactivateId === item.id} isUnlinking={unlinkingId === item.id}
-              isConfirmingUnlink={pendingUnlinkId === item.id} onCopy={handleCopy} onToggleStatus={onToggleItem}
-              onCancelDeactivate={cancelDeactivate} onUnlinkOwner={onUnlinkItem} onCancelUnlink={cancelUnlink}
-            />
-          ))}
+          {filteredCards.map(({ item, sharePath }) => {
+            const rewardView = rewards.getCardView(item.id);
+            return (
+              <WhatsappGroupCard
+                key={item.id} item={item} usageDuration={rewardView.usageDuration} usageCaptainsCount={rewardView.contributingCaptains}
+                sharePath={sharePath} copiedKey={copiedId} isToggling={togglingId === item.id}
+                isConfirmingDeactivate={pendingDeactivateId === item.id} onCopy={handleCopy} onToggleStatus={onToggleItem}
+                onCancelDeactivate={cancelDeactivate} rewardSlot={<GroupLinkRewardCalculator view={rewardView} />}
+              />
+            );
+          })}
         </div>
       )}
 
       <WhatsappGroupCreateModal
         open={modalOpen} direction={direction === 'ltr' ? 'ltr' : 'rtl'} captains={captains}
         leaderGroupCounts={leaderGroupCounts} governorateOptions={governorateOptions} districtOptions={districtOptions}
-        onOpenChange={setModalOpen} onCreated={handleGroupCreated}
+        getDefaultRate={rewards.getCaptainDefaultInfo} parseRate={rewards.parseRate}
+        onOpenChange={setModalOpen} onCreated={onCreatedLink}
       />
     </div>
   );

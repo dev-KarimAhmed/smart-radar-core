@@ -12,7 +12,7 @@ import {
 import { AdminWhatsAppGroupsApiError, defaultAdminWhatsAppGroupsGateway, type AdminWhatsAppGroupsGateway } from '@/features/admin/lib/whatsapp-groups-admin-api';
 
 export interface UseAdminWhatsAppGroupsDeps {
-  gateway?: Pick<AdminWhatsAppGroupsGateway, 'fetchGroups' | 'toggleStatus'> & Partial<Pick<AdminWhatsAppGroupsGateway, 'unlinkOwner'>>;
+  gateway?: Pick<AdminWhatsAppGroupsGateway, 'fetchGroups' | 'toggleStatus'>;
   copyText?: (text: string) => Promise<void>;
 }
 const defaultCopyText = (text: string): Promise<void> =>
@@ -28,13 +28,14 @@ export interface UseAdminWhatsAppGroupsResult {
   totalQualifiedFormatted: string; totalMonthQualifiedFormatted: string; overallQualifiedFormatted: string;
   loading: boolean; searchTerm: string; statusFilter: 'ALL' | WhatsAppGroupLinkStatus;
   governorateFilter: string; districtFilter: string; activityFilter: WhatsAppGroupActivityFilter; sortMode: WhatsAppGroupZoneSortMode;
-  copiedId: string | null; togglingId: string | null; pendingDeactivateId: string | null; unlinkingId: string | null; pendingUnlinkId: string | null; modalOpen: boolean;
+  copiedId: string | null; togglingId: string | null; pendingDeactivateId: string | null; modalOpen: boolean;
   setSearchTerm: (value: string) => void; setGovernorateFilter: (value: string) => void; setDistrictFilter: (value: string) => void;
   setActivityFilter: (value: WhatsAppGroupActivityFilter) => void; setSortMode: (value: WhatsAppGroupZoneSortMode) => void;
   setModalOpen: (open: boolean) => void; openModal: () => void; filterAll: () => void; filterActive: () => void; filterInactive: () => void;
-  resetZoneFilters: () => void; cancelDeactivate: () => void; cancelUnlink: () => void; loadData: () => Promise<void>; handleGroupCreated: () => Promise<void>;
+  resetZoneFilters: () => void; cancelDeactivate: () => void; loadData: () => Promise<void>; handleGroupCreated: () => Promise<void>;
   handleCopy: (value: string, key: string, mode: 'link' | 'code') => Promise<void>;
-  handleToggleStatus: (item: AdminWhatsAppGroupLinkItem) => Promise<void>; handleUnlinkOwner: (item: AdminWhatsAppGroupLinkItem) => Promise<void>;
+  /** Disables a link permanently (two-step confirm). A disabled link can never be re-enabled. */
+  handleToggleStatus: (item: AdminWhatsAppGroupLinkItem) => Promise<void>;
 }
 
 function resolveErrorMessage(err: unknown, fallback: string): string {
@@ -63,21 +64,18 @@ export function useAdminWhatsAppGroups(deps?: UseAdminWhatsAppGroupsDeps): UseAd
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [pendingDeactivateId, setPendingDeactivateId] = useState<string | null>(null);
-  const [unlinkingId, setUnlinkingId] = useState<string | null>(null);
-  const [pendingUnlinkId, setPendingUnlinkId] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
 
   const isMountedRef = useRef(true);
   const loadRequestIdRef = useRef(0);
   const togglingRef = useRef(false);
-  const unlinkingRef = useRef(false);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false; loadRequestIdRef.current += 1;
-      togglingRef.current = false; unlinkingRef.current = false;
+      togglingRef.current = false;
       if (copyTimerRef.current) { clearTimeout(copyTimerRef.current); copyTimerRef.current = null; }
     };
   }, []);
@@ -167,12 +165,10 @@ export function useAdminWhatsAppGroups(deps?: UseAdminWhatsAppGroupsDeps): UseAd
   const handleToggleStatus = useCallback(
     async (item: AdminWhatsAppGroupLinkItem) => {
       if (togglingRef.current) return;
-      if (unlinkingRef.current || item.ownerUnlinkedAt) return;
-      if (item.status === 'ACTIVE' && pendingDeactivateId !== item.id) {
-        setPendingUnlinkId(null); setPendingDeactivateId(item.id); return;
-      }
+      if (item.status !== 'ACTIVE') return;
+      if (pendingDeactivateId !== item.id) { setPendingDeactivateId(item.id); return; }
       togglingRef.current = true; setPendingDeactivateId(null);
-      const nextStatus: WhatsAppGroupLinkStatus = item.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+      const nextStatus: WhatsAppGroupLinkStatus = 'INACTIVE';
       setTogglingId(item.id);
       try {
         await gateway.toggleStatus({ id: item.id, status: nextStatus }, t('errorTitle'));
@@ -182,7 +178,7 @@ export function useAdminWhatsAppGroups(deps?: UseAdminWhatsAppGroupsDeps): UseAd
       } catch (err: unknown) {
         if (!isMountedRef.current) return;
         const code = err instanceof AdminWhatsAppGroupsApiError ? err.errorCode : undefined;
-        const desc = code === 'OWNER_UNLINKED' ? t('errOwnerUnlinked') : code === 'CAPTAIN_INELIGIBLE' ? t('errCaptainIneligible') : code === 'GROUP_NOT_FOUND' ? t('errGroupNotFound') : code === 'SCHEMA_NOT_READY' ? t('schemaNotReadyTitle') : resolveErrorMessage(err, t('errorTitle'));
+        const desc = code === 'OWNER_UNLINKED' || code === 'LINK_DISABLED_PERMANENTLY' ? t('errDisabledPermanently') : code === 'CAPTAIN_INELIGIBLE' ? t('errCaptainIneligible') : code === 'GROUP_NOT_FOUND' ? t('errGroupNotFound') : code === 'SCHEMA_NOT_READY' ? t('schemaNotReadyTitle') : resolveErrorMessage(err, t('errorTitle'));
         toast({ variant: 'destructive', title: t('errorTitle'), description: desc });
       } finally {
         togglingRef.current = false;
@@ -192,43 +188,16 @@ export function useAdminWhatsAppGroups(deps?: UseAdminWhatsAppGroupsDeps): UseAd
     [gateway, loadData, pendingDeactivateId, t, toast],
   );
 
-  const handleUnlinkOwner = useCallback(
-    async (item: AdminWhatsAppGroupLinkItem) => {
-      if (unlinkingRef.current || togglingRef.current || item.ownerUnlinkedAt) return;
-      if (pendingUnlinkId !== item.id) {
-        setPendingDeactivateId(null); setPendingUnlinkId(item.id); return;
-      }
-      const unlinkFn = gateway.unlinkOwner ?? defaultAdminWhatsAppGroupsGateway.unlinkOwner;
-      unlinkingRef.current = true; setPendingUnlinkId(null); setUnlinkingId(item.id);
-      try {
-        const res = await unlinkFn({ id: item.id, action: 'UNLINK_OWNER' }, t('errorTitle'));
-        if (!isMountedRef.current) return;
-        toast({ title: t('ownerUnlinkedTitle'), description: t('ownerUnlinkedDesc', { count: res.releasedMembersCount ?? 0 }) });
-        await loadData();
-      } catch (err: unknown) {
-        if (!isMountedRef.current) return;
-        const code = err instanceof AdminWhatsAppGroupsApiError ? err.errorCode : undefined;
-        const desc = code === 'ALREADY_UNLINKED' || code === 'OWNER_UNLINKED' ? t('errOwnerUnlinked') : code === 'GROUP_NOT_FOUND' ? t('errGroupNotFound') : code === 'SCHEMA_NOT_READY' ? t('schemaNotReadyTitle') : resolveErrorMessage(err, t('errorTitle'));
-        toast({ variant: 'destructive', title: t('errorTitle'), description: desc });
-      } finally {
-        unlinkingRef.current = false;
-        if (isMountedRef.current) setUnlinkingId(null);
-      }
-    },
-    [gateway, loadData, pendingUnlinkId, t, toast],
-  );
-
-  const setGovernorateFilter = useCallback((value: string) => { setGovernorateFilterState(value); setDistrictFilter('ALL'); setPendingDeactivateId(null); setPendingUnlinkId(null); }, []);
+  const setGovernorateFilter = useCallback((value: string) => { setGovernorateFilterState(value); setDistrictFilter('ALL'); setPendingDeactivateId(null); }, []);
   const openModal = useCallback(() => setModalOpen(true), []);
-  const filterAll = useCallback(() => { setStatusFilter('ALL'); setPendingDeactivateId(null); setPendingUnlinkId(null); }, []);
-  const filterActive = useCallback(() => { setStatusFilter('ACTIVE'); setPendingDeactivateId(null); setPendingUnlinkId(null); }, []);
-  const filterInactive = useCallback(() => { setStatusFilter('INACTIVE'); setPendingDeactivateId(null); setPendingUnlinkId(null); }, []);
+  const filterAll = useCallback(() => { setStatusFilter('ALL'); setPendingDeactivateId(null); }, []);
+  const filterActive = useCallback(() => { setStatusFilter('ACTIVE'); setPendingDeactivateId(null); }, []);
+  const filterInactive = useCallback(() => { setStatusFilter('INACTIVE'); setPendingDeactivateId(null); }, []);
   const cancelDeactivate = useCallback(() => setPendingDeactivateId(null), []);
-  const cancelUnlink = useCallback(() => setPendingUnlinkId(null), []);
   const resetZoneFilters = useCallback(() => {
     setSearchTerm(''); setStatusFilter('ALL'); setGovernorateFilterState('ALL');
     setDistrictFilter('ALL'); setActivityFilter('ALL'); setSortMode('least_captain_ops');
-    setPendingDeactivateId(null); setPendingUnlinkId(null);
+    setPendingDeactivateId(null);
   }, []);
   const handleGroupCreated = useCallback(async () => {
     if (hasActiveFilters) resetZoneFilters();
@@ -240,9 +209,9 @@ export function useAdminWhatsAppGroups(deps?: UseAdminWhatsAppGroupsDeps): UseAd
     captains, leaderGroupCounts, summary, totalGroupsOverall, activeGroupsOverall, totalMembersOverall, displayActiveCaptains, displayActiveRiders, hasActiveFilters, canResetFilters, schemaReady, monthlySchemaReady,
     filteredCards, governorateOptions, districtOptions, totalQualifiedFormatted, totalMonthQualifiedFormatted, overallQualifiedFormatted, loading,
     searchTerm, statusFilter, governorateFilter, districtFilter, activityFilter, sortMode,
-    copiedId, togglingId, pendingDeactivateId, unlinkingId, pendingUnlinkId, modalOpen,
+    copiedId, togglingId, pendingDeactivateId, modalOpen,
     setSearchTerm, setGovernorateFilter, setDistrictFilter, setActivityFilter, setSortMode, setModalOpen,
-    openModal, filterAll, filterActive, filterInactive, resetZoneFilters, cancelDeactivate, cancelUnlink,
-    loadData, handleGroupCreated, handleCopy, handleToggleStatus, handleUnlinkOwner,
+    openModal, filterAll, filterActive, filterInactive, resetZoneFilters, cancelDeactivate,
+    loadData, handleGroupCreated, handleCopy, handleToggleStatus,
   };
 }

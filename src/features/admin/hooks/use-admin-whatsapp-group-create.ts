@@ -20,13 +20,26 @@ export interface CreateModalCaptainOption extends AdminCaptainLookupItem {
   existingLinksCount: number;
 }
 
+export interface CreatedGroupLinkInfo {
+  groupId?: string;
+  /** Rate typed in the form, or null when the admin kept the captain zone default. */
+  hourRate: number | null;
+}
+
+export interface CaptainDefaultRateInfo {
+  hourRate: number;
+  unitLabel: string;
+}
+
 export interface UseAdminWhatsAppGroupCreateParams {
   captains: AdminCaptainLookupItem[];
+  getDefaultRate?: (captainId: string) => CaptainDefaultRateInfo | null;
+  parseRate?: (input: string) => number | null;
   leaderGroupCounts?: Readonly<Record<string, number>>;
   governorateOptions?: AdminWhatsAppGeoOption[];
   districtOptions?: AdminWhatsAppGeoOption[];
   onOpenChange: (open: boolean) => void;
-  onCreated: () => Promise<void>;
+  onCreated: (created: CreatedGroupLinkInfo) => Promise<void>;
   gateway?: Pick<AdminWhatsAppGroupsGateway, 'createGroup'>;
 }
 
@@ -41,6 +54,11 @@ export interface UseAdminWhatsAppGroupCreateResult {
   totalMatchingCaptains: number;
   filteredCaptains: CreateModalCaptainOption[];
   selectedCaptain: CreateModalCaptainOption | null;
+  rateInput: string;
+  rateUnitLabel: string;
+  rateDefaultText: string;
+  rateInvalid: boolean;
+  setRateInput: (value: string) => void;
   setGroupName: (value: string) => void;
   setGroupCode: (value: string) => void;
   setCaptainSearch: (value: string) => void;
@@ -58,6 +76,8 @@ function normalizeGroupNameInput(value: string): string {
 
 export function useAdminWhatsAppGroupCreate({
   captains,
+  getDefaultRate,
+  parseRate,
   leaderGroupCounts,
   governorateOptions,
   districtOptions,
@@ -71,7 +91,9 @@ export function useAdminWhatsAppGroupCreate({
   const [groupName, setGroupName] = useState('');
   const [groupCode, setGroupCode] = useState('');
   const [captainSearch, setCaptainSearch] = useState('');
-  const [selectedCaptainId, setSelectedCaptainId] = useState('');
+  const [selectedCaptainId, setSelectedCaptainIdState] = useState('');
+  const [rateInput, setRateInput] = useState('');
+  const [rateTouched, setRateTouched] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
   const isMountedRef = useRef(true);
@@ -111,6 +133,22 @@ export function useAdminWhatsAppGroupCreate({
   const filteredCaptains = useMemo(() => matchingCaptains.slice(0, MAX_VISIBLE_CAPTAINS), [matchingCaptains]);
   const selectedCaptain = useMemo(() => enrichedCaptains.find((c) => c.id === selectedCaptainId) || null, [enrichedCaptains, selectedCaptainId]);
 
+  const selectedDefault = selectedCaptainId && getDefaultRate ? getDefaultRate(selectedCaptainId) : null;
+  const rateDefaultText = selectedDefault ? String(selectedDefault.hourRate) : '';
+  const rateUnitLabel = selectedDefault?.unitLabel || '';
+  const parsedRate = rateInput.trim() && parseRate ? parseRate(rateInput) : null;
+  const rateInvalid = Boolean(rateInput.trim()) && parsedRate === null;
+
+  const setSelectedCaptainId = useCallback((value: string) => {
+    setSelectedCaptainIdState(value);
+    if (!rateTouched) {
+      const def = value && getDefaultRate ? getDefaultRate(value) : null;
+      setRateInput(def ? String(def.hourRate) : '');
+    }
+  }, [getDefaultRate, rateTouched]);
+
+  const handleRateInput = useCallback((value: string) => { setRateTouched(true); setRateInput(value); }, []);
+
   const trimmedCode = groupCode.trim();
   const codeFormatInvalid = Boolean(trimmedCode && !isValidWhatsAppGroupCodeFormat(trimmedCode));
   const previewSharePath = trimmedCode && !codeFormatInvalid ? buildWhatsAppGroupShareUrl(trimmedCode, '') : '';
@@ -119,7 +157,9 @@ export function useAdminWhatsAppGroupCreate({
     setGroupName('');
     setGroupCode('');
     setCaptainSearch('');
-    setSelectedCaptainId('');
+    setSelectedCaptainIdState('');
+    setRateInput('');
+    setRateTouched(false);
   }, []);
 
   const handleOpenChange = useCallback(
@@ -155,6 +195,10 @@ export function useAdminWhatsAppGroupCreate({
       toast({ variant: 'destructive', title: t('validationErrorTitle'), description: t('validationErrorDesc') });
       return;
     }
+    if (rateInvalid) {
+      toast({ variant: 'destructive', title: t('validationErrorTitle'), description: t('invalidRateDesc') });
+      return;
+    }
     if (cleanCode && !isValidWhatsAppGroupCodeFormat(cleanCode)) {
       toast({ variant: 'destructive', title: t('validationErrorTitle'), description: t('invalidCodeDesc') });
       return;
@@ -172,9 +216,10 @@ export function useAdminWhatsAppGroupCreate({
         title: t('createSuccessTitle'),
         description: createdCode ? t('createSuccessWithCode', { code: createdCode }) : undefined,
       });
+      const chosenRate = parsedRate !== null && parsedRate !== selectedDefault?.hourRate ? parsedRate : null;
       resetDraft();
       onOpenChange(false);
-      await onCreated();
+      await onCreated({ groupId: created?.groupId, hourRate: chosenRate });
     } catch (err: unknown) {
       if (!isMountedRef.current) return;
       toast({ variant: 'destructive', title: t('errorTitle'), description: resolveLocalizedError(err) });
@@ -182,11 +227,12 @@ export function useAdminWhatsAppGroupCreate({
       submittingRef.current = false;
       if (isMountedRef.current) setSubmitting(false);
     }
-  }, [gateway, groupCode, groupName, onCreated, onOpenChange, resetDraft, resolveLocalizedError, selectedCaptainId, t, toast]);
+  }, [gateway, groupCode, groupName, onCreated, onOpenChange, parsedRate, rateInvalid, resetDraft, resolveLocalizedError, selectedCaptainId, selectedDefault, t, toast]);
 
   return {
     groupName, groupCode, captainSearch, selectedCaptainId, submitting, codeFormatInvalid, previewSharePath,
     totalMatchingCaptains, filteredCaptains, selectedCaptain,
+    rateInput, rateUnitLabel, rateDefaultText, rateInvalid, setRateInput: handleRateInput,
     setGroupName, setGroupCode, setCaptainSearch, setSelectedCaptainId, handleOpenChange, handleClose, handleCreate,
   };
 }

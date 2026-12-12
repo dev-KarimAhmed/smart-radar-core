@@ -6,7 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { useAdminWhatsAppGroupCreate } from '@/features/admin/hooks/use-admin-whatsapp-group-create';
+import {
+  useAdminWhatsAppGroupCreate, type CaptainDefaultRateInfo, type CreatedGroupLinkInfo,
+} from '@/features/admin/hooks/use-admin-whatsapp-group-create';
 import type { AdminCaptainLookupItem, AdminWhatsAppGeoOption } from '@/features/whatsapp-groups/contract';
 
 const styles = {
@@ -19,6 +21,10 @@ const styles = {
   fieldLabel: 'text-xs font-bold text-slate-200',
   fieldInput: 'bg-[#0B0F19] border-white/15 text-white text-xs h-9 rounded-xl',
   fieldErrorHint: 'text-[11px] text-amber-300',
+  rateRow: 'flex items-center gap-2',
+  rateInput: 'bg-[#0B0F19] border-white/15 text-white text-xs h-9 w-32 rounded-xl font-mono',
+  rateUnit: 'text-xs text-slate-400',
+  fieldHint: 'text-[11px] text-slate-400',
   fieldPreviewHint: 'text-[11px] text-teal-300 font-mono truncate',
   captainList: 'max-h-44 overflow-y-auto rounded-xl border border-white/10 bg-[#0B0F19] divide-y divide-white/5',
   captainRowIdle: 'w-full px-3 py-2 text-start hover:bg-white/5 transition-colors flex items-center justify-between gap-2 text-xs',
@@ -46,8 +52,10 @@ export interface WhatsappGroupCreateModalProps {
   leaderGroupCounts?: Readonly<Record<string, number>>;
   governorateOptions?: AdminWhatsAppGeoOption[];
   districtOptions?: AdminWhatsAppGeoOption[];
+  getDefaultRate?: (captainId: string) => CaptainDefaultRateInfo | null;
+  parseRate?: (input: string) => number | null;
   onOpenChange: (open: boolean) => void;
-  onCreated: () => Promise<void>;
+  onCreated: (created: CreatedGroupLinkInfo) => Promise<void>;
 }
 
 export function WhatsappGroupCreateModal({
@@ -57,6 +65,8 @@ export function WhatsappGroupCreateModal({
   leaderGroupCounts,
   governorateOptions,
   districtOptions,
+  getDefaultRate,
+  parseRate,
   onOpenChange,
   onCreated,
 }: WhatsappGroupCreateModalProps) {
@@ -64,10 +74,11 @@ export function WhatsappGroupCreateModal({
   const {
     groupName, groupCode, captainSearch, selectedCaptainId, submitting,
     codeFormatInvalid, previewSharePath, totalMatchingCaptains, filteredCaptains, selectedCaptain,
+    rateInput, rateUnitLabel, rateDefaultText, rateInvalid, setRateInput,
     setGroupName, setGroupCode, setCaptainSearch, setSelectedCaptainId,
     handleOpenChange, handleClose, handleCreate,
   } = useAdminWhatsAppGroupCreate({
-    captains, leaderGroupCounts, governorateOptions, districtOptions, onOpenChange, onCreated,
+    captains, getDefaultRate, parseRate, leaderGroupCounts, governorateOptions, districtOptions, onOpenChange, onCreated,
   });
 
   return (
@@ -125,10 +136,24 @@ export function WhatsappGroupCreateModal({
               </div>
             ) : null}
           </div>
+          <div className={styles.fieldGroup}>
+            <Label className={styles.fieldLabel}>{t('hourValueLabel')}</Label>
+            <div className={styles.rateRow}>
+              <Input value={rateInput} inputMode="decimal" dir="ltr" disabled={!selectedCaptain} onChange={(e) => setRateInput(e.target.value)} placeholder={t('hourValuePlaceholder')} className={styles.rateInput} />
+              {rateUnitLabel ? <span className={styles.rateUnit}>{rateUnitLabel}</span> : null}
+            </div>
+            {rateInvalid ? (
+              <p className={styles.fieldErrorHint}>{t('invalidRateDesc')}</p>
+            ) : selectedCaptain ? (
+              <p className={styles.fieldHint}>{t('hourValueDefaultHint', { value: rateDefaultText || '0' })}</p>
+            ) : (
+              <p className={styles.fieldHint}>{t('hourValueSelectCaptainHint')}</p>
+            )}
+          </div>
         </div>
         <DialogFooter className={styles.dialogFooter}>
           <Button variant="outline" disabled={submitting} onClick={handleClose} className={styles.cancelBtn}>{t('cancel')}</Button>
-          <Button onClick={handleCreate} disabled={submitting || codeFormatInvalid} className={styles.createBtn}>
+          <Button onClick={handleCreate} disabled={submitting || codeFormatInvalid || rateInvalid} className={styles.createBtn}>
             {submitting ? <Loader2 className={styles.spinner} /> : <Plus className={styles.btnIcon} />}
             <span>{t('submitCreate')}</span>
           </Button>
