@@ -140,7 +140,7 @@ function auditPresentationalComponent(filePath: string): string[] {
 // Gate 1: Enforce Dumb / Presentational Discipline on ALL Special Link UI Files
 // -----------------------------------------------------------------------------
 const uiComponents = collectWhatsAppPresentationComponents();
-assert.equal(uiComponents.length, 8, `Expected 8 Special Link UI components, found ${uiComponents.length}`);
+assert.equal(uiComponents.length, 9, `Expected 9 Special Link UI components, found ${uiComponents.length}`);
 
 const allViolations: string[] = [];
 for (const filePath of uiComponents) {

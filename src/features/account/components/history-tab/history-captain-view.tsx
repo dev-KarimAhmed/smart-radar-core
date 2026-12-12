@@ -15,7 +15,7 @@ import { HistoryRanksPoints } from './history-ranks-points';
 import { HistorySovereignLogs } from './history-sovereign-logs';
 import { HistoryErrorExplorer } from './history-error-explorer';
 import { HistoryFavoriteRiders } from '@/features/referral/components/history-favorite-riders';
-import { HistoryGroupMinutesRow } from '@/features/whatsapp-groups/contract';
+import { HistoryGroupMinutesRow, HistoryMyGroupLog, useMyGroupLinks } from '@/features/whatsapp-groups/contract';
 import { BlockedRidersSection } from '@/features/captain/components/profile/blocked-riders-section';
 
 export interface HistoryCaptainViewProps {
@@ -53,6 +53,7 @@ export function HistoryCaptainView({
   } = state;
 
   const now = Date.now();
+  const myGroup = useMyGroupLinks(Boolean(isCaptain), user?.uid);
 
   return (
     <div className={cn(styles.style985_56, !isArabic && 'font-sans')} dir={isArabic ? 'rtl' : 'ltr'}>
@@ -76,6 +77,7 @@ export function HistoryCaptainView({
         onSelectCategory={onSelectCategory}
         isPassenger={false}
         isArabic={isArabic}
+        showMyGroup={myGroup.hasLinks}
       />
 
       {/* 3. Categorized Content Sections */}
@@ -122,7 +124,12 @@ export function HistoryCaptainView({
             </div>
           )}
 
-          {/* Section 5: Ranks and Points Log */}
+          {/* Section 5: My Group Log (group links the admin created for this captain) */}
+          {(activeCategory === 'all' || activeCategory === 'mygroup') && (
+            <HistoryMyGroupLog cards={myGroup.cards} />
+          )}
+
+          {/* Section 6: Ranks and Points Log */}
           {(activeCategory === 'all' || activeCategory === 'ranks') && (
             <div className="space-y-4">
               <HistoryRanksPoints isArabic={isArabic} />
