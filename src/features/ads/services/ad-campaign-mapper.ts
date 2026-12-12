@@ -1,4 +1,5 @@
 import { readAdAudience } from './ad-audience';
+import { decodeAdTargeting } from './ad-targeting';
 import {
   firstMediaObject,
   firstString,
@@ -164,14 +165,23 @@ export function mapAdCampaignRow(row: Record<string, any>) {
     row.target_governorate,
   );
 
+  const targeting = decodeAdTargeting(row.target_district);
+  const resolvedVideoUrl = videoUrl || (row.is_video ? mediaUrl : undefined);
+  const resolvedMediaType = mediaType || (row.is_video ? 'video' : 'image');
+  const resolvedTitleEn = targeting.titleEn || firstString(row.title_en, row.titleEn);
+  const resolvedDescAr = targeting.descriptionAr || description;
+  const resolvedDescEn = targeting.descriptionEn || firstString(row.description_en, row.descriptionEn);
+
   return {
     ...row,
     id: String(row.id),
     title,
-    description,
-    mediaType,
+    titleEn: resolvedTitleEn,
+    description: resolvedDescAr,
+    descriptionEn: resolvedDescEn,
+    mediaType: resolvedMediaType,
     mediaUrl,
-    videoUrl,
+    videoUrl: resolvedVideoUrl,
     posterUrl,
     bannerUrl: posterUrl,
     whatsapp,
@@ -179,17 +189,25 @@ export function mapAdCampaignRow(row: Record<string, any>) {
     geoLoc,
     targetScale,
     targetLocationName,
+    targeting,
+    isPlatformAd: true,
     adType: row.adType || row.ad_type,
     forDriver: readAdAudience(row) === 'captain',
     buttonText: firstString(row.buttonText, row.button_text, row.cta_text),
     content: {
       ...(row.content || {}),
       title,
-      description,
-      mediaType,
+      titleEn: resolvedTitleEn,
+      description: resolvedDescAr,
+      descriptionEn: resolvedDescEn,
+      mediaType: resolvedMediaType,
       mediaUrl,
-      videoUrl,
+      videoUrl: resolvedVideoUrl,
       posterUrl,
+      media: {
+        type: resolvedVideoUrl ? 'video' : 'image',
+        url: resolvedVideoUrl || posterUrl || mediaUrl,
+      },
     },
   };
 }

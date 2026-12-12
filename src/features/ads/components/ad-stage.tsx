@@ -5,21 +5,14 @@ import { AnimatePresence } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { AdCardSkeleton } from './ad-card-skeleton';
 import { AdRiverCarousel } from './ad-river-carousel';
+import { AdLayersCarousel } from './ad-layers-carousel';
+import { AdStageControls } from './ad-stage-controls';
 import { AdTakeoverModal } from './ad-takeover-modal';
+import { useAdStagePreferences } from '../hooks/use-ad-stage-preferences';
 import { filterAdsByAudience, type AdAudience } from '../services/ad-audience';
 import { mapAdCampaignRow } from '../services/ad-campaign-mapper';
-import {
-  enqueueAdEvent,
-  flushAdEventBuffer,
-  flushAdEventBufferOnExit,
-  shouldTrackAd,
-} from '../services/ad-stage-metrics';
-import {
-  AD_STAGE_COPY,
-  type AdStageCopy,
-  buildBrandPlaceholderAd,
-  filterAdsByLocalContext,
-} from '../services/ad-stage-copy';
+import { enqueueAdEvent, flushAdEventBuffer, flushAdEventBufferOnExit, shouldTrackAd } from '../services/ad-stage-metrics';
+import { AD_STAGE_COPY, type AdStageCopy, filterAdsByLocalContext } from '../services/ad-stage-copy';
 import { useAuth } from '@/hooks/use-auth';
 import { useDashboardLanguage } from '@/hooks/use-dashboard-language';
 import { useAdCampaigns } from '@/hooks/use-ad-campaigns';
@@ -60,19 +53,25 @@ export function AdStage({
 
   const [heartedAdIds, setHeartedAdIds] = useState<string[]>([]);
   const [takeoverAd, setTakeoverAd] = useState<any | null>(null);
+  const { layoutMode, handleLayoutChange, isPaused, togglePause } = useAdStagePreferences();
   const impressedAdIdsRef = useRef<Set<string>>(new Set());
 
+  const rawPhone = String(user?.phone || '').trim();
+  const userCountryCode =
+    user?.countryId === 2 || user?.currencyEn === 'EGP' || rawPhone.startsWith('+20') || rawPhone.startsWith('20') || rawPhone.startsWith('01')
+      ? 'EG'
+      : 'JO';
   const adsToUse = useMemo(() => {
+    const now = new Date();
     if (audience === 'captain') {
       const audienceAds = filterAdsByAudience(serverAds, 'captain');
-      const filteredServerAds = filterAdsByLocalContext(liveDistrict, liveGovernorate, audienceAds);
+      const filteredServerAds = filterAdsByLocalContext(liveDistrict, liveGovernorate, audienceAds, userCountryCode, now);
       return filteredServerAds.length > 0 ? [...filteredServerAds, ...CAPTAIN_SECTOR_ADS] : CAPTAIN_SECTOR_ADS;
     }
-
     const audienceAds = filterAdsByAudience(serverAds, audience);
-    const filteredAds = filterAdsByLocalContext(liveDistrict, liveGovernorate, audienceAds);
+    const filteredAds = filterAdsByLocalContext(liveDistrict, liveGovernorate, audienceAds, userCountryCode, now);
     return filteredAds.length > 0 ? [...filteredAds, ...RIDER_SECTOR_ADS] : RIDER_SECTOR_ADS;
-  }, [audience, liveDistrict, liveGovernorate, serverAds]);
+  }, [audience, liveDistrict, liveGovernorate, serverAds, userCountryCode]);
 
   const repeatCount = useMemo(() => {
     if (adsToUse.length <= 1) return 1;
@@ -188,21 +187,47 @@ export function AdStage({
       )}
       dir={direction}
     >
-      <AdRiverCarousel
-        adsToUse={adsToUse}
-        displayAds={displayAds}
-        repeatCount={repeatCount}
-        cardClassName={cardClassName}
-        heartedAdIds={heartedAdIds}
-        toggleHeart={toggleHeart}
-        openTakeover={openTakeover}
-        getBadgeText={(ad) => getBadgeText(ad, copy)}
-        showNavigationShell={adsToUse.length > 1}
-        copy={copy}
-        adStageDirection={adStageDirection}
-        isFullScreen={isFullScreen}
-        isTakeoverOpen={Boolean(takeoverAd)}
+      <AdStageControls
+        layoutMode={layoutMode}
+        onChangeLayout={handleLayoutChange}
+        isPaused={isPaused}
+        onTogglePause={togglePause}
+        isArabic={isArabic}
+        hasMultipleAds={adsToUse.length > 1}
       />
+
+      {layoutMode === 'river' ? (
+        <AdRiverCarousel
+          adsToUse={adsToUse}
+          displayAds={displayAds}
+          repeatCount={repeatCount}
+          cardClassName={cardClassName}
+          heartedAdIds={heartedAdIds}
+          toggleHeart={toggleHeart}
+          openTakeover={openTakeover}
+          getBadgeText={(ad) => getBadgeText(ad, copy)}
+          showNavigationShell={adsToUse.length > 1}
+          copy={copy}
+          adStageDirection={adStageDirection}
+          isFullScreen={isFullScreen}
+          isTakeoverOpen={Boolean(takeoverAd)}
+          isPaused={isPaused}
+        />
+      ) : (
+        <AdLayersCarousel
+          adsToUse={adsToUse}
+          cardClassName={cardClassName}
+          heartedAdIds={heartedAdIds}
+          toggleHeart={toggleHeart}
+          openTakeover={openTakeover}
+          getBadgeText={(ad) => getBadgeText(ad, copy)}
+          copy={copy}
+          adStageDirection={adStageDirection}
+          isFullScreen={isFullScreen}
+          isTakeoverOpen={Boolean(takeoverAd)}
+          isPaused={isPaused}
+        />
+      )}
 
       <AnimatePresence>
         {takeoverAd && (

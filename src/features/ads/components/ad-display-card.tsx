@@ -80,7 +80,8 @@ export function AdDisplayCard({
   const actionText = ctaText || getAdCta(ad, copy.fallbackCta, language);
   const resolvedBadgeText = badgeText || (language === 'en' && ad?.badgeTextEn ? ad.badgeTextEn : copy.defaultBadge);
   const isPlaceholder = Boolean(ad?.isPlaceholder);
-  const isSectorAd = Boolean(ad?.isCaptainSectorAd || ad?.isRiderSectorAd);
+  const isPlatformAd = Boolean(ad?.isPlatformAd);
+  const isSectorAd = Boolean(ad?.isCaptainSectorAd || ad?.isRiderSectorAd || isPlatformAd);
   const videoUrl =
     ad?.content?.media?.type === 'video' && ad?.content?.media?.url
       ? String(ad.content.media.url)
@@ -143,7 +144,10 @@ export function AdDisplayCard({
                 event.currentTarget.src = FALLBACK_IMAGE;
               }
             }}
-            className="relative z-[1] h-full w-full max-h-full max-w-full rounded-[inherit] overflow-hidden object-contain p-0 transition-transform duration-500 group-hover:scale-[1.02]"
+            className={cn(
+              'relative z-[1] h-full w-full max-h-full max-w-full rounded-[inherit] overflow-hidden p-0 transition-transform duration-500 group-hover:scale-[1.02]',
+              isPlatformAd ? 'object-cover' : 'object-contain',
+            )}
             referrerPolicy="no-referrer"
             draggable={false}
           />

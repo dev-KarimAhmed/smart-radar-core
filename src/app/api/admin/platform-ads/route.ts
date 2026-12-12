@@ -1,0 +1,244 @@
+import { NextResponse } from 'next/server';
+import { supabaseAdmin } from '@/lib/supabase-admin';
+import {
+  AD_MAX_IMAGE_BYTES,
+  AD_MAX_IMAGE_MB,
+  AD_MAX_VIDEO_BYTES,
+  AD_MAX_VIDEO_MB,
+  ALLOWED_AD_IMAGE_TYPES,
+  ALLOWED_AD_VIDEO_TYPES,
+  decodeAdTargeting,
+} from '@/features/ads/services/ad-targeting';
+import {
+  ADS_BUCKET,
+  buildValidatedTargeting,
+  ensurePlatformAdsBucket,
+  requirePlatformAdsAdmin,
+} from './platform-ads-helpers';
+
+export const dynamic = 'force-dynamic';
+
+export async function GET(req: Request) {
+  const caller = await requirePlatformAdsAdmin(req);
+  if (!caller) {
+    return NextResponse.json({ success: false, error: 'غير مصرح لك بالوصول.' }, { status: 401 });
+  }
+
+  const { data, error } = await supabaseAdmin
+    .from('ad_campaigns')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+
+  const items = (data || []).map((row) => ({
+    ...row,
+    audience: row.for_driver ? 'captain' : 'rider',
+    targeting: decodeAdTargeting(row.target_district),
+  }));
+
+  return NextResponse.json({ success: true, items });
+}
+
+export async function POST(req: Request) {
+  const caller = await requirePlatformAdsAdmin(req);
+  if (!caller) {
+    return NextResponse.json({ success: false, error: 'غير مصرح لك بالوصول.' }, { status: 401 });
+  }
+
+  const formData = await req.formData().catch(() => null);
+  if (!formData) {
+    return NextResponse.json({ success: false, error: 'بيانات الطلب غير صالحة.' }, { status: 400 });
+  }
+
+  const file = formData.get('file');
+  if (!(file instanceof File) || file.size <= 0) {
+    return NextResponse.json({ success: false, error: 'يرجى اختيار ملف صورة أو فيديو.' }, { status: 400 });
+  }
+
+  const isImage = ALLOWED_AD_IMAGE_TYPES.has(file.type);
+  const isVideo = ALLOWED_AD_VIDEO_TYPES.has(file.type);
+  if (!isImage && !isVideo) {
+    return NextResponse.json(
+      { success: false, error: 'نوع الملف غير مدعوم. المسموح: JPG/PNG/WEBP/GIF أو MP4/WEBM.' },
+      { status: 400 },
+    );
+  }
+
+  if (isImage && file.size > AD_MAX_IMAGE_BYTES) {
+    return NextResponse.json(
+      { success: false, error: `حجم الصورة يتجاوز الحد الأقصى (${AD_MAX_IMAGE_MB} ميجابايت).` },
+      { status: 400 },
+    );
+  }
+
+  if (isVideo && file.size > AD_MAX_VIDEO_BYTES) {
+    return NextResponse.json(
+      { success: false, error: `حجم الفيديو يتجاوز الحد الأقصى (${AD_MAX_VIDEO_MB} ميجابايت).` },
+      { status: 400 },
+    );
+  }
+
+  const audience = String(formData.get('audience') || 'rider') === 'captain' ? 'captain' : 'rider';
+  const rawTitle = String(formData.get('title') || '').trim();
+  const title = rawTitle || (audience === 'captain' ? 'إعلان الكباتن' : 'إعلان المنصة');
+  const whatsapp = String(formData.get('whatsapp') || '').trim() || null;
+  const phone = String(formData.get('phone') || '').trim() || null;
+
+  const targetingResult = buildValidatedTargeting({
+    country: formData.get('country'),
+    region: formData.get('region'),
+    targetDate: formData.get('targetDate'),
+    timeFrom: formData.get('timeFrom'),
+    timeTo: formData.get('timeTo'),
+    titleEn: formData.get('titleEn'),
+    descriptionAr: formData.get('descriptionAr'),
+    descriptionEn: formData.get('descriptionEn'),
+  });
+  if (!targetingResult.ok) {
+    return NextResponse.json({ success: false, error: targetingResult.error }, { status: 400 });
+  }
+  const targetDistrictEncoded = targetingResult.encoded;
+
+  await ensurePlatformAdsBucket();
+  const ext = (file.name.split('.').pop() || (isVideo ? 'mp4' : 'jpg')).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const storagePath = `${audience}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
+  const buffer = Buffer.from(await file.arrayBuffer());
+
+  const { error: uploadErr } = await supabaseAdmin.storage
+    .from(ADS_BUCKET)
+    .upload(storagePath, buffer, { contentType: file.type, upsert: false });
+
+  if (uploadErr) {
+    return NextResponse.json({ success: false, error: `فشل رفع الملف: ${uploadErr.message}` }, { status: 500 });
+  }
+
+  const { data: urlData } = supabaseAdmin.storage.from(ADS_BUCKET).getPublicUrl(storagePath);
+  const publicUrl = urlData?.publicUrl;
+
+  const { data: inserted, error: insertErr } = await supabaseAdmin
+    .from('ad_campaigns')
+    .insert({
+      advertiser_id: caller.id,
+      title,
+      media_url: publicUrl,
+      target_district: targetDistrictEncoded,
+      impressions_requested: 100000,
+      is_video: isVideo,
+      for_driver: audience === 'captain',
+      status: 'ACTIVE',
+      whatsapp_link: whatsapp,
+      phone_link: phone,
+    })
+    .select('*')
+    .single();
+
+  if (insertErr) {
+    return NextResponse.json({ success: false, error: `فشل حفظ الإعلان: ${insertErr.message}` }, { status: 500 });
+  }
+
+  return NextResponse.json(
+    {
+      success: true,
+      item: {
+        ...inserted,
+        audience,
+        targeting: decodeAdTargeting(inserted.target_district),
+      },
+    },
+    { status: 201 },
+  );
+}
+
+export async function PATCH(req: Request) {
+  const caller = await requirePlatformAdsAdmin(req);
+  if (!caller) {
+    return NextResponse.json({ success: false, error: 'غير مصرح لك بالوصول.' }, { status: 401 });
+  }
+
+  const body = await req.json().catch(() => null);
+  const id = String(body?.id || '').trim();
+  if (!id) {
+    return NextResponse.json({ success: false, error: 'معرف الإعلان مطلوب.' }, { status: 400 });
+  }
+
+  const updates: Record<string, unknown> = {};
+  if (body?.status === 'ACTIVE' || body?.status === 'EXPIRED') {
+    updates.status = body.status;
+  }
+  if (typeof body?.title === 'string') {
+    updates.title = body.title.trim() || 'إعلان المنصة';
+  }
+  if (body?.targeting && typeof body.targeting === 'object') {
+    const { data: existing } = await supabaseAdmin
+      .from('ad_campaigns')
+      .select('target_district')
+      .eq('id', id)
+      .maybeSingle();
+    const previous = decodeAdTargeting(existing?.target_district);
+    const targetingResult = buildValidatedTargeting(body.targeting, previous);
+    if (!targetingResult.ok) {
+      return NextResponse.json({ success: false, error: targetingResult.error }, { status: 400 });
+    }
+    updates.target_district = targetingResult.encoded;
+  }
+
+  if (Object.keys(updates).length === 0) {
+    return NextResponse.json({ success: false, error: 'لا توجد بيانات للتحديث.' }, { status: 400 });
+  }
+
+  const { data, error } = await supabaseAdmin
+    .from('ad_campaigns')
+    .update(updates)
+    .eq('id', id)
+    .select('*')
+    .single();
+
+  if (error) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+  return NextResponse.json({
+    success: true,
+    item: {
+      ...data,
+      audience: data.for_driver ? 'captain' : 'rider',
+      targeting: decodeAdTargeting(data.target_district),
+    },
+  });
+}
+
+export async function DELETE(req: Request) {
+  const caller = await requirePlatformAdsAdmin(req);
+  if (!caller) {
+    return NextResponse.json({ success: false, error: 'غير مصرح لك بالوصول.' }, { status: 401 });
+  }
+
+  const { searchParams } = new URL(req.url);
+  const id = (searchParams.get('id') || '').trim();
+  if (!id) {
+    return NextResponse.json({ success: false, error: 'معرف الإعلان مطلوب.' }, { status: 400 });
+  }
+
+  const { data: existing } = await supabaseAdmin
+    .from('ad_campaigns')
+    .select('media_url')
+    .eq('id', id)
+    .maybeSingle();
+
+  const { error } = await supabaseAdmin.from('ad_campaigns').delete().eq('id', id);
+  if (error) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+
+  const mediaUrl = String(existing?.media_url || '');
+  const marker = `/storage/v1/object/public/${ADS_BUCKET}/`;
+  const idx = mediaUrl.indexOf(marker);
+  if (idx !== -1) {
+    const objectPath = mediaUrl.slice(idx + marker.length);
+    await supabaseAdmin.storage.from(ADS_BUCKET).remove([objectPath]).catch(() => undefined);
+  }
+
+  return NextResponse.json({ success: true });
+}

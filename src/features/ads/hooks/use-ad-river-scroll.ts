@@ -13,12 +13,14 @@ interface UseAdRiverScrollOptions {
   repeatCount: number;
   adStageDirection: AdStageDirection;
   isTakeoverOpen: boolean;
+  isPaused?: boolean;
 }
 
 export function useAdRiverScroll({
   adsToUse,
   adStageDirection,
   isTakeoverOpen,
+  isPaused = false,
 }: UseAdRiverScrollOptions) {
   const hasMultipleAds = adsToUse.length > 1;
   const lastManualSwipeMetricAtRef = useRef(0);
@@ -41,7 +43,7 @@ export function useAdRiverScroll({
         speed: 1,
         startDelay: 400,
         stopOnInteraction: false,
-        stopOnMouseEnter: true,
+        stopOnMouseEnter: false,
         playOnInit: true,
       }),
     ];
@@ -49,18 +51,18 @@ export function useAdRiverScroll({
 
   const [emblaRef, emblaApi] = useEmblaCarousel(options, plugins);
 
-  // Pause / resume auto scroll when takeover modal opens or closes
+  // Pause / resume auto scroll when takeover modal opens or user toggles pause
   useEffect(() => {
     if (!emblaApi) return;
     const autoScroll = emblaApi.plugins()?.autoScroll;
     if (!autoScroll) return;
 
-    if (isTakeoverOpen) {
+    if (isTakeoverOpen || isPaused) {
       autoScroll.stop();
     } else {
       autoScroll.play();
     }
-  }, [emblaApi, isTakeoverOpen]);
+  }, [emblaApi, isTakeoverOpen, isPaused]);
 
   // Track swipe metrics when user drags manually
   useEffect(() => {

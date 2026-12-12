@@ -1,0 +1,184 @@
+type ScopeChoice = 'business' | 'personal';
+type RoleSector = 'rider' | 'captain' | null;
+
+interface CachedAiEntry {
+  answer: string;
+  sources: unknown[];
+  followUpQuestions: string[];
+  expiresAt: number;
+}
+
+const MAX_CACHE_ENTRIES = 500;
+const BUSINESS_TTL_MS = 30 * 60 * 1000; // 30 minutes
+const PERSONAL_TTL_MS = 5 * 60 * 1000; // 5 minutes
+
+const aiResponseCache = new Map<string, CachedAiEntry>();
+
+export function normalizeAiQuery(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/[؟?!.,،؛:"'()\[\]]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function buildAiCacheKey(params: {
+  query: string;
+  scopeChoice: ScopeChoice;
+  roleSector: RoleSector;
+  userId?: string | null;
+}): string {
+  const owner = params.scopeChoice === 'personal' ? params.userId || 'anon' : 'public';
+  const sector = params.roleSector || 'all';
+  return `${params.scopeChoice}:${sector}:${owner}:${normalizeAiQuery(params.query)}`;
+}
+
+export function getCachedAiAnswer(key: string): CachedAiEntry | null {
+  const entry = aiResponseCache.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    aiResponseCache.delete(key);
+    return null;
+  }
+  return entry;
+}
+
+export function setCachedAiAnswer(
+  key: string,
+  scopeChoice: ScopeChoice,
+  data: { answer: string; sources: unknown[]; followUpQuestions: string[] },
+): void {
+  if (!data.answer?.trim()) return;
+  if (aiResponseCache.size >= MAX_CACHE_ENTRIES) {
+    const oldestKey = aiResponseCache.keys().next().value;
+    if (oldestKey) aiResponseCache.delete(oldestKey);
+  }
+  const ttl = scopeChoice === 'personal' ? PERSONAL_TTL_MS : BUSINESS_TTL_MS;
+  aiResponseCache.set(key, {
+    answer: data.answer,
+    sources: data.sources,
+    followUpQuestions: data.followUpQuestions,
+    expiresAt: Date.now() + ttl,
+  });
+}
+
+export function clearAiResponseCache(): void {
+  aiResponseCache.clear();
+}
+
+interface TopicBank {
+  keywords: RegExp;
+  ar: string[];
+  en: string[];
+}
+
+const TOPIC_BANKS: TopicBank[] = [
+  {
+    keywords: /(رتب|الرتب|برونز|فضي|ذهبي|بلاتيني|ماسي|ترقي|rank|tier|silver|gold|bronze|platinum|diamond)/i,
+    ar: [
+      'أنا إيه الرتبة بتاعتي؟',
+      'إيه الرتب الموجودة ومميزات كل رتبة؟',
+      'إزاي أعلي رتبتي بسرعة؟',
+      'إيه شروط الترقية للرتبة الأعلى؟',
+    ],
+    en: [
+      'What is my current rank?',
+      'What ranks exist and what are their benefits?',
+      'How can I upgrade my rank faster?',
+      'What are the requirements to reach a higher tier?',
+    ],
+  },
+  {
+    keywords: /(رحل|مشوار|طلب|مكتمل|الرحلات|trip|ride|completed|order)/i,
+    ar: [
+      'أنا عامل كام رحلة مكتملة؟',
+      'إزاي بيتحسب سعر الرحلة؟',
+      'إيه شروط قبول أو إلغاء الرحلة؟',
+      'كيف أتابع حالة رحلاتي؟',
+    ],
+    en: [
+      'How many completed trips do I have?',
+      'How is the trip fare calculated?',
+      'What are the rules for accepting or canceling a trip?',
+      'How can I track my trips status?',
+    ],
+  },
+  {
+    keywords: /(ساع|رصيد|باقة|شحن|محفظ|دفع|cliq|زين|أورنج|balance|hours|wallet|package|credit)/i,
+    ar: [
+      'معايا كام ساعة رادار متبقية؟',
+      'إزاي أشحن الرصيد أو الباقة؟',
+      'إيه الباقات المتاحة للكباتن؟',
+      'متى يتم خصم ساعات التشغيل؟',
+    ],
+    en: [
+      'How many radar hours do I have left?',
+      'How can I top up my balance or package?',
+      'What packages are available for captains?',
+      'When are operating hours deducted?',
+    ],
+  },
+  {
+    keywords: /(تقييم|نقاط|مناع|حظر|إلغاء|الغاء|rating|score|immunity|ban|cancel)/i,
+    ar: [
+      'تقييمي الحالي كام؟',
+      'إزاي أحافظ على نقاط المناعة؟',
+      'إيه تأثير الإلغاء المتكرر على الحساب؟',
+      'إزاي أرفع تقييمي في المنصة؟',
+    ],
+    en: [
+      'What is my current rating?',
+      'How do I maintain my immunity score?',
+      'How do repeated cancellations affect my account?',
+      'How can I improve my platform rating?',
+    ],
+  },
+  {
+    keywords: /(إحال|احال|دعو|مندوب|عمول|كود|referral|invite|delegate|commission)/i,
+    ar: [
+      'إزاي أستفيد من نظام الإحالة؟',
+      'إيه شروط استحقاق عمولة الإحالة؟',
+      'فين ألاقي كود أو رابط الدعوة؟',
+      'كم عدد الإحالات الخاصة بي؟',
+    ],
+    en: [
+      'How does the referral system work?',
+      'What are the conditions to earn referral commission?',
+      'Where can I find my referral code or link?',
+      'How many referrals do I have?',
+    ],
+  },
+];
+
+export function generateFollowUpQuestions(params: {
+  query: string;
+  answer: string;
+  scopeChoice: ScopeChoice;
+  isArabic: boolean;
+}): string[] {
+  const combined = `${params.query} ${params.answer}`;
+  const normQuery = normalizeAiQuery(params.query);
+
+  const matchedBank = TOPIC_BANKS.find((bank) => bank.keywords.test(combined));
+  let candidates: string[];
+
+  if (matchedBank) {
+    candidates = params.isArabic ? matchedBank.ar : matchedBank.en;
+  } else if (params.scopeChoice === 'personal') {
+    candidates = params.isArabic
+      ? ['أنا إيه الرتبة بتاعتي؟', 'أنا عامل كام رحلة مكتملة؟', 'معايا كام ساعة رادار متبقية؟', 'تقييمي الحالي كام؟']
+      : ['What is my current rank?', 'How many completed trips do I have?', 'How many hours do I have left?', 'What is my current rating?'];
+  } else {
+    candidates = params.isArabic
+      ? ['إيه الرتب الموجودة ومميزاتها؟', 'إزاي بيتحسب سعر الرحلة؟', 'إزاي أشحن الرصيد أو الباقة؟', 'إزاي أستفيد من نظام الإحالة؟']
+      : ['What ranks exist and what are their benefits?', 'How is the trip fare calculated?', 'How do I top up my balance?', 'How does the referral system work?'];
+  }
+
+  return candidates
+    .filter((q) => {
+      const normCandidate = normalizeAiQuery(q);
+      return normCandidate !== normQuery && !normQuery.includes(normCandidate) && !normCandidate.includes(normQuery);
+    })
+    .slice(0, 3);
+}

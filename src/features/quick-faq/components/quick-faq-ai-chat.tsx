@@ -10,6 +10,7 @@ interface ChatMessage {
   id: string;
   sender: 'user' | 'assistant';
   text: string;
+  followUpQuestions?: string[];
 }
 
 interface QuickFaqAiChatProps {
@@ -26,9 +27,8 @@ export function QuickFaqAiChat({ isArabic, activeRole }: QuickFaqAiChatProps) {
 
   const BackIcon = isArabic ? ChevronRight : ChevronLeft;
 
-  const handleSend = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const query = input.trim();
+  const submitQuery = async (rawQuery: string) => {
+    const query = rawQuery.trim();
     if (!query || !scopeChoice || sending) return;
 
     const userMsg: ChatMessage = { id: `${Date.now()}-u`, sender: 'user', text: query };
@@ -46,7 +46,13 @@ export function QuickFaqAiChat({ isArabic, activeRole }: QuickFaqAiChatProps) {
           'Content-Type': 'application/json',
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-        body: JSON.stringify({ query, scopeChoice, sessionId, roleHint: activeRole }),
+        body: JSON.stringify({
+          query,
+          scopeChoice,
+          sessionId,
+          roleHint: activeRole,
+          language: isArabic ? 'ar' : 'en',
+        }),
       });
 
       const data = await res.json().catch(() => null);
@@ -67,9 +73,17 @@ export function QuickFaqAiChat({ isArabic, activeRole }: QuickFaqAiChatProps) {
       }
 
       if (data.sessionId) setSessionId(data.sessionId);
+      const followUps = Array.isArray(data.followUpQuestions)
+        ? data.followUpQuestions.filter((q: unknown): q is string => typeof q === 'string' && q.trim().length > 0).slice(0, 3)
+        : [];
       setMessages((prev) => [
         ...prev,
-        { id: `${Date.now()}-a`, sender: 'assistant', text: String(data.answer || '') },
+        {
+          id: `${Date.now()}-a`,
+          sender: 'assistant',
+          text: String(data.answer || ''),
+          followUpQuestions: followUps,
+        },
       ]);
     } catch {
       setMessages((prev) => [
@@ -83,6 +97,11 @@ export function QuickFaqAiChat({ isArabic, activeRole }: QuickFaqAiChatProps) {
     } finally {
       setSending(false);
     }
+  };
+
+  const handleSend = (e: React.FormEvent) => {
+    e.preventDefault();
+    void submitQuery(input);
   };
 
   if (!scopeChoice) {
@@ -163,18 +182,41 @@ export function QuickFaqAiChat({ isArabic, activeRole }: QuickFaqAiChatProps) {
             {isArabic ? 'اكتب سؤالك بالأسفل وسيرد عليك مساعدك الذكي فوراً.' : 'Type your question below.'}
           </p>
         )}
-        {messages.map((m) => (
-          <div
-            key={m.id}
-            className={`rounded-xl px-3 py-2 text-xs sm:text-sm leading-relaxed whitespace-pre-line text-start ${
-              m.sender === 'user'
-                ? 'ms-6 bg-[#14B8A6]/20 text-white font-bold'
-                : 'me-4 bg-white/[0.06] text-slate-100'
-            }`}
-          >
-            {m.text}
-          </div>
-        ))}
+        {messages.map((m, idx) => {
+          const isLatestAssistant =
+            m.sender === 'assistant' &&
+            idx === messages.length - 1 &&
+            !sending &&
+            Array.isArray(m.followUpQuestions) &&
+            m.followUpQuestions.length > 0;
+          return (
+            <div key={m.id} className="space-y-1.5">
+              <div
+                className={`rounded-xl px-3 py-2 text-xs sm:text-sm leading-relaxed whitespace-pre-line text-start ${
+                  m.sender === 'user'
+                    ? 'ms-6 bg-[#14B8A6]/20 text-white font-bold'
+                    : 'me-4 bg-white/[0.06] text-slate-100'
+                }`}
+              >
+                {m.text}
+              </div>
+              {isLatestAssistant && (
+                <div className="me-4 flex flex-wrap gap-1.5 pt-0.5">
+                  {m.followUpQuestions!.map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      onClick={() => void submitQuery(q)}
+                      className="rounded-full border border-[#14B8A6]/35 bg-[#14B8A6]/10 px-2.5 py-1 text-[11px] font-bold text-[#14F5D5] transition hover:border-[#14F5D5] hover:bg-[#14B8A6]/20 cursor-pointer text-start"
+                    >
+                      {q}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
         {sending && (
           <div className="flex items-center gap-2 text-xs text-slate-400">
             <Loader2 className="h-3.5 w-3.5 animate-spin text-[#14F5D5]" />

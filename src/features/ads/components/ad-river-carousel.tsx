@@ -20,6 +20,7 @@ interface AdRiverCarouselProps {
   adStageDirection: 'rtl' | 'ltr';
   isFullScreen?: boolean;
   isTakeoverOpen: boolean;
+  isPaused?: boolean;
 }
 
 export function AdRiverCarousel({
@@ -36,6 +37,7 @@ export function AdRiverCarousel({
   adStageDirection,
   isFullScreen = false,
   isTakeoverOpen,
+  isPaused = false,
 }: AdRiverCarouselProps) {
   const effectiveRepeatCount =
     repeatCount ?? (adsToUse.length <= 1 ? 1 : Math.max(1, Math.round(displayAds.length / adsToUse.length)));
@@ -51,6 +53,7 @@ export function AdRiverCarousel({
     repeatCount: effectiveRepeatCount,
     adStageDirection,
     isTakeoverOpen,
+    isPaused,
   });
 
   return (

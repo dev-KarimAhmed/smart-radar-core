@@ -1,5 +1,6 @@
 import type { AdAudience } from './ad-audience';
 import { PLACEHOLDER_BANNER_URL } from './ad-media-helpers';
+import { doesAdMatchContext } from './ad-targeting';
 
 export const AD_STAGE_COPY = {
   ar: {
@@ -62,9 +63,22 @@ export function filterAdsByLocalContext(
   userDistrict: string,
   userGovernorate: string,
   allAds: any[],
+  userCountryCode?: string,
+  now?: Date,
 ) {
   return allAds.filter((ad) => {
-    if (!ad || !ad.targetScale) return true;
+    if (!ad) return false;
+    if (ad.targeting || ad.target_district) {
+      if (!doesAdMatchContext(ad, {
+        countryCode: userCountryCode,
+        governorate: userGovernorate,
+        district: userDistrict,
+        now,
+      })) {
+        return false;
+      }
+    }
+    if (!ad.targetScale) return true;
     if (ad.targetScale === 'Governorate') return ad.targetLocationName === userGovernorate;
     if (ad.targetScale === 'District') return ad.targetLocationName === userDistrict;
     return true;

@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils';
 import { useAdminViewPermissions } from '../hooks/use-admin-view-permissions';
 import { AdminPermissionsProvider } from '../context/admin-permissions-context';
 import { AdminViewTabsList } from './admin/parts/admin-view-tabs-list';
-import { AdminAdsUnderConstruction } from './admin/parts/admin-ads-under-construction';
+import { PlatformAdsAdminPanel } from './admin/panels/platform-ads-admin-panel';
 
 export { PendingAdsAuditPanel } from './admin/parts/pending-ads-audit-panel';
 export { AdminPulseOverview } from './admin/parts/admin-pulse-overview';
@@ -99,7 +99,9 @@ export function AdminViewTab() {
         {/* 5. الإعلانات */}
         {isGeneral && (
           <TabsContent value="ads" className="space-y-6">
-            <AdminAdsUnderConstruction />
+            <SovereignErrorBoundary>
+              <PlatformAdsAdminPanel />
+            </SovereignErrorBoundary>
           </TabsContent>
         )}
 

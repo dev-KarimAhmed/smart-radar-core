@@ -2,6 +2,12 @@ import { NextResponse } from 'next/server';
 import { getClientIp, getVerifiedUser } from '@/shared/server/api-auth-guard';
 import { checkAiAssistantRateLimit } from '@/features/quick-faq/services/ai-rate-limit.server';
 import { sendRagChat } from '@/features/quick-faq/services/rag-client.server';
+import {
+  buildAiCacheKey,
+  generateFollowUpQuestions,
+  getCachedAiAnswer,
+  setCachedAiAnswer,
+} from '@/features/quick-faq/services/ai-followup-and-cache.server';
 
 export const dynamic = 'force-dynamic';
 
@@ -61,6 +67,35 @@ export async function POST(req: Request) {
       : roleUpper === 'RIDER'
         ? 'rider'
         : roleHint;
+  const isArabicQuery = /[\u0600-\u06FF]/.test(query) || body?.language !== 'en';
+  const cacheKey = buildAiCacheKey({
+    query,
+    scopeChoice,
+    roleSector: resolvedRoleSector,
+    userId: caller?.id,
+  });
+
+  const cached = getCachedAiAnswer(cacheKey);
+  if (cached) {
+    return NextResponse.json(
+      {
+        success: true,
+        answer: cached.answer,
+        sources: cached.sources,
+        followUpQuestions: cached.followUpQuestions,
+        sessionId,
+        mode: scopeChoice,
+        cached: true,
+        remainingToday: rl.remaining,
+      },
+      {
+        headers: {
+          'X-RateLimit-Limit': String(rl.limit),
+          'X-RateLimit-Remaining': String(rl.remaining),
+        },
+      },
+    );
+  }
 
   try {
     let result = await sendRagChat({
@@ -84,13 +119,28 @@ export async function POST(req: Request) {
       });
     }
 
+    const followUpQuestions = generateFollowUpQuestions({
+      query,
+      answer: result.answer,
+      scopeChoice,
+      isArabic: isArabicQuery,
+    });
+
+    setCachedAiAnswer(cacheKey, scopeChoice, {
+      answer: result.answer,
+      sources: result.sources,
+      followUpQuestions,
+    });
+
     return NextResponse.json(
       {
         success: true,
         answer: result.answer,
         sources: result.sources,
+        followUpQuestions,
         sessionId: result.sessionId,
         mode: scopeChoice,
+        cached: false,
         remainingToday: rl.remaining,
       },
       {
