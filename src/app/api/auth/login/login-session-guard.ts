@@ -20,6 +20,13 @@ interface ClaimEntry {
 
 // In-memory microsecond concurrency barrier (Node.js event loop level)
 const recentClaimsByUser = new Map<string, ClaimEntry>();
+export const SAFE_DEVICE_ID_REGEX = /^[a-zA-Z0-9_-]{1,128}$/;
+
+export function normalizeSafeDeviceId(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  return SAFE_DEVICE_ID_REGEX.test(trimmed) ? trimmed : null;
+}
 
 /**
  * Enforces strict single-device session policy:
@@ -76,9 +83,9 @@ export async function verifySingleSession(params: {
   const lastSeenMs = lastSeenAt ? new Date(lastSeenAt).getTime() : 0;
   const secondsSinceLastSeen = lastSeenMs > 0 ? (Date.now() - lastSeenMs) / 1000 : 0;
 
-  // Active heartbeat is sent every 15s. If last seen was within 25s, the tab is still open and active!
-  // If last seen is older than 25s, the previous tab/device is considered inactive or closed.
-  if (lastSeenMs > 0 && secondsSinceLastSeen < 25) {
+  // Active heartbeat is sent every 15s. If last seen was within 45s, the tab is still open and active!
+  // If last seen is older than 45s, the previous tab/device is considered inactive or closed.
+  if (lastSeenMs > 0 && secondsSinceLastSeen < 45) {
     return {
       allowed: false,
       code: 'account_in_use',
@@ -105,7 +112,10 @@ export async function claimActiveSession(params: {
 
   const nowMs = Date.now();
   const nowIso = new Date(nowMs).toISOString();
-  const cleanDevice = deviceId.trim();
+  const cleanDevice = normalizeSafeDeviceId(deviceId);
+  if (!cleanDevice) {
+    return { success: false, conflict: true, reason: 'invalid_device_id' };
+  }
 
   // 1. In-process microsecond barrier
   if (!force) {

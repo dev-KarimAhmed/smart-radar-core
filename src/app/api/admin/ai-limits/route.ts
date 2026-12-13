@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { verifyAdminCaller } from '@/lib/admin-auth-verifier';
-import { supabaseAdmin } from '@/lib/supabase-admin';
 import {
   getAiDailyLimits,
   saveAiDailyLimits,
@@ -8,29 +7,8 @@ import {
 
 export const dynamic = 'force-dynamic';
 
-async function requireAdminCaller(req: Request) {
-  const verified = await verifyAdminCaller(req);
-  if (verified) return verified;
-
-  if (process.env.NODE_ENV !== 'production') {
-    const adminId = (req.headers.get('x-admin-id') || '').trim();
-    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(adminId);
-    if (isUuid) {
-      const { data: profile } = await supabaseAdmin
-        .from('profiles')
-        .select('*')
-        .eq('id', adminId)
-        .maybeSingle();
-      if (profile && String(profile.role || '').toUpperCase() === 'ADMIN') {
-        return profile;
-      }
-    }
-  }
-  return null;
-}
-
 export async function GET(req: Request) {
-  const caller = await requireAdminCaller(req);
+  const caller = await verifyAdminCaller(req);
   if (!caller) {
     return NextResponse.json({ success: false, error: 'غير مصرح لك بالوصول.' }, { status: 401 });
   }
@@ -44,7 +22,7 @@ export async function GET(req: Request) {
 }
 
 export async function PUT(req: Request) {
-  const caller = await requireAdminCaller(req);
+  const caller = await verifyAdminCaller(req);
   if (!caller) {
     return NextResponse.json({ success: false, error: 'غير مصرح لك بالوصول.' }, { status: 401 });
   }

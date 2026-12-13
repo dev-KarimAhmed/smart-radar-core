@@ -14,8 +14,10 @@ export const DEFAULT_AI_DAILY_LIMITS: AiDailyLimitsConfig = {
   adminDailyLimit: 150,
 };
 
-const CACHE_TTL_MS = 30_000;
-let cachedLimits: { value: AiDailyLimitsConfig; expiresAt: number } | null = null;
+const CACHE_TTL_MS = 5_000;
+const globalForAiLimits = globalThis as typeof globalThis & {
+  __radarAiDailyLimitsCache?: { value: AiDailyLimitsConfig; expiresAt: number } | null;
+};
 
 function clampLimit(val: unknown, fallback: number): number {
   const num = Number(val);
@@ -37,8 +39,9 @@ function parseLimits(raw: string): AiDailyLimitsConfig {
 }
 
 export async function getAiDailyLimits(): Promise<AiDailyLimitsConfig> {
-  if (cachedLimits && Date.now() < cachedLimits.expiresAt) {
-    return cachedLimits.value;
+  const cached = globalForAiLimits.__radarAiDailyLimitsCache;
+  if (cached && Date.now() < cached.expiresAt) {
+    return cached.value;
   }
 
   try {
@@ -51,7 +54,7 @@ export async function getAiDailyLimits(): Promise<AiDailyLimitsConfig> {
       .maybeSingle();
 
     const value = data?.answer_ar ? parseLimits(String(data.answer_ar)) : { ...DEFAULT_AI_DAILY_LIMITS };
-    cachedLimits = { value, expiresAt: Date.now() + CACHE_TTL_MS };
+    globalForAiLimits.__radarAiDailyLimitsCache = { value, expiresAt: Date.now() + CACHE_TTL_MS };
     return value;
   } catch {
     return { ...DEFAULT_AI_DAILY_LIMITS };
@@ -95,6 +98,6 @@ export async function saveAiDailyLimits(input: Partial<AiDailyLimitsConfig>): Pr
     if (error) throw new Error(error.message);
   }
 
-  cachedLimits = { value: next, expiresAt: Date.now() + CACHE_TTL_MS };
+  globalForAiLimits.__radarAiDailyLimitsCache = { value: next, expiresAt: Date.now() + CACHE_TTL_MS };
   return next;
 }

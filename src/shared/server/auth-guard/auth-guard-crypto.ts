@@ -15,7 +15,12 @@ interface RateLimitBucket {
   resetAt: number;
 }
 
-const rateLimitStore = new Map<string, RateLimitBucket>();
+const globalForRateLimit = globalThis as typeof globalThis & {
+  __radarRateLimitStore?: Map<string, RateLimitBucket>;
+};
+const rateLimitStore =
+  globalForRateLimit.__radarRateLimitStore ??
+  (globalForRateLimit.__radarRateLimitStore = new Map<string, RateLimitBucket>());
 const RATE_LIMIT_MAX_BUCKETS = 10_000;
 
 export function consumeRateLimit(

@@ -137,7 +137,7 @@ export async function POST(req: Request) {
     // Authoritative profile role, status, and active session check
     const { data: profile } = await adminClient
       .from('profiles')
-      .select('id, role, status, rank_audit_log')
+      .select('id, role, status, rank_audit_log, active_device_id, last_seen_at')
       .eq('id', user.id)
       .maybeSingle();
 

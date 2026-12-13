@@ -6,9 +6,11 @@ import {
   getVerifiedUserResult,
   getServerSupabaseAdmin,
 } from '@/shared/server/api-auth-guard';
-import { clearActiveSession } from '@/app/api/auth/login/login-session-guard';
-
-const MAX_DEVICE_ID_LENGTH = 128;
+import {
+  clearActiveSession,
+  claimActiveSession,
+  normalizeSafeDeviceId,
+} from '@/app/api/auth/login/login-session-guard';
 
 export async function POST(req: Request) {
   try {
@@ -39,8 +41,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ active: false, error: 'forbidden_user_mismatch' }, { status: 403 });
     }
 
-    const deviceId = typeof body.deviceId === 'string' ? body.deviceId.trim() : '';
-    if (!deviceId || deviceId.length > MAX_DEVICE_ID_LENGTH) {
+    const deviceId = normalizeSafeDeviceId(body.deviceId);
+    if (!deviceId) {
       return NextResponse.json({ active: false, error: 'missing_or_invalid_device_id' }, { status: 400 });
     }
 
@@ -56,23 +58,21 @@ export async function POST(req: Request) {
     const userId = caller.id;
     const nowIso = new Date().toISOString();
     const existingMeta = (caller.rawUser?.user_metadata || {}) as Record<string, unknown>;
-    let currentActiveDevice =
-      typeof existingMeta.active_device_id === 'string' && existingMeta.active_device_id.trim()
-        ? existingMeta.active_device_id.trim()
-        : null;
+    let currentActiveDevice: string | null = null;
+    try {
+      const { data: profile } = await adminClient
+        .from('profiles')
+        .select('id, active_device_id')
+        .eq('id', userId)
+        .maybeSingle();
 
-    if (!currentActiveDevice) {
-      try {
-        const { data: profile } = await adminClient
-          .from('profiles')
-          .select('id, active_device_id')
-          .eq('id', userId)
-          .maybeSingle();
+      if (profile?.active_device_id) {
+        currentActiveDevice = String(profile.active_device_id).trim();
+      }
+    } catch {}
 
-        if (profile?.active_device_id) {
-          currentActiveDevice = String(profile.active_device_id).trim();
-        }
-      } catch {}
+    if (!currentActiveDevice && typeof existingMeta.active_device_id === 'string' && existingMeta.active_device_id.trim()) {
+      currentActiveDevice = existingMeta.active_device_id.trim();
     }
 
     const tokenSessionId = caller.sessionId ?? extractJwtSessionId(caller.token);
@@ -84,40 +84,26 @@ export async function POST(req: Request) {
       return NextResponse.json({ active: false, released: true });
     }
 
-    // Claim lock if currently unclaimed
+    // Atomically claim lock if currently unclaimed (CAS)
     if (!currentActiveDevice) {
-      await Promise.allSettled([
-        adminClient.auth.admin.updateUserById(userId, {
-          user_metadata: {
-            ...existingMeta,
-            active_device_id: deviceId,
-            last_seen_at: nowIso,
-            ...(tokenSessionId ? { active_session_id: tokenSessionId } : {}),
-          },
-        }),
-        adminClient
-          .from('profiles')
-          .update({ active_device_id: deviceId, last_seen_at: nowIso })
-          .eq('id', userId),
-      ]);
-
+      const claim = await claimActiveSession({
+        adminClient,
+        userId,
+        deviceId,
+        sessionId: tokenSessionId,
+      });
+      if (!claim.success) {
+        return NextResponse.json({ active: false, conflict: true });
+      }
       return NextResponse.json({ active: true, claimed: true });
     }
 
-    // Active device matches -> refresh last_seen_at
+    // Active device matches -> refresh last_seen_at in profiles only (avoids GoTrue Admin rate limits)
     if (currentActiveDevice === deviceId) {
-      await Promise.allSettled([
-        adminClient.auth.admin.updateUserById(userId, {
-          user_metadata: {
-            ...existingMeta,
-            last_seen_at: nowIso,
-          },
-        }),
-        adminClient
-          .from('profiles')
-          .update({ last_seen_at: nowIso })
-          .eq('id', userId),
-      ]);
+      await adminClient
+        .from('profiles')
+        .update({ last_seen_at: nowIso })
+        .eq('id', userId);
 
       return NextResponse.json({ active: true });
     }

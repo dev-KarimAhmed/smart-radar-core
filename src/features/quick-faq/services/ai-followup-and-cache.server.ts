@@ -77,10 +77,10 @@ const TOPIC_BANKS: TopicBank[] = [
   {
     keywords: /(رتب|الرتب|برونز|فضي|ذهبي|بلاتيني|ماسي|ترقي|rank|tier|silver|gold|bronze|platinum|diamond)/i,
     ar: [
-      'أنا إيه الرتبة بتاعتي؟',
-      'إيه الرتب الموجودة ومميزات كل رتبة؟',
-      'إزاي أعلي رتبتي بسرعة؟',
-      'إيه شروط الترقية للرتبة الأعلى؟',
+      'ما هي رتبتي الحالية؟',
+      'ما الرتب المتوفرة ومميزات كل رتبة؟',
+      'كيف أرفع رتبتي في المنصة؟',
+      'ما شروط الترقية للرتبة الأعلى؟',
     ],
     en: [
       'What is my current rank?',
@@ -92,9 +92,9 @@ const TOPIC_BANKS: TopicBank[] = [
   {
     keywords: /(رحل|مشوار|طلب|مكتمل|الرحلات|trip|ride|completed|order)/i,
     ar: [
-      'أنا عامل كام رحلة مكتملة؟',
-      'إزاي بيتحسب سعر الرحلة؟',
-      'إيه شروط قبول أو إلغاء الرحلة؟',
+      'كم عدد رحلاتي المكتملة؟',
+      'كيف يتم احتساب تسعيرة الرحلة؟',
+      'ما شروط قبول أو إلغاء الرحلة؟',
       'كيف أتابع حالة رحلاتي؟',
     ],
     en: [
@@ -107,10 +107,10 @@ const TOPIC_BANKS: TopicBank[] = [
   {
     keywords: /(ساع|رصيد|باقة|شحن|محفظ|دفع|cliq|زين|أورنج|balance|hours|wallet|package|credit)/i,
     ar: [
-      'معايا كام ساعة رادار متبقية؟',
-      'إزاي أشحن الرصيد أو الباقة؟',
-      'إيه الباقات المتاحة للكباتن؟',
-      'متى يتم خصم ساعات التشغيل؟',
+      'كم ساعة متبقية في رصيدي؟',
+      'كيف أشحن الرصيد أو أفعّل باقة؟',
+      'ما الباقات المتاحة للكباتن؟',
+      'متى يتم احتساب ساعات التشغيل؟',
     ],
     en: [
       'How many radar hours do I have left?',
@@ -122,14 +122,14 @@ const TOPIC_BANKS: TopicBank[] = [
   {
     keywords: /(تقييم|نقاط|مناع|حظر|إلغاء|الغاء|rating|score|immunity|ban|cancel)/i,
     ar: [
-      'تقييمي الحالي كام؟',
-      'إزاي أحافظ على نقاط المناعة؟',
-      'إيه تأثير الإلغاء المتكرر على الحساب؟',
-      'إزاي أرفع تقييمي في المنصة؟',
+      'ما هو تقييمي الحالي؟',
+      'كيف أحافظ على جودة حسابي؟',
+      'ما تأثير الإلغاء المتكرر على الحساب؟',
+      'كيف أرفع تقييمي في المنصة؟',
     ],
     en: [
       'What is my current rating?',
-      'How do I maintain my immunity score?',
+      'How do I keep my account in good standing?',
       'How do repeated cancellations affect my account?',
       'How can I improve my platform rating?',
     ],
@@ -137,14 +137,14 @@ const TOPIC_BANKS: TopicBank[] = [
   {
     keywords: /(إحال|احال|دعو|مندوب|عمول|كود|referral|invite|delegate|commission)/i,
     ar: [
-      'إزاي أستفيد من نظام الإحالة؟',
-      'إيه شروط استحقاق عمولة الإحالة؟',
-      'فين ألاقي كود أو رابط الدعوة؟',
-      'كم عدد الإحالات الخاصة بي؟',
+      'كيف أستفيد من برنامج الدعوات؟',
+      'ما شروط استحقاق مكافأة الدعوة؟',
+      'أين أجد رمز أو رابط الدعوة الخاص بي؟',
+      'كم عدد الدعوات المسجلة لدي؟',
     ],
     en: [
-      'How does the referral system work?',
-      'What are the conditions to earn referral commission?',
+      'How does the referral program work?',
+      'What are the conditions to earn referral rewards?',
       'Where can I find my referral code or link?',
       'How many referrals do I have?',
     ],

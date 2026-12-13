@@ -76,17 +76,33 @@ function normalizeArabicText(input: string): string {
     .replace(/\s+/g, ' ');
 }
 
-function formatLocalDate(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+function resolveTargetTimeZone(country?: string): string {
+  return String(country || '').toUpperCase() === 'EG' ? 'Africa/Cairo' : 'Asia/Amman';
 }
 
-function formatLocalTime(date: Date): string {
-  const hh = String(date.getHours()).padStart(2, '0');
-  const mm = String(date.getMinutes()).padStart(2, '0');
-  return `${hh}:${mm}`;
+function getZonedDateParts(date: Date, timeZone: string): { dateStr: string; timeStr: string } {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(date);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value || '00';
+  return {
+    dateStr: `${get('year')}-${get('month')}-${get('day')}`,
+    timeStr: `${get('hour')}:${get('minute')}`,
+  };
+}
+
+function formatLocalDate(date: Date, country?: string): string {
+  return getZonedDateParts(date, resolveTargetTimeZone(country)).dateStr;
+}
+
+function formatLocalTime(date: Date, country?: string): string {
+  return getZonedDateParts(date, resolveTargetTimeZone(country)).timeStr;
 }
 
 export interface AdContextInput {
@@ -103,50 +119,35 @@ export function validateAdMediaFile(
   const isImg = ALLOWED_AD_IMAGE_TYPES.has(file.type);
   const isVid = ALLOWED_AD_VIDEO_TYPES.has(file.type);
   if (!isImg && !isVid) {
-    return {
-      ok: false,
-      error: isArabic
-        ? 'نوع الملف غير مدعوم. المسموح: JPG, PNG, WEBP, GIF أو MP4, WEBM.'
-        : 'Unsupported file type. Allowed: JPG, PNG, WEBP, GIF or MP4, WEBM.',
-    };
+    return { ok: false, error: isArabic ? 'نوع الملف غير مدعوم. المسموح: JPG, PNG, WEBP, GIF أو MP4, WEBM.' : 'Unsupported file type.' };
   }
   if (isImg && file.size > AD_MAX_IMAGE_BYTES) {
-    return {
-      ok: false,
-      error: isArabic
-        ? `حجم الصورة يتجاوز الحد الأقصى المسموح (${AD_MAX_IMAGE_MB} ميجابايت).`
-        : `Image exceeds max size (${AD_MAX_IMAGE_MB} MB).`,
-    };
+    return { ok: false, error: isArabic ? `حجم الصورة يتجاوز الحد الأقصى المسموح (${AD_MAX_IMAGE_MB} ميجابايت).` : `Image exceeds ${AD_MAX_IMAGE_MB} MB.` };
   }
   if (isVid && file.size > AD_MAX_VIDEO_BYTES) {
-    return {
-      ok: false,
-      error: isArabic
-        ? `حجم الفيديو يتجاوز الحد الأقصى المسموح (${AD_MAX_VIDEO_MB} ميجابايت).`
-        : `Video exceeds max size (${AD_MAX_VIDEO_MB} MB).`,
-    };
+    return { ok: false, error: isArabic ? `حجم الفيديو يتجاوز الحد الأقصى المسموح (${AD_MAX_VIDEO_MB} ميجابايت).` : `Video exceeds ${AD_MAX_VIDEO_MB} MB.` };
   }
   return { ok: true, isVideo: isVid };
 }
 
 export function isAdScheduleExpired(targeting?: AdTargetingMeta, now: Date = new Date()): boolean {
   if (!targeting?.targetDate) return false;
-  const todayStr = formatLocalDate(now);
+  const todayStr = formatLocalDate(now, targeting.country);
   if (targeting.targetDate < todayStr) return true;
   if (targeting.targetDate === todayStr && targeting.timeTo) {
-    return formatLocalTime(now) > targeting.timeTo;
+    return formatLocalTime(now, targeting.country) > targeting.timeTo;
   }
   return false;
 }
 
 export function validateAdSchedule(
-  meta: Pick<AdTargetingMeta, 'targetDate' | 'timeFrom' | 'timeTo'>,
+  meta: Pick<AdTargetingMeta, 'targetDate' | 'timeFrom' | 'timeTo' | 'country'>,
   isArabic: boolean,
   now: Date = new Date(),
   previous?: Pick<AdTargetingMeta, 'targetDate' | 'timeFrom' | 'timeTo'>,
 ): { ok: true } | { ok: false; error: string } {
-  const todayStr = formatLocalDate(now);
-  const currentHm = formatLocalTime(now);
+  const todayStr = formatLocalDate(now, meta.country);
+  const currentHm = formatLocalTime(now, meta.country);
   const targetDate = cleanStr(meta.targetDate);
   const timeFrom = cleanStr(meta.timeFrom);
   const timeTo = cleanStr(meta.timeTo);
@@ -214,14 +215,14 @@ export function doesAdMatchContext(ad: any, context: AdContextInput): boolean {
   }
 
   if (targeting.targetDate) {
-    const todayStr = formatLocalDate(now);
+    const todayStr = formatLocalDate(now, targeting.country || context.countryCode);
     if (todayStr !== targeting.targetDate) {
       return false;
     }
   }
 
   if (targeting.timeFrom || targeting.timeTo) {
-    const currentHm = formatLocalTime(now);
+    const currentHm = formatLocalTime(now, targeting.country || context.countryCode);
     const from = targeting.timeFrom;
     const to = targeting.timeTo;
     if (from && to) {
