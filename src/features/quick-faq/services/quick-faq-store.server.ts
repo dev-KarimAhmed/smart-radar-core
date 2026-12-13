@@ -45,7 +45,9 @@ export async function listQuickFaqItems(params?: {
     throw new Error(error?.message || 'Failed to fetch quick_faq_items from Supabase');
   }
 
-  return data.map(mapRow);
+  return data
+    .filter((row) => String(row.question_ar || '') !== '__AI_DAILY_LIMITS_CONFIG__')
+    .map(mapRow);
 }
 
 export async function createQuickFaqItem(input: CreateQuickFaqInput): Promise<QuickFaqItem> {

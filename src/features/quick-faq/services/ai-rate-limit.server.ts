@@ -1,4 +1,5 @@
 import { consumeRateLimit } from '@/shared/server/api-auth-guard';
+import { getAiDailyLimits, type AiDailyLimitsConfig } from './ai-daily-limits.server';
 
 const ONE_MINUTE_MS = 60_000;
 const ONE_DAY_MS = 24 * 60 * 60_000;
@@ -12,28 +13,37 @@ export interface AiRateLimitDecision {
   message: string;
 }
 
-function getTierLimits(role?: string | null, isAuthenticated?: boolean) {
-  if (String(role || '').toUpperCase() === 'ADMIN') {
-    return { perMinute: 20, perDay: 150 };
+function getTierLimits(
+  role: string | null | undefined,
+  isAuthenticated: boolean,
+  dailyLimits: AiDailyLimitsConfig,
+) {
+  const upper = String(role || '').toUpperCase();
+  if (upper === 'ADMIN') {
+    return { perMinute: 20, perDay: dailyLimits.adminDailyLimit };
+  }
+  if (upper === 'CAPTAIN' || upper === 'DRIVER') {
+    return { perMinute: 8, perDay: dailyLimits.captainDailyLimit };
   }
   if (isAuthenticated) {
-    return { perMinute: 8, perDay: 30 };
+    return { perMinute: 8, perDay: dailyLimits.riderDailyLimit };
   }
   return { perMinute: 4, perDay: 8 };
 }
 
 /**
- * ChatGPT-style two-tier rate limiter (burst per-minute + daily fair-use quota).
+ * ChatGPT-style two-tier rate limiter (burst per-minute + configurable daily fair-use quota).
  * Keys by userId when authenticated (prevents shared-WiFi false positives) and by IP for guests.
  */
-export function checkAiAssistantRateLimit(params: {
+export async function checkAiAssistantRateLimit(params: {
   userId?: string | null;
   role?: string | null;
   ip: string;
-}): AiRateLimitDecision {
+}): Promise<AiRateLimitDecision> {
   const isAuthenticated = Boolean(params.userId);
   const subjectKey = isAuthenticated ? `user:${params.userId}` : `guest:${params.ip}`;
-  const { perMinute, perDay } = getTierLimits(params.role, isAuthenticated);
+  const dailyLimits = await getAiDailyLimits();
+  const { perMinute, perDay } = getTierLimits(params.role, isAuthenticated, dailyLimits);
 
   const burst = consumeRateLimit(`ai-chat:${subjectKey}:min`, perMinute, ONE_MINUTE_MS);
   if (!burst.allowed) {

@@ -39,7 +39,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const rl = checkAiAssistantRateLimit({
+  const rl = await checkAiAssistantRateLimit({
     userId: caller?.id,
     role: caller?.role,
     ip,

@@ -14,6 +14,7 @@ import {
 import { QuickFaqAdminItemRow } from './quick-faq-admin-item-row';
 import { QuickFaqRoleSelect } from './quick-faq-role-select';
 import { AiKnowledgeUploadCard } from './ai-knowledge-upload-card';
+import { AiDailyLimitsCard } from './ai-daily-limits-card';
 
 export function QuickFaqAdminPanel() {
   const { isArabic } = useDashboardLanguage();
@@ -139,6 +140,7 @@ export function QuickFaqAdminPanel() {
 
       <CardContent className="p-5 space-y-6">
         <AiKnowledgeUploadCard isArabic={isArabic} adminId={adminId} />
+        <AiDailyLimitsCard />
 
         <div className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.02] p-4">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
