@@ -91,3 +91,20 @@ Client env is exposed via `NEXT_PUBLIC_*` (Next) — Supabase reads `NEXT_PUBLIC
 ## Design philosophy (from README)
 
 "Zero-cost, backend-first." Heavy geo math runs on-device (local Haversine, ~1.1km geo-grid cells for O(1) trip lookup, `src/lib/geo-grid.ts`) to avoid paid map APIs; the server (both `server.ts` and `functions/`) is the sole authority for security-sensitive decisions; Firestore documents model trips as ephemeral geo-scoped entries that expire/purge (see `cleanupRouter` and `functions/src/handlers/cleanup.ts`).
+
+## Working economically
+
+Match effort to the hardest part of the task:
+
+- **Small** (question, lookup, one-file edit): answer or edit directly, with at most one quick check.
+- **Medium** (feature, normal bug): read only the files involved, change them, run the one relevant test (see Commands).
+- **High risk** (auth, RLS, migrations, production data, wallet/payments, deletes): take the time needed and verify. Never cut corners here to save usage.
+
+While working:
+
+- Search first, then read only the matching lines. Limit command output; never dump full logs, lockfiles, or build output.
+- Do only what was asked; mention extra ideas in one line.
+- If the same fix fails twice, stop and explain what is blocking.
+- Run the full `npm run verify` once at the end of a larger change, not after every edit.
+- No subagents, deep research, or screenshots unless asked or there is no other way to check the work.
+- Reply with the result first, in a few lines, in the user's language.
