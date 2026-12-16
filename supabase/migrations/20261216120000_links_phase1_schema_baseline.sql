@@ -55,20 +55,29 @@ CREATE TABLE IF NOT EXISTS public.ad_campaigns (
 
 ALTER TABLE public.ad_campaigns ENABLE ROW LEVEL SECURITY;
 
-DROP POLICY IF EXISTS ad_campaigns_manage_admin ON public.ad_campaigns;
-CREATE POLICY ad_campaigns_manage_admin ON public.ad_campaigns
-  FOR ALL TO authenticated
-  USING (public.is_admin())
-  WITH CHECK (public.is_admin());
+-- Policies and trigger are created only when missing, so the file never drops anything that
+-- already exists on the live project.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'ad_campaigns'
+                 AND policyname = 'ad_campaigns_manage_admin') THEN
+    CREATE POLICY ad_campaigns_manage_admin ON public.ad_campaigns
+      FOR ALL TO authenticated
+      USING (public.is_admin())
+      WITH CHECK (public.is_admin());
+  END IF;
 
-DROP POLICY IF EXISTS ad_campaigns_select_active_or_owner ON public.ad_campaigns;
-CREATE POLICY ad_campaigns_select_active_or_owner ON public.ad_campaigns
-  FOR SELECT TO anon, authenticated
-  USING (
-    upper(coalesce(status::text, '')) = 'ACTIVE'
-    OR advertiser_id = (SELECT auth.uid())
-    OR public.is_admin()
-  );
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'ad_campaigns'
+                 AND policyname = 'ad_campaigns_select_active_or_owner') THEN
+    CREATE POLICY ad_campaigns_select_active_or_owner ON public.ad_campaigns
+      FOR SELECT TO anon, authenticated
+      USING (
+        upper(coalesce(status::text, '')) = 'ACTIVE'
+        OR advertiser_id = (SELECT auth.uid())
+        OR public.is_admin()
+      );
+  END IF;
+END $$;
 
 GRANT SELECT ON public.ad_campaigns TO anon;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.ad_campaigns TO authenticated;
@@ -103,12 +112,24 @@ $function$;
 
 REVOKE ALL ON FUNCTION public.generate_profile_serial_id() FROM PUBLIC, anon, authenticated;
 
-DROP TRIGGER IF EXISTS tr_generate_profile_serial_id ON public.profiles;
-CREATE TRIGGER tr_generate_profile_serial_id
-  BEFORE INSERT ON public.profiles
-  FOR EACH ROW EXECUTE FUNCTION public.generate_profile_serial_id();
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'public.profiles'::regclass
+                 AND tgname = 'tr_generate_profile_serial_id' AND NOT tgisinternal) THEN
+    CREATE TRIGGER tr_generate_profile_serial_id
+      BEFORE INSERT ON public.profiles
+      FOR EACH ROW EXECUTE FUNCTION public.generate_profile_serial_id();
+  END IF;
+END $$;
 
 -- ---------------------------------------------------------------------------------------------
 -- 3. profiles: drop the read-everything policy (live already has only self-or-admin policies)
 -- ---------------------------------------------------------------------------------------------
-DROP POLICY IF EXISTS "Enable select for authenticated users" ON public.profiles;
+-- (live already has no such policy, so this is a no-op there)
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'profiles'
+             AND policyname = 'Enable select for authenticated users') THEN
+    EXECUTE 'DROP POLICY "Enable select for authenticated users" ON public.profiles';
+  END IF;
+END $$;
