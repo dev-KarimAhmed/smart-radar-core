@@ -7,58 +7,16 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import { insertDualNotification } from './users-shared';
 
 export async function handleResetPenalties(body: any, userId: string) {
-  const { data: currProfile } = await supabaseAdmin
-    .from('profiles')
-    .select('role, rank_audit_log')
-    .eq('id', userId)
-    .single();
+  // One atomic, audited write inside the database (20261216121000_links_phase1_hardening.sql).
+  // It replaces the old CAPTAIN -> RIDER -> CAPTAIN role flip, which could leave a captain stuck
+  // as RIDER if the second write failed. The captain's role is never changed.
+  const { data: resetResult, error: resetError } = await supabaseAdmin.rpc('admin_reset_captain_penalties', {
+    p_user_id: userId,
+  });
 
-  const originalRole = currProfile?.role || 'CAPTAIN';
-  let currentLogs: string[] = Array.isArray(currProfile?.rank_audit_log) ? [...currProfile.rank_audit_log] : [];
-  currentLogs = currentLogs.filter(l => l !== 'ACCOUNT_SUSPENDED');
-  currentLogs.push(`RESET_PENALTIES_${Date.now()}`);
+  if (resetError) throw resetError;
 
-  const updatePayload: Record<string, any> = {
-    penalty_count: 0,
-    rating: 5.0,
-    trust_score: 5.0,
-    trust_rating: 5.0,
-    behavior_rating: 5.0,
-    rank_penalty_expires_at: null,
-    rank_audit_log: currentLogs,
-    status: 'IDLE',
-    updated_at: new Date().toISOString(),
-  };
-
-  if (originalRole === 'CAPTAIN' || originalRole === 'DRIVER') {
-    const { error: err1 } = await supabaseAdmin
-      .from('profiles')
-      .update({
-        role: 'RIDER',
-        ...updatePayload,
-      })
-      .eq('id', userId);
-
-    if (err1) throw err1;
-
-    const { error: err2 } = await supabaseAdmin
-      .from('profiles')
-      .update({
-        role: originalRole,
-        status: 'IDLE',
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', userId);
-
-    if (err2) throw err2;
-  } else {
-    const { error } = await supabaseAdmin
-      .from('profiles')
-      .update(updatePayload)
-      .eq('id', userId);
-
-    if (error) throw error;
-  }
+  const originalRole = String((resetResult as { role?: string } | null)?.role || 'CAPTAIN').toUpperCase();
 
   try {
     await supabaseAdmin.auth.admin.updateUserById(userId, {
