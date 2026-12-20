@@ -26,7 +26,6 @@ export const CAPTAIN_SECTOR_ADS: CaptainSectorAd[] = [
     forDriver: true,
     adType: 'CAPTAIN_PROFESSIONAL',
     isCaptainSectorAd: true,
-    whatsapp: '962790000000',
     phone: '0790000000',
     content: {
       title: 'أنت سائق؟ حوّل حركتك إلى فرصة للربح',
@@ -59,7 +58,6 @@ export const CAPTAIN_SECTOR_ADS: CaptainSectorAd[] = [
     forDriver: true,
     adType: 'CAPTAIN_PROFESSIONAL',
     isCaptainSectorAd: true,
-    whatsapp: '962790000000',
     phone: '0790000000',
     content: {
       title: 'انتشار لا يتوقف - شبكة بينكم للإعلان الرقمي',
@@ -92,7 +90,6 @@ export const CAPTAIN_SECTOR_ADS: CaptainSectorAd[] = [
     forDriver: true,
     adType: 'CAPTAIN_PROFESSIONAL',
     isCaptainSectorAd: true,
-    whatsapp: '962790000000',
     phone: '0790000000',
     content: {
       title: 'رابطك الخاص هو البداية - بدون عمولات',
@@ -125,7 +122,6 @@ export const CAPTAIN_SECTOR_ADS: CaptainSectorAd[] = [
     forDriver: true,
     adType: 'CAPTAIN_PROFESSIONAL',
     isCaptainSectorAd: true,
-    whatsapp: '962790000000',
     phone: '0790000000',
     content: {
       title: 'من قمرة مركبة... إلى قائد إعلانات',
@@ -158,7 +154,6 @@ export const CAPTAIN_SECTOR_ADS: CaptainSectorAd[] = [
     forDriver: true,
     adType: 'CAPTAIN_PROFESSIONAL',
     isCaptainSectorAd: true,
-    whatsapp: '962790000000',
     phone: '0790000000',
     content: {
       title: 'حوّل رحلاتك إلى فرصة دخل إضافي مع بينكم',

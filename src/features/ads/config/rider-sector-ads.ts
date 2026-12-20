@@ -28,7 +28,6 @@ export const RIDER_SECTOR_ADS: RiderSectorAd[] = [
     adType: 'RIDER_BENEFIT',
     isRiderSectorAd: true,
     isCaptainSectorAd: true,
-    whatsapp: '962790000000',
     phone: '0790000000',
     content: {
       title: 'محيطك بين يديك... بأسعار تنافسية',
@@ -63,7 +62,6 @@ export const RIDER_SECTOR_ADS: RiderSectorAd[] = [
     adType: 'RIDER_BENEFIT',
     isRiderSectorAd: true,
     isCaptainSectorAd: true,
-    whatsapp: '962790000000',
     phone: '0790000000',
     content: {
       title: 'لماذا تبحث طويلاً؟ والكابتن المناسب قد يكون بالقرب منك!',
@@ -99,7 +97,6 @@ export const RIDER_SECTOR_ADS: RiderSectorAd[] = [
     adType: 'RIDER_BENEFIT',
     isRiderSectorAd: true,
     isCaptainSectorAd: true,
-    whatsapp: '962790000000',
     phone: '0790000000',
     content: {
       title: 'بينكم: تجربتك الأذكى للتنقّل والإعلان الرقمي',
@@ -134,7 +131,6 @@ export const RIDER_SECTOR_ADS: RiderSectorAd[] = [
     adType: 'RIDER_BENEFIT',
     isRiderSectorAd: true,
     isCaptainSectorAd: true,
-    whatsapp: '962790000000',
     phone: '0790000000',
     content: {
       title: 'خياراتك تبدأ من هنا! كل خيارات التنقّل في مكان واحد',
