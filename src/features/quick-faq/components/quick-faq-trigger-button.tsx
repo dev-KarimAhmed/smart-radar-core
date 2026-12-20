@@ -63,6 +63,7 @@ export function shouldShowFloatingQuickFaqTrigger(pathname: string | null): bool
     path === '/register' ||
     path.startsWith('/login/driver') ||
     path.startsWith('/register/driver') ||
+    path.startsWith('/rider') ||
     path.startsWith('/captain') ||
     path.startsWith('/driver')
   );

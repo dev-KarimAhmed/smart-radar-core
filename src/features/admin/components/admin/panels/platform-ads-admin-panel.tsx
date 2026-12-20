@@ -2,24 +2,16 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Car, Loader2, Megaphone, User } from 'lucide-react';
+import { Car, Megaphone, User } from 'lucide-react';
 import { useDashboardLanguage } from '@/hooks/use-dashboard-language';
 import { useAuth } from '@/hooks/use-auth';
 import { supabase } from '@/lib/supabase-client';
 import { AD_CAMPAIGNS_QUERY_KEY } from '@/hooks/use-ad-campaigns';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
 import { AdUploadForm } from './platform-ads/ad-upload-form';
-import { PlatformAdItemCard, type PlatformAdRow } from './platform-ads/platform-ad-item-card';
+import { PlatformAdDeleteDialog } from './platform-ads/platform-ad-delete-dialog';
+import { type PlatformAdRow } from './platform-ads/platform-ad-item-card';
+import { PlatformAdsListSection } from './platform-ads/platform-ads-list-section';
 
 export function PlatformAdsAdminPanel() {
   const { isArabic, direction } = useDashboardLanguage();
@@ -30,8 +22,11 @@ export function PlatformAdsAdminPanel() {
   const [items, setItems] = useState<PlatformAdRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
   const [editingAd, setEditingAd] = useState<PlatformAdRow | null>(null);
   const [pendingDeleteAd, setPendingDeleteAd] = useState<PlatformAdRow | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [pendingBulkDeleteIds, setPendingBulkDeleteIds] = useState<string[]>([]);
 
   const getHeaders = useCallback(async (): Promise<Record<string, string>> => {
     const { data } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
@@ -91,6 +86,7 @@ export function PlatformAdsAdminPanel() {
       });
       if (res.ok) {
         if (editingAd?.id === id) setEditingAd(null);
+        setSelectedIds((prev) => prev.filter((itemId) => itemId !== id));
         await refreshAll();
       }
     } finally {
@@ -99,9 +95,39 @@ export function PlatformAdsAdminPanel() {
     }
   };
 
+  const handleBulkDelete = async (ids: string[]) => {
+    if (ids.length === 0) return;
+    setBulkDeleting(true);
+    try {
+      const headers = await getHeaders();
+      const res = await fetch('/api/admin/platform-ads', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json', ...headers },
+        body: JSON.stringify({ ids }),
+      });
+      if (res.ok) {
+        if (editingAd && ids.includes(editingAd.id)) setEditingAd(null);
+        setSelectedIds((prev) => prev.filter((itemId) => !ids.includes(itemId)));
+        await refreshAll();
+      }
+    } finally {
+      setBulkDeleting(false);
+      setPendingBulkDeleteIds([]);
+    }
+  };
+
   const filteredItems = items.filter((item) =>
     activeAudience === 'captain' ? Boolean(item.for_driver) : !item.for_driver,
   );
+
+  const toggleSelect = (id: string) => {
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
+  };
+
+  const toggleSelectAll = () => {
+    const allSelected = filteredItems.length > 0 && filteredItems.every((item) => selectedIds.includes(item.id));
+    setSelectedIds(allSelected ? [] : filteredItems.map((item) => item.id));
+  };
 
   return (
     <div dir={direction} className="space-y-6 rounded-3xl border border-white/10 bg-[#080F1D]/90 p-4 sm:p-6">
@@ -128,6 +154,7 @@ export function PlatformAdsAdminPanel() {
             onClick={() => {
               setActiveAudience('rider');
               setEditingAd(null);
+              setSelectedIds([]);
             }}
             className={cn(
               'inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-black transition cursor-pointer',
@@ -144,6 +171,7 @@ export function PlatformAdsAdminPanel() {
             onClick={() => {
               setActiveAudience('captain');
               setEditingAd(null);
+              setSelectedIds([]);
             }}
             className={cn(
               'inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-black transition cursor-pointer',
@@ -167,74 +195,38 @@ export function PlatformAdsAdminPanel() {
         getHeaders={getHeaders}
       />
 
-      <div className="space-y-3">
-        <h3 className="text-sm font-black text-white">
-          {activeAudience === 'captain'
-            ? isArabic ? 'الإعلانات المرفوعة للكابتن' : 'Uploaded Captain Ads'
-            : isArabic ? 'الإعلانات المرفوعة للمستخدم' : 'Uploaded Rider Ads'}
-          <span className="ms-2 rounded-full bg-white/10 px-2 py-0.5 text-xs text-[#14F5D5]">
-            {filteredItems.length}
-          </span>
-        </h3>
+      <PlatformAdsListSection
+        activeAudience={activeAudience}
+        isArabic={isArabic}
+        loading={loading}
+        items={filteredItems}
+        busyId={busyId}
+        bulkDeleting={bulkDeleting}
+        selectedIds={selectedIds}
+        onToggleSelect={toggleSelect}
+        onToggleSelectAll={toggleSelectAll}
+        onRequestBulkDelete={setPendingBulkDeleteIds}
+        onEdit={(target) => {
+          setEditingAd(target);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onToggleStatus={(target) => void handleToggleStatus(target)}
+        onRequestSingleDelete={setPendingDeleteAd}
+      />
 
-        {loading ? (
-          <div className="flex items-center justify-center py-10">
-            <Loader2 className="h-6 w-6 animate-spin text-[#14F5D5]" />
-          </div>
-        ) : filteredItems.length === 0 ? (
-          <p className="rounded-2xl border border-white/10 bg-black/25 py-8 text-center text-xs text-slate-400">
-            {isArabic ? 'لا توجد إعلانات مرفوعة لهذا القسم حالياً.' : 'No uploaded ads in this section yet.'}
-          </p>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {filteredItems.map((item) => (
-              <PlatformAdItemCard
-                key={item.id}
-                item={item}
-                isArabic={isArabic}
-                busy={busyId === item.id}
-                onEdit={(target) => {
-                  setEditingAd(target);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                onToggleStatus={(target) => void handleToggleStatus(target)}
-                onDelete={() => setPendingDeleteAd(item)}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-
-      <AlertDialog open={Boolean(pendingDeleteAd)} onOpenChange={(open) => { if (!open && !busyId) setPendingDeleteAd(null); }}>
-        <AlertDialogContent dir={direction} className="border-white/10 bg-[#0B1220] text-white">
-          <AlertDialogHeader>
-            <AlertDialogTitle>{isArabic ? 'تأكيد حذف الإعلان' : 'Confirm Ad Deletion'}</AlertDialogTitle>
-            <AlertDialogDescription className="text-slate-300">
-              {isArabic
-                ? `هل أنت متأكد من حذف الإعلان "${pendingDeleteAd?.title || ''}"؟ لا يمكن التراجع عن هذا الإجراء.`
-                : `Are you sure you want to delete "${pendingDeleteAd?.title || ''}"? This action cannot be undone.`}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="gap-2">
-            <AlertDialogCancel
-              disabled={Boolean(busyId)}
-              className="border-white/15 bg-transparent text-slate-200 hover:bg-white/10 hover:text-white cursor-pointer"
-            >
-              {isArabic ? 'إلغاء' : 'Cancel'}
-            </AlertDialogCancel>
-            <AlertDialogAction
-              disabled={Boolean(busyId)}
-              onClick={(e) => {
-                e.preventDefault();
-                if (pendingDeleteAd) void handleDelete(pendingDeleteAd.id);
-              }}
-              className="bg-red-600 text-white hover:bg-red-500 cursor-pointer"
-            >
-              {busyId ? <Loader2 className="h-4 w-4 animate-spin" /> : (isArabic ? 'تأكيد الحذف' : 'Delete')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <PlatformAdDeleteDialog
+        direction={direction}
+        isArabic={isArabic}
+        busy={Boolean(busyId) || bulkDeleting}
+        pendingSingleAd={pendingDeleteAd}
+        pendingBulkIds={pendingBulkDeleteIds}
+        onClose={() => {
+          setPendingDeleteAd(null);
+          setPendingBulkDeleteIds([]);
+        }}
+        onConfirmSingle={(id) => void handleDelete(id)}
+        onConfirmBulk={(ids) => void handleBulkDelete(ids)}
+      />
     </div>
   );
 }

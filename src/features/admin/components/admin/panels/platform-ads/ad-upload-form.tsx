@@ -13,7 +13,12 @@ import {
 import { AdTargetingFields } from './ad-targeting-fields';
 import { AdMediaPreview } from './ad-media-preview';
 import { AdBilingualFields } from './ad-bilingual-fields';
-import { submitPlatformAdForm } from './ad-upload-submit';
+import { AdLinksAndFavoriteFields } from './ad-links-and-favorite-fields';
+import {
+  EMPTY_AD_EXTRA_FIELDS,
+  submitPlatformAdForm,
+  type AdExtraFieldsState,
+} from './ad-upload-submit';
 import type { PlatformAdRow } from './platform-ad-item-card';
 
 interface AdUploadFormProps {
@@ -45,6 +50,7 @@ export function AdUploadForm({
   const [targetDate, setTargetDate] = useState('');
   const [timeFrom, setTimeFrom] = useState('');
   const [timeTo, setTimeTo] = useState('');
+  const [extra, setExtra] = useState<AdExtraFieldsState>(EMPTY_AD_EXTRA_FIELDS);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -57,6 +63,14 @@ export function AdUploadForm({
     setTargetDate(editingAd?.targeting?.targetDate || ''); setTimeFrom(editingAd?.targeting?.timeFrom || '');
     setTimeTo(editingAd?.targeting?.timeTo || ''); setPreviewUrl(editingAd?.media_url || null);
     setIsVideoPreview(Boolean(editingAd?.is_video));
+    setExtra({
+      adLink: editingAd?.targeting?.adLink || '',
+      facebookUrl: editingAd?.targeting?.facebookUrl || '',
+      instagramUrl: editingAd?.targeting?.instagramUrl || '',
+      whatsapp: editingAd?.targeting?.whatsapp || '',
+      email: editingAd?.targeting?.email || '',
+      favoriteDays: editingAd?.targeting?.favoriteDays ? String(editingAd.targeting.favoriteDays) : '',
+    });
   }, [editingAd]);
 
   useEffect(() => {
@@ -108,31 +122,17 @@ export function AdUploadForm({
     try {
       const headers = await getHeaders();
       const result = await submitPlatformAdForm({
-        editingAd,
-        audience,
-        file,
-        title,
-        titleEn,
-        descriptionAr,
-        descriptionEn,
-        country,
-        region,
-        targetDate,
-        timeFrom,
-        timeTo,
-        isArabic,
-        headers,
+        editingAd, audience, file, title, titleEn, descriptionAr, descriptionEn,
+        country, region, targetDate, timeFrom, timeTo, extra, isArabic, headers,
       });
-      if (!result.ok) {
-        setErrorMsg(result.error);
-        return;
-      }
+      if (!result.ok) { setErrorMsg(result.error); return; }
       if (result.didResetMedia) {
         setFile(null);
         if (previewUrl && previewUrl.startsWith('blob:')) URL.revokeObjectURL(previewUrl);
         setPreviewUrl(null);
         setTitle(''); setTitleEn(''); setDescriptionAr(''); setDescriptionEn('');
         setCountry(''); setRegion(''); setTargetDate(''); setTimeFrom(''); setTimeTo('');
+        setExtra(EMPTY_AD_EXTRA_FIELDS);
       }
       if (editingAd) onCancelEdit?.();
       setSuccessMsg(result.message);
@@ -211,6 +211,8 @@ export function AdUploadForm({
           onTimeFromChange={setTimeFrom}
           onTimeToChange={setTimeTo}
         />
+
+        <AdLinksAndFavoriteFields isArabic={isArabic} extra={extra} onChange={setExtra} />
 
         {errorMsg && <p className="text-xs font-bold text-red-400">{errorMsg}</p>}
         {successMsg && <p className="text-xs font-bold text-[#14F5D5]">{successMsg}</p>}

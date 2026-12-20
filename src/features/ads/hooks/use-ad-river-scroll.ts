@@ -31,9 +31,9 @@ export function useAdRiverScroll({
       direction: adStageDirection,
       dragFree: true,
       skipSnaps: true,
-      watchDrag: hasMultipleAds,
+      watchDrag: hasMultipleAds && !isTakeoverOpen,
     }),
-    [hasMultipleAds, adStageDirection],
+    [hasMultipleAds, adStageDirection, isTakeoverOpen],
   );
 
   const plugins = useMemo(() => {

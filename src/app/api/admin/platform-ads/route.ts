@@ -13,6 +13,7 @@ import {
 import {
   ADS_BUCKET,
   buildValidatedTargeting,
+  deletePlatformAdsByIds,
   ensurePlatformAdsBucket,
   requirePlatformAdsAdmin,
   validatePlatformAdBuffer,
@@ -101,16 +102,15 @@ export async function POST(req: Request) {
   const title = rawTitle || (audience === 'captain' ? 'إعلان الكباتن' : 'إعلان المنصة');
   const whatsapp = String(formData.get('whatsapp') || '').trim() || null;
   const phone = String(formData.get('phone') || '').trim() || null;
+  const adLink = String(formData.get('adLink') || '').trim() || null;
 
+  const getF = (k: string) => formData.get(k);
   const targetingResult = buildValidatedTargeting({
-    country: formData.get('country'),
-    region: formData.get('region'),
-    targetDate: formData.get('targetDate'),
-    timeFrom: formData.get('timeFrom'),
-    timeTo: formData.get('timeTo'),
-    titleEn: formData.get('titleEn'),
-    descriptionAr: formData.get('descriptionAr'),
-    descriptionEn: formData.get('descriptionEn'),
+    country: getF('country'), region: getF('region'), targetDate: getF('targetDate'),
+    timeFrom: getF('timeFrom'), timeTo: getF('timeTo'), titleEn: getF('titleEn'),
+    descriptionAr: getF('descriptionAr'), descriptionEn: getF('descriptionEn'),
+    adLink: getF('adLink'), facebookUrl: getF('facebookUrl'), instagramUrl: getF('instagramUrl'),
+    whatsapp: getF('whatsapp'), email: getF('email'), favoriteDays: getF('favoriteDays'),
   });
   if (!targetingResult.ok) {
     return NextResponse.json({ success: false, error: targetingResult.error }, { status: 400 });
@@ -154,6 +154,7 @@ export async function POST(req: Request) {
       status: 'ACTIVE',
       whatsapp_link: whatsapp,
       phone_link: phone,
+      location_url: adLink,
     })
     .select('*')
     .single();
@@ -227,23 +228,20 @@ export async function DELETE(req: Request) {
   if (!auth.ok) return auth.res;
 
   const { searchParams } = new URL(req.url);
-  const id = (searchParams.get('id') || '').trim();
-  if (!id) {
-    return NextResponse.json({ success: false, error: 'معرف الإعلان مطلوب.' }, { status: 400 });
-  }
+  const singleId = (searchParams.get('id') || '').trim();
+  const queryIds = (searchParams.get('ids') || '')
+    .split(',')
+    .map((v) => v.trim())
+    .filter(Boolean);
+  const body = await req.json().catch(() => null);
+  const bodyIds = Array.isArray(body?.ids)
+    ? body.ids.map((v: unknown) => String(v || '').trim()).filter(Boolean)
+    : [];
 
-  const { data: existing } = await supabaseAdmin.from('ad_campaigns').select('media_url').eq('id', id).maybeSingle();
-  const { error } = await supabaseAdmin.from('ad_campaigns').delete().eq('id', id);
-  if (error) {
-    console.error('[platform-ads DELETE]', error.message);
-    return NextResponse.json({ success: false, error: 'تعذر حذف الإعلان.' }, { status: 500 });
+  const targetIds = singleId ? [singleId] : queryIds.length > 0 ? queryIds : bodyIds;
+  const result = await deletePlatformAdsByIds(targetIds);
+  if (!result.ok) {
+    return NextResponse.json({ success: false, error: result.error }, { status: 400 });
   }
-
-  const mediaUrl = String(existing?.media_url || '');
-  const marker = `/storage/v1/object/public/${ADS_BUCKET}/`;
-  const idx = mediaUrl.indexOf(marker);
-  if (idx !== -1) {
-    await supabaseAdmin.storage.from(ADS_BUCKET).remove([mediaUrl.slice(idx + marker.length)]).catch(() => undefined);
-  }
-  return NextResponse.json({ success: true });
+  return NextResponse.json({ success: true, deletedCount: result.deletedCount });
 }

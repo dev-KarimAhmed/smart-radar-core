@@ -66,6 +66,12 @@ export function buildValidatedTargeting(
     titleEn?: unknown;
     descriptionAr?: unknown;
     descriptionEn?: unknown;
+    adLink?: unknown;
+    facebookUrl?: unknown;
+    instagramUrl?: unknown;
+    whatsapp?: unknown;
+    email?: unknown;
+    favoriteDays?: unknown;
   },
   previous?: AdTargetingMeta,
 ): { ok: true; encoded: string | null } | { ok: false; error: string } {
@@ -75,10 +81,11 @@ export function buildValidatedTargeting(
   const timeTo = String(raw.timeTo || '').trim();
   const check = validateAdSchedule({ country, targetDate, timeFrom, timeTo }, true, new Date(), previous);
   if (!check.ok) return check;
+  const favNum = Number(raw.favoriteDays);
   return {
     ok: true,
     encoded: encodeAdTargeting({
-      country: String(raw.country || '').trim(),
+      country,
       region: String(raw.region || '').trim(),
       targetDate,
       timeFrom,
@@ -86,6 +93,12 @@ export function buildValidatedTargeting(
       titleEn: String(raw.titleEn || '').trim(),
       descriptionAr: String(raw.descriptionAr || '').trim(),
       descriptionEn: String(raw.descriptionEn || '').trim(),
+      adLink: String(raw.adLink || '').trim(),
+      facebookUrl: String(raw.facebookUrl || '').trim(),
+      instagramUrl: String(raw.instagramUrl || '').trim(),
+      whatsapp: String(raw.whatsapp || '').trim(),
+      email: String(raw.email || '').trim(),
+      favoriteDays: Number.isFinite(favNum) && favNum >= 1 ? Math.floor(favNum) : undefined,
     }),
   };
 }
@@ -101,4 +114,34 @@ export async function ensurePlatformAdsBucket(): Promise<void> {
       ...Array.from(ALLOWED_AD_VIDEO_TYPES),
     ],
   });
+}
+
+export async function deletePlatformAdsByIds(rawIds: string[]): Promise<{ ok: true; deletedCount: number } | { ok: false; error: string }> {
+  const ids = Array.from(new Set(rawIds.map((id) => id.trim()).filter(Boolean)));
+  if (ids.length === 0) return { ok: false, error: 'معرف الإعلان مطلوب.' };
+
+  const { data: existingRows } = await supabaseAdmin
+    .from('ad_campaigns')
+    .select('id, media_url')
+    .in('id', ids);
+
+  const { error } = await supabaseAdmin.from('ad_campaigns').delete().in('id', ids);
+  if (error) {
+    console.error('[platform-ads DELETE]', error.message);
+    return { ok: false, error: 'تعذر حذف الإعلانات.' };
+  }
+
+  const marker = `/storage/v1/object/public/${ADS_BUCKET}/`;
+  const paths = (existingRows || [])
+    .map((row) => String(row?.media_url || ''))
+    .map((url) => {
+      const idx = url.indexOf(marker);
+      return idx !== -1 ? url.slice(idx + marker.length) : '';
+    })
+    .filter(Boolean);
+
+  if (paths.length > 0) {
+    await supabaseAdmin.storage.from(ADS_BUCKET).remove(paths).catch(() => undefined);
+  }
+  return { ok: true, deletedCount: ids.length };
 }

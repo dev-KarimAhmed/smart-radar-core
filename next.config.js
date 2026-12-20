@@ -9,6 +9,7 @@ const cspDirectives = [
   "script-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob:",
   "style-src 'self' 'unsafe-inline' https:",
   "img-src 'self' data: blob: https:",
+  "media-src 'self' data: blob: https:",
   "font-src 'self' data: https:",
   isProd
     ? "connect-src 'self' https: wss:"

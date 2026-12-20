@@ -1,10 +1,11 @@
 'use client';
 
 import React from 'react';
-import { Heart, Play, Zap } from 'lucide-react';
+import { Heart, Zap } from 'lucide-react';
 import { useDashboardLanguage } from '@/hooks/use-dashboard-language';
 import { cn } from '@/lib/utils';
 import { highlightBrand } from '@/shared/components/brand-highlight';
+import { SectorVideoPlayer } from './sector-video-player';
 
 const styles = {
   style87_1: "group relative isolate flex h-[360px] w-full cursor-pointer select-none flex-col justify-end overflow-hidden rounded-[24px] sm:rounded-[28px] [transform:translateZ(0)] border border-cyan-400/10 bg-[#0B0F19] p-5 text-right shadow-[0_24px_70px_rgba(0,0,0,0.5)] transition-all duration-300 hover:border-[#14B8A6]/45 hover:shadow-[0_26px_80px_rgba(20,184,166,0.18)]",
@@ -60,6 +61,8 @@ type AdDisplayCardProps = {
   badgeText?: string;
   ctaText?: string;
   showHeart?: boolean;
+  isTakeoverOpen?: boolean;
+  autoPlayVideo?: boolean;
 };
 
 export function AdDisplayCard({
@@ -71,6 +74,8 @@ export function AdDisplayCard({
   badgeText,
   ctaText,
   showHeart = true,
+  isTakeoverOpen = false,
+  autoPlayVideo = true,
 }: AdDisplayCardProps) {
   const { direction, language } = useDashboardLanguage();
   const copy = AD_CARD_COPY[language];
@@ -94,7 +99,7 @@ export function AdDisplayCard({
       dir={direction}
       tabIndex={0}
       role={onOpen ? 'button' : undefined}
-      onClick={onOpen ? (event) => onOpen(event, ad) : undefined}
+      onClick={onOpen && !videoUrl ? (event) => onOpen(event, ad) : undefined}
       onKeyDown={
         onOpen
           ? (event) => {
@@ -119,20 +124,11 @@ export function AdDisplayCard({
       {/* For sector ads: full bleed poster or video filling 100% of the frame */}
       {isSectorAd ? (
         videoUrl ? (
-          <div className="relative z-[1] h-full w-full max-h-full max-w-full rounded-[inherit] overflow-hidden">
-            <video
-              src={`${videoUrl}#t=0.1`}
-              muted
-              playsInline
-              preload="auto"
-              className="h-full w-full object-cover p-0 transition-transform duration-500 group-hover:scale-[1.02]"
-            />
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/25 transition-colors duration-300 group-hover:bg-black/15">
-              <span className="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-[#0B0F19]/80 text-[#14F5D5] shadow-[0_8px_24px_rgba(0,0,0,0.5)] backdrop-blur-md transition-transform duration-300 group-hover:scale-110">
-                <Play className="h-5 w-5 fill-[#14F5D5] translate-x-[1px]" />
-              </span>
-            </div>
-          </div>
+          <SectorVideoPlayer
+            videoUrl={videoUrl}
+            isTakeoverOpen={isTakeoverOpen}
+            autoPlayOnView={autoPlayVideo}
+          />
         ) : (
           <img
             src={image}
@@ -186,25 +182,41 @@ export function AdDisplayCard({
         </>
       )}
 
-      {!isSectorAd && showHeart && (
+      {!isPlaceholder && showHeart && onHeart && (
         <button
           type="button"
           aria-label={isHearted ? copy.removeAd : copy.saveAd}
           onClick={(event) => {
             event.stopPropagation();
-            onHeart?.(event, ad);
+            onHeart(event, ad);
           }}
-          className={styles.style124_12}
+          className={cn(styles.style124_12, isSectorAd && 'left-3 top-3 h-9 w-9')}
         >
           <Heart
             className={cn(
               styles.style128_13,
+              isSectorAd && 'h-4 w-4',
               isHearted
                 ? styles.style130_14
                 : styles.style131_15
             )}
           />
         </button>
+      )}
+
+      {isSectorAd && onOpen && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-2.5 z-10 flex justify-center">
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              onOpen(event, ad);
+            }}
+            className="pointer-events-auto rounded-full border border-[#14F5D5]/50 bg-[#0B0F19]/85 px-4 py-1 text-[11px] font-black text-[#14F5D5] shadow-[0_4px_16px_rgba(0,0,0,0.5)] backdrop-blur-md transition hover:bg-[#14B8A6] hover:text-[#041315] cursor-pointer"
+          >
+            {language === 'en' ? 'Details' : 'التفاصيل'}
+          </button>
+        </div>
       )}
 
       {!isSectorAd && (

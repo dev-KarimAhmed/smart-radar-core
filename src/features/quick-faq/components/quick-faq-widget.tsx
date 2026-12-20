@@ -25,6 +25,7 @@ export function QuickFaqWidget() {
 
   const activeRole = getQuickFaqRoleForRoute(pathname, user?.role);
   const showFloatingTrigger = shouldShowFloatingQuickFaqTrigger(pathname);
+  const isRiderDashboard = Boolean(pathname?.startsWith('/rider'));
 
   useEffect(() => {
     const handleToggle = () => setIsOpen((prev) => !prev);
@@ -49,27 +50,14 @@ export function QuickFaqWidget() {
     setLoading(true);
     setLoadError(false);
     fetch(`/api/quick-faq?role=${activeRole}`)
-      .then((res) => {
-        if (!res.ok) throw new Error('Failed');
-        return res.json();
-      })
+      .then((res) => { if (!res.ok) throw new Error('Failed'); return res.json(); })
       .then((data) => {
-        if (active && Array.isArray(data?.items)) {
-          setItems(data.items);
-          setLoadedRole(activeRole);
-        } else if (active) {
-          setLoadError(true);
-        }
+        if (active && Array.isArray(data?.items)) { setItems(data.items); setLoadedRole(activeRole); }
+        else if (active) setLoadError(true);
       })
-      .catch(() => {
-        if (active) setLoadError(true);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
+      .catch(() => { if (active) setLoadError(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, [activeRole, isOpen, loadedRole, items.length, reloadNonce]);
 
   const scopedItems = useMemo(
@@ -82,6 +70,7 @@ export function QuickFaqWidget() {
   const BackIcon = isArabic ? ChevronRight : ChevronLeft;
   const scopeOptions = QUICK_FAQ_SCOPES_BY_ROLE[activeRole];
   const horizontalPos = isArabic ? 'right-4' : 'left-4';
+  const modalSmHorizontalPos = isArabic ? 'sm:right-4' : 'sm:left-4';
 
   return (
     <>
@@ -91,18 +80,19 @@ export function QuickFaqWidget() {
           dir={isArabic ? 'rtl' : 'ltr'}
           onClick={() => setIsOpen((prev) => !prev)}
           aria-label={isArabic ? 'المستشار الذكي' : 'Smart Advisor'}
-          className={`fixed bottom-4 ${horizontalPos} z-[9990] inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#14B8A6]/45 bg-[#0B0F19]/95 p-0 text-xs font-black text-[#14F5D5] shadow-xl backdrop-blur-md transition hover:scale-105 cursor-pointer sm:h-auto sm:w-auto sm:gap-2 sm:px-3.5 sm:py-2.5`}
+          className={`fixed bottom-20 sm:bottom-4 ${horizontalPos} z-[9990] ${isRiderDashboard ? 'inline-flex md:hidden' : 'inline-flex'} h-11 items-center justify-center gap-1.5 rounded-full border border-[#14B8A6]/50 bg-[#0B0F19]/95 px-3.5 text-xs font-black text-[#14F5D5] shadow-[0_6px_22px_rgba(20,184,166,0.35)] backdrop-blur-md transition hover:scale-105 cursor-pointer sm:py-2.5`}
         >
           <MessageSquareText className="h-4 w-4 shrink-0" />
-          <span className="hidden sm:inline">{isArabic ? 'المستشار الذكي' : 'Smart Advisor'}</span>
+          <span>{isArabic ? 'المستشار الذكي' : 'Smart Advisor'}</span>
         </button>
       )}
 
       {isOpen && (
         <div
           dir={isArabic ? 'rtl' : 'ltr'}
-          className={`fixed z-[9995] flex max-h-[75vh] w-[92vw] max-w-sm flex-col overflow-hidden rounded-3xl border border-[#14B8A6]/35 bg-[#0B0F19] text-white shadow-2xl ${
-            showFloatingTrigger ? `bottom-16 ${horizontalPos}` : `bottom-20 ${horizontalPos}`
+          style={{ backgroundColor: '#0B0F19' }}
+          className={`fixed z-[9995] flex flex-col overflow-hidden bg-[#0B0F19] text-white shadow-2xl inset-0 w-full max-w-none h-[100dvh] max-h-[100dvh] rounded-none border-0 sm:inset-auto sm:h-auto sm:max-h-[75vh] sm:w-[92vw] sm:max-w-sm sm:rounded-3xl sm:border sm:border-[#14B8A6]/35 ${
+            showFloatingTrigger ? `sm:bottom-16 ${modalSmHorizontalPos}` : `sm:bottom-20 ${modalSmHorizontalPos}`
           }`}
         >
           <div className="flex items-center justify-between border-b border-white/10 bg-[#111827] px-4 py-3">
@@ -139,7 +129,7 @@ export function QuickFaqWidget() {
             ))}
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 space-y-3">
+          <div style={{ backgroundColor: '#0B0F19' }} className="flex flex-1 flex-col min-h-0 overflow-y-auto bg-[#0B0F19] p-4 space-y-3">
             {tab === 'ai' ? (
               <QuickFaqAiChat isArabic={isArabic} activeRole={activeRole} />
             ) : !scope ? (

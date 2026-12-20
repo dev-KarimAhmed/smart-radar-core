@@ -148,23 +148,23 @@ export function AdStage({
   const toggleHeart = (event: React.MouseEvent, ad: any) => {
     event.preventDefault();
     event.stopPropagation();
-    const adId = ad.id;
+    const adId = String(ad.id);
     const alreadyHearted = heartedAdIds.includes(adId);
     const nextHearts = alreadyHearted ? heartedAdIds.filter((id) => id !== adId) : [...heartedAdIds, adId];
     setHeartedAdIds(nextHearts);
     localStorage.setItem('sovereign_hearted_ads', JSON.stringify(nextHearts));
+    try {
+      const raw = localStorage.getItem('sovereign_ad_vault_details');
+      const dict: Record<string, any> = raw ? JSON.parse(raw) : {};
+      if (alreadyHearted) delete dict[adId];
+      else dict[adId] = { ...ad, id: adId, savedAtTimestamp: Date.now(), favoriteDays: Number(ad?.favoriteDays || ad?.targeting?.favoriteDays || 30) };
+      localStorage.setItem('sovereign_ad_vault_details', JSON.stringify(dict));
+    } catch {}
     void syncFavoriteAd(ad, !alreadyHearted);
   };
 
-  const openTakeover = (event: React.MouseEvent, ad: any) => {
-    event.stopPropagation();
-    enqueueAdEvent(ad, 'click');
-    setTakeoverAd(ad);
-  };
-
-  const heightClass = isFullScreen
-    ? 'h-full min-h-0 w-full flex-1 justify-center items-center'
-    : 'h-[250px] w-full sm:h-[280px]';
+  const openTakeover = (event: React.MouseEvent, ad: any) => { event.stopPropagation(); enqueueAdEvent(ad, 'click'); setTakeoverAd(ad); };
+  const heightClass = isFullScreen ? 'h-full min-h-0 w-full flex-1 justify-center items-center' : 'h-[250px] w-full sm:h-[280px]';
   const cardClassName = isFullScreen
     ? 'h-full max-h-[700px] aspect-[904/1280] !w-auto max-w-[94vw] sm:max-w-[min(490px,88vw)] !flex-shrink-0 !flex-grow-0'
     : 'h-[220px] sm:h-[240px] aspect-[904/1280] !w-auto !flex-shrink-0 !flex-grow-0';
@@ -234,6 +234,8 @@ export function AdStage({
           <AdTakeoverModal
             takeoverAd={takeoverAd}
             onClose={() => setTakeoverAd(null)}
+            isHearted={heartedAdIds.includes(String(takeoverAd.id))}
+            onToggleHeart={toggleHeart}
             copy={copy}
             direction={direction}
             language={language}

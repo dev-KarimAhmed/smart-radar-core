@@ -102,6 +102,7 @@ export function AdRiverCarousel({
                 onOpen={ad.isPlaceholder ? undefined : openTakeover}
                 badgeText={getBadgeText(ad)}
                 showHeart={!ad.isPlaceholder}
+                isTakeoverOpen={isTakeoverOpen}
                 className={cardClassName}
               />
             </div>

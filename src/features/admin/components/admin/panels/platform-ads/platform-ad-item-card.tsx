@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Pencil, Power, Trash2, Video } from 'lucide-react';
+import { Check, Pencil, Power, Trash2, Video } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { isAdScheduleExpired, type AdTargetingMeta } from '@/features/ads/services/ad-targeting';
 
@@ -20,6 +20,9 @@ interface PlatformAdItemCardProps {
   item: PlatformAdRow;
   isArabic: boolean;
   busy: boolean;
+  selectable?: boolean;
+  selected?: boolean;
+  onToggleSelect?: (id: string) => void;
   onEdit: (item: PlatformAdRow) => void;
   onToggleStatus: (item: PlatformAdRow) => void;
   onDelete: (id: string) => void;
@@ -29,6 +32,9 @@ export function PlatformAdItemCard({
   item,
   isArabic,
   busy,
+  selectable = false,
+  selected = false,
+  onToggleSelect,
   onEdit,
   onToggleStatus,
   onDelete,
@@ -48,15 +54,41 @@ export function PlatformAdItemCard({
       : isArabic ? 'نشط' : 'Active';
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0B1220]">
+    <div
+      className={cn(
+        'flex flex-col overflow-hidden rounded-2xl border bg-[#0B1220] transition-colors',
+        selected ? 'border-[#14F5D5] ring-1 ring-[#14F5D5]/50' : 'border-white/10',
+      )}
+    >
       <div className="relative w-full bg-black" style={{ aspectRatio: '904 / 1280' }}>
         {item.is_video ? (
           <video src={`${item.media_url}#t=0.1`} muted playsInline className="h-full w-full object-cover" />
         ) : (
           <img src={item.media_url} alt={item.title} className="h-full w-full object-cover" />
         )}
+        {selectable && onToggleSelect && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => onToggleSelect(item.id)}
+            aria-label={isArabic ? 'تحديد الإعلان' : 'Select ad'}
+            className={cn(
+              'absolute top-2 start-2 z-10 flex h-6 w-6 items-center justify-center rounded-md border transition cursor-pointer',
+              selected
+                ? 'border-[#14F5D5] bg-[#14B8A6] text-[#041315]'
+                : 'border-white/40 bg-black/65 text-transparent hover:border-[#14F5D5]',
+            )}
+          >
+            <Check className="h-3.5 w-3.5 stroke-[3]" />
+          </button>
+        )}
         {item.is_video && (
-          <span className="absolute top-2 start-2 inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-[10px] font-bold text-[#14F5D5]">
+          <span
+            className={cn(
+              'absolute start-2 inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-[10px] font-bold text-[#14F5D5]',
+              selectable ? 'bottom-2' : 'top-2',
+            )}
+          >
             <Video className="h-3 w-3" /> {isArabic ? 'فيديو' : 'Video'}
           </span>
         )}

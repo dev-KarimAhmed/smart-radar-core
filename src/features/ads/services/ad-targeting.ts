@@ -18,6 +18,12 @@ export interface AdTargetingMeta {
   titleEn?: string;
   descriptionAr?: string;
   descriptionEn?: string;
+  adLink?: string;
+  facebookUrl?: string;
+  instagramUrl?: string;
+  whatsapp?: string;
+  email?: string;
+  favoriteDays?: number;
 }
 
 const TARGET_PREFIX = '__TARGET__:';
@@ -26,19 +32,26 @@ function cleanStr(val: unknown): string {
   return typeof val === 'string' ? val.trim() : '';
 }
 
+function cleanPositiveInt(val: unknown): number | undefined {
+  const n = Number(val);
+  return Number.isFinite(n) && n >= 1 ? Math.min(3650, Math.floor(n)) : undefined;
+}
+
+const STRING_META_KEYS = [
+  'region', 'targetDate', 'timeFrom', 'timeTo', 'titleEn', 'descriptionAr',
+  'descriptionEn', 'adLink', 'facebookUrl', 'instagramUrl', 'whatsapp', 'email',
+] as const;
+
 export function encodeAdTargeting(meta: AdTargetingMeta): string | null {
   const cleaned: AdTargetingMeta = {};
   if (cleanStr(meta.country)) cleaned.country = cleanStr(meta.country).toUpperCase();
-  if (cleanStr(meta.region)) cleaned.region = cleanStr(meta.region);
-  if (cleanStr(meta.targetDate)) cleaned.targetDate = cleanStr(meta.targetDate);
-  if (cleanStr(meta.timeFrom)) cleaned.timeFrom = cleanStr(meta.timeFrom);
-  if (cleanStr(meta.timeTo)) cleaned.timeTo = cleanStr(meta.timeTo);
-  if (cleanStr(meta.titleEn)) cleaned.titleEn = cleanStr(meta.titleEn);
-  if (cleanStr(meta.descriptionAr)) cleaned.descriptionAr = cleanStr(meta.descriptionAr);
-  if (cleanStr(meta.descriptionEn)) cleaned.descriptionEn = cleanStr(meta.descriptionEn);
-
-  if (Object.keys(cleaned).length === 0) return null;
-  return `${TARGET_PREFIX}${JSON.stringify(cleaned)}`;
+  for (const key of STRING_META_KEYS) {
+    const val = cleanStr(meta[key]);
+    if (val) cleaned[key] = val;
+  }
+  const favDays = cleanPositiveInt(meta.favoriteDays);
+  if (favDays !== undefined) cleaned.favoriteDays = favDays;
+  return Object.keys(cleaned).length ? `${TARGET_PREFIX}${JSON.stringify(cleaned)}` : null;
 }
 
 export function decodeAdTargeting(raw?: string | null): AdTargetingMeta {
@@ -46,22 +59,19 @@ export function decodeAdTargeting(raw?: string | null): AdTargetingMeta {
   if (!str) return {};
   if (str.startsWith(TARGET_PREFIX)) {
     try {
-      const parsed = JSON.parse(str.slice(TARGET_PREFIX.length));
-      if (parsed && typeof parsed === 'object') {
-        return {
-          country: cleanStr(parsed.country) || undefined,
-          region: cleanStr(parsed.region) || undefined,
-          targetDate: cleanStr(parsed.targetDate) || undefined,
-          timeFrom: cleanStr(parsed.timeFrom) || undefined,
-          timeTo: cleanStr(parsed.timeTo) || undefined,
-          titleEn: cleanStr(parsed.titleEn) || undefined,
-          descriptionAr: cleanStr(parsed.descriptionAr) || undefined,
-          descriptionEn: cleanStr(parsed.descriptionEn) || undefined,
+      const p = JSON.parse(str.slice(TARGET_PREFIX.length));
+      if (p && typeof p === 'object') {
+        const out: AdTargetingMeta = {
+          country: cleanStr(p.country) || undefined,
+          favoriteDays: cleanPositiveInt(p.favoriteDays),
         };
+        for (const key of STRING_META_KEYS) {
+          const val = cleanStr(p[key]);
+          if (val) out[key] = val;
+        }
+        return out;
       }
-    } catch {
-      return {};
-    }
+    } catch { return {}; }
   }
   return { region: str };
 }
@@ -156,38 +166,11 @@ export function validateAdSchedule(
   const fromChanged = !previous || timeFrom !== cleanStr(previous.timeFrom);
   const toChanged = !previous || timeTo !== cleanStr(previous.timeTo);
 
-  if (dateChanged && targetDate && targetDate < todayStr) {
-    return {
-      ok: false,
-      error: isArabic ? 'لا يمكن اختيار تاريخ في الماضي.' : 'Cannot select a past date.',
-    };
-  }
-
+  if (dateChanged && targetDate && targetDate < todayStr) return { ok: false, error: isArabic ? 'لا يمكن اختيار تاريخ في الماضي.' : 'Cannot select a past date.' };
   const isToday = !targetDate || targetDate === todayStr;
-  if (fromChanged && isToday && timeFrom && timeFrom < currentHm) {
-    return {
-      ok: false,
-      error: isArabic
-        ? 'لا يمكن اختيار وقت بدء قبل الوقت الحالي.'
-        : 'Start time cannot be earlier than the current time.',
-    };
-  }
-  if (toChanged && isToday && timeTo && timeTo <= currentHm) {
-    return {
-      ok: false,
-      error: isArabic
-        ? 'لا يمكن اختيار وقت انتهاء قبل الوقت الحالي.'
-        : 'End time must be after the current time.',
-    };
-  }
-  if (timeFrom && timeTo && timeTo <= timeFrom) {
-    return {
-      ok: false,
-      error: isArabic
-        ? 'وقت الانتهاء يجب أن يكون بعد وقت البدء.'
-        : 'End time must be after start time.',
-    };
-  }
+  if (fromChanged && isToday && timeFrom && timeFrom < currentHm) return { ok: false, error: isArabic ? 'لا يمكن اختيار وقت بدء قبل الوقت الحالي.' : 'Start time cannot be earlier than current time.' };
+  if (toChanged && isToday && timeTo && timeTo <= currentHm) return { ok: false, error: isArabic ? 'لا يمكن اختيار وقت انتهاء قبل الوقت الحالي.' : 'End time must be after current time.' };
+  if (timeFrom && timeTo && timeTo <= timeFrom) return { ok: false, error: isArabic ? 'وقت الانتهاء يجب أن يكون بعد وقت البدء.' : 'End time must be after start time.' };
   return { ok: true };
 }
 

@@ -1,15 +1,18 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { motion } from 'motion/react';
-import { ChevronDown, ChevronUp, ShieldCheck, X } from 'lucide-react';
+import { ExternalLink, Heart, ShieldCheck, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getAdDescription, getAdImage, getAdTitle } from '../services/ad-card-helpers';
 import { getAdMedia, PLACEHOLDER_BANNER_URL } from '../services/ad-media-helpers';
+import { AdSocialLinksRow } from './ad-social-links-row';
 
 interface AdTakeoverModalProps {
   takeoverAd: any;
   onClose: () => void;
+  isHearted?: boolean;
+  onToggleHeart?: (event: React.MouseEvent, ad: any) => void;
   copy: {
     trustedAd: string;
     nearbyBadge: string;
@@ -27,7 +30,7 @@ interface AdTakeoverModalProps {
 function getBadgeText(
   ad: any,
   copy: { riderBadge: string; captainBadge: string; nearbyBadge: string },
-  language: 'ar' | 'en'
+  language: 'ar' | 'en',
 ): string {
   if (language === 'en' && ad?.badgeTextEn) return ad.badgeTextEn;
   if (language === 'ar' && ad?.badgeText) return ad.badgeText;
@@ -39,20 +42,18 @@ function getBadgeText(
 export function AdTakeoverModal({
   takeoverAd,
   onClose,
+  isHearted = false,
+  onToggleHeart,
   copy,
   direction,
   language,
 }: AdTakeoverModalProps) {
-  const [showDetails, setShowDetails] = useState(false);
-  useEffect(() => {
-    setShowDetails(false);
-  }, [takeoverAd?.id]);
-
   const adTitle = getAdTitle(takeoverAd, copy.nearbyBadge, language);
   const adDescription = getAdDescription(takeoverAd, copy.emptyDescription, language);
   const badge = getBadgeText(takeoverAd, copy, language);
+  const favoriteDays = Number(takeoverAd?.favoriteDays || takeoverAd?.targeting?.favoriteDays || 0);
+  const adLink = String(takeoverAd?.adLink || takeoverAd?.targeting?.adLink || '').trim();
 
-  // Determine language direction for content dynamically based on text content & language setting
   const hasArabicChars = /[\u0600-\u06FF]/.test(`${adTitle} ${adDescription}`);
   const isContentArabic = language === 'ar' || hasArabicChars;
   const contentDir = isContentArabic ? 'rtl' : 'ltr';
@@ -80,49 +81,69 @@ export function AdTakeoverModal({
             {copy.trustedAd}
           </span>
 
-          <button
-            type="button"
-            aria-label="Close ad"
-            onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#0B0F19]/90 text-white shadow-md transition hover:border-red-400/40 hover:bg-red-950/70 shrink-0"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            {onToggleHeart && !takeoverAd?.isPlaceholder && (
+              <button
+                type="button"
+                aria-label="Favorite ad"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onToggleHeart(event, takeoverAd);
+                }}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#0B0F19]/90 text-white shadow-md transition hover:border-[#14B8A6] cursor-pointer"
+              >
+                <Heart
+                  className={cn(
+                    'h-4 w-4 transition',
+                    isHearted ? 'fill-[#14B8A6] text-[#14B8A6]' : 'text-white',
+                  )}
+                />
+              </button>
+            )}
+            <button
+              type="button"
+              aria-label="Close ad"
+              onClick={onClose}
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#0B0F19]/90 text-white shadow-md transition hover:border-red-400/40 hover:bg-red-950/70 shrink-0 cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
         <AdTakeoverMedia ad={takeoverAd} />
 
         <div dir={contentDir} className={cn('space-y-2', contentAlign)}>
-          <span className="rounded-full border border-[#14B8A6]/30 bg-[#14B8A6]/10 px-2.5 py-1 text-[10px] font-black text-[#14F5D5]">
-            {badge}
-          </span>
-          <h3 className="mt-2 text-xl font-black leading-tight text-white">
-            {adTitle}
-          </h3>
-          {showDetails && (
-            <p className="pt-1 text-xs leading-relaxed text-gray-300">
-              {adDescription}
-            </p>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full border border-[#14B8A6]/30 bg-[#14B8A6]/10 px-2.5 py-1 text-[10px] font-black text-[#14F5D5]">
+              {badge}
+            </span>
+            {favoriteDays > 0 && (
+              <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[10px] font-bold text-slate-300">
+                {language === 'en'
+                  ? `Saved in Favorites for ${favoriteDays} day${favoriteDays === 1 ? '' : 's'}`
+                  : `متاح في المفضلة لمدة ${favoriteDays} يوم`}
+              </span>
+            )}
+          </div>
+          <h3 className="mt-2 text-xl font-black leading-tight text-white">{adTitle}</h3>
+          <p className="pt-1 text-xs leading-relaxed text-gray-300">{adDescription}</p>
         </div>
 
-        <div className="mt-1.5 flex flex-col gap-3">
-          <button
-            type="button"
-            onClick={(event) => {
-              event.stopPropagation();
-              setShowDetails((prev) => !prev);
-            }}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-[#14B8A6]/45 bg-[#14B8A6] p-3.5 text-xs font-black text-[#041315] shadow-[0_4px_15px_rgba(20,184,166,0.28)] transition hover:bg-[#2DD4BF] cursor-pointer"
+        {adLink && (
+          <a
+            href={adLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(event) => event.stopPropagation()}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-[#14B8A6]/45 bg-[#14B8A6] p-3 text-xs font-black text-[#041315] shadow-[0_4px_15px_rgba(20,184,166,0.28)] transition hover:bg-[#2DD4BF]"
           >
-            <span>
-              {showDetails
-                ? language === 'en' ? 'Hide details' : 'إخفاء التفاصيل'
-                : language === 'en' ? 'View details' : 'عرض التفاصيل'}
-            </span>
-            {showDetails ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-          </button>
-        </div>
+            <ExternalLink className="h-4 w-4" />
+            <span>{language === 'en' ? 'Visit Ad Link' : 'زيارة رابط الإعلان'}</span>
+          </a>
+        )}
+
+        <AdSocialLinksRow ad={takeoverAd} whatsappMessage={copy.whatsappMessage(adTitle)} />
       </motion.div>
     </div>
   );
@@ -134,14 +155,11 @@ function AdTakeoverMedia({ ad }: { ad: any }) {
   const fallbackImage = getAdImage(ad) || PLACEHOLDER_BANNER_URL;
 
   return (
-    <div
-      className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#07101F] shadow-[0_18px_40px_rgba(0,0,0,0.35)] flex items-center justify-center p-0 mx-auto w-full max-w-[min(420px,100%)] h-[260px] sm:h-[300px]"
-    >
+    <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#07101F] shadow-[0_18px_40px_rgba(0,0,0,0.35)] flex items-center justify-center p-0 mx-auto w-full max-w-[min(420px,100%)] h-[260px] sm:h-[300px]">
       {media.kind === 'video' && media.url ? (
         <video
           className="h-full w-full bg-transparent object-contain"
-          src={media.url}
-          poster={media.posterUrl || fallbackImage}
+          src={`${media.url}#t=0.1`}
           autoPlay
           controls
           playsInline
@@ -172,4 +190,3 @@ function AdTakeoverMedia({ ad }: { ad: any }) {
     </div>
   );
 }
-

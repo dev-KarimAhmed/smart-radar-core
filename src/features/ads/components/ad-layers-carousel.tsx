@@ -133,6 +133,7 @@ export function AdLayersCarousel({
               onOpen={activeAd.isPlaceholder ? undefined : openTakeover}
               badgeText={getBadgeText(activeAd)}
               showHeart={!activeAd.isPlaceholder}
+              isTakeoverOpen={isTakeoverOpen}
               className={cardClassName}
             />
           </motion.div>

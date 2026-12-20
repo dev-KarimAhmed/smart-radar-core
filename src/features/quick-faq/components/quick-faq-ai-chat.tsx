@@ -74,7 +74,7 @@ export function QuickFaqAiChat({ isArabic, activeRole }: QuickFaqAiChatProps) {
 
       if (data.sessionId) setSessionId(data.sessionId);
       const followUps = Array.isArray(data.followUpQuestions)
-        ? data.followUpQuestions.filter((q: unknown): q is string => typeof q === 'string' && q.trim().length > 0).slice(0, 3)
+        ? data.followUpQuestions.filter((q: unknown): q is string => typeof q === 'string' && q.trim().length > 0).slice(0, 4)
         : [];
       setMessages((prev) => [
         ...prev,
@@ -159,8 +159,8 @@ export function QuickFaqAiChat({ isArabic, activeRole }: QuickFaqAiChatProps) {
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
+    <div className="flex h-full min-h-0 flex-1 flex-col gap-3">
+      <div className="flex items-center justify-between shrink-0">
         <button
           type="button"
           onClick={() => setScopeChoice(null)}
@@ -176,7 +176,7 @@ export function QuickFaqAiChat({ isArabic, activeRole }: QuickFaqAiChatProps) {
         </span>
       </div>
 
-      <div className="max-h-60 min-h-[140px] space-y-2 overflow-y-auto rounded-2xl border border-white/10 bg-black/30 p-3">
+      <div className="flex-1 min-h-[160px] sm:max-h-64 space-y-2 overflow-y-auto rounded-2xl border border-white/10 bg-black/30 p-3">
         {messages.length === 0 && (
           <p className="py-8 text-center text-xs text-slate-400">
             {isArabic ? 'اكتب سؤالك بالأسفل وسيرد عليك مساعدك الذكي فوراً.' : 'Type your question below.'}
@@ -225,7 +225,7 @@ export function QuickFaqAiChat({ isArabic, activeRole }: QuickFaqAiChatProps) {
         )}
       </div>
 
-      <form onSubmit={handleSend} className="flex items-center gap-2">
+      <form onSubmit={handleSend} className="mt-auto flex shrink-0 items-center gap-2 pt-1">
         <input
           type="text"
           value={input}

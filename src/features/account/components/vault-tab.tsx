@@ -2,22 +2,25 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { ShieldCheck, HelpCircle } from 'lucide-react';
+import { AnimatePresence } from 'motion/react';
 import { useTranslations } from 'next-intl';
-import { cn, formatTelUri } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import { useDashboardLanguage } from '@/hooks/use-dashboard-language';
-import { useToast } from '@/hooks/use-toast';
 import { vaultStyles as styles, USER_VAULT_LIFETIME_MS } from './vault/vault-styles';
-import { VaultAdCard } from './vault/vault-ad-card';
+import { AdDisplayCard } from '@/features/ads/components/ad-display-card';
+import { AdTakeoverModal } from '@/features/ads/components/ad-takeover-modal';
+import { AD_STAGE_COPY } from '@/features/ads/services/ad-stage-copy';
 
 export * from './vault/vault-styles';
 export * from './vault/vault-ad-card';
 
 export function VaultTab() {
-  const { isArabic } = useDashboardLanguage();
-  const { toast } = useToast();
+  const { isArabic, direction, language } = useDashboardLanguage();
   const tAuto = useTranslations('auto');
+  const copy = AD_STAGE_COPY[language];
   const [heartedAdIds, setHeartedAdIds] = useState<string[]>([]);
   const [vaultDetails, setVaultDetails] = useState<Record<string, any>>({});
+  const [takeoverAd, setTakeoverAd] = useState<any | null>(null);
 
   useEffect(() => {
     try {
@@ -26,17 +29,17 @@ export function VaultTab() {
       const now = Date.now();
 
       if (stored && details) {
-        let heartedIds: string[] = JSON.parse(stored);
-        let detailsDict = JSON.parse(details);
+        const heartedIds: string[] = JSON.parse(stored);
+        const detailsDict: Record<string, any> = JSON.parse(details);
         let changed = false;
 
-        // [SCR-AD-VAULT-130] Auto-purge items older than 20 days with sovereign safety limit
         const activeIds = heartedIds.filter((id) => {
           const ad = detailsDict[id];
           if (ad) {
             const savedTime = ad.savedAtTimestamp || now;
-            const isExpired = now - savedTime > USER_VAULT_LIFETIME_MS;
-            if (isExpired) {
+            const favDays = Number(ad.favoriteDays || ad.targeting?.favoriteDays || 0);
+            const lifetimeMs = favDays > 0 ? favDays * 24 * 60 * 60 * 1000 : USER_VAULT_LIFETIME_MS;
+            if (now - savedTime > lifetimeMs) {
               delete detailsDict[id];
               changed = true;
               return false;
@@ -48,12 +51,9 @@ export function VaultTab() {
         if (changed) {
           localStorage.setItem('sovereign_hearted_ads', JSON.stringify(activeIds));
           localStorage.setItem('sovereign_ad_vault_details', JSON.stringify(detailsDict));
-          setHeartedAdIds(activeIds);
-          setVaultDetails(detailsDict);
-        } else {
-          setHeartedAdIds(heartedIds);
-          setVaultDetails(detailsDict);
         }
+        setHeartedAdIds(activeIds);
+        setVaultDetails(detailsDict);
       } else if (stored) {
         setHeartedAdIds(JSON.parse(stored));
       }
@@ -79,47 +79,12 @@ export function VaultTab() {
     setVaultDetails(nextDetails);
     localStorage.setItem('sovereign_ad_vault_details', JSON.stringify(nextDetails));
 
-    // Optional haptic
-    if (typeof navigator !== 'undefined' && navigator.vibrate) {
-      navigator.vibrate(30);
-    }
-  };
-
-  // [SCR-AD-VAULT-130] Handlers for resetting local safety life clock
-  const handleExtend = (adId: string) => {
-    const nextDetails = { ...vaultDetails };
-    if (nextDetails[adId]) {
-      nextDetails[adId] = {
-        ...nextDetails[adId],
-        savedAtTimestamp: Date.now(),
-      };
-      setVaultDetails(nextDetails);
-      localStorage.setItem('sovereign_ad_vault_details', JSON.stringify(nextDetails));
-
-      if (typeof navigator !== 'undefined' && navigator.vibrate) {
-        navigator.vibrate([40, 40]);
-      }
-      toast({ title: tAuto('vaultTab_extendAlert') });
-    }
-  };
-
-  const handleZeroClickAction = (actionType: 'call' | 'whatsapp', contactNumber: string, title?: string) => {
-    let url = '';
-    const cleanNum = contactNumber.replace(/[^0-9+]/g, '');
-    if (actionType === 'whatsapp') {
-      const text = encodeURIComponent(
-        tAuto('vaultTab_whatsappMessage', { title: title || '' })
-      );
-      url = `https://wa.me/${cleanNum}?text=${text}`;
-      window.location.href = url;
-    } else {
-      url = formatTelUri(contactNumber);
-      window.location.href = url;
-    }
+    if (takeoverAd?.id === adId) setTakeoverAd(null);
+    if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(30);
   };
 
   return (
-    <div className={cn(styles.style112_1, isArabic ? styles.style112_2 : styles.style112_3)} dir={isArabic ? 'rtl' : 'ltr'}>
+    <div className={cn(styles.style112_1, isArabic ? styles.style112_2 : styles.style112_3)} dir={direction}>
       <div className={styles.style114_4}>
         <div className={styles.style115_5}>
           <div className={styles.style116_6}>
@@ -132,12 +97,11 @@ export function VaultTab() {
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <div className={styles.style124_12}>
-            {tAuto('vaultTab_count', { count: heartedAdIds.length })}
+            {tAuto('vaultTab_count', { count: savedAds.length })}
           </div>
         </div>
       </div>
 
-      {/* Main List */}
       {savedAds.length === 0 ? (
         <div className={styles.style131_13}>
           <div className={styles.style132_14}>
@@ -149,20 +113,42 @@ export function VaultTab() {
           </div>
         </div>
       ) : (
-        <div className={styles.style143_19}>
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 justify-items-center">
           {savedAds.map((ad: any) => (
-            <VaultAdCard
+            <AdDisplayCard
               key={ad.id}
-              ad={ad}
-              isArabic={isArabic}
-              tAuto={tAuto}
-              onDelete={handleDelete}
-              onExtend={handleExtend}
-              onZeroClickAction={handleZeroClickAction}
+              ad={{ ...ad, isPlatformAd: true }}
+              isHearted={heartedAdIds.includes(String(ad.id))}
+              onHeart={(e) => {
+                e.stopPropagation();
+                handleDelete(String(ad.id));
+              }}
+              onOpen={(_e, target) => setTakeoverAd(target)}
+              showHeart
+              isTakeoverOpen={Boolean(takeoverAd)}
+              autoPlayVideo={false}
+              className="h-[340px] sm:h-[380px] aspect-[904/1280] !w-auto"
             />
           ))}
         </div>
       )}
+
+      <AnimatePresence>
+        {takeoverAd && (
+          <AdTakeoverModal
+            takeoverAd={takeoverAd}
+            onClose={() => setTakeoverAd(null)}
+            isHearted={heartedAdIds.includes(String(takeoverAd.id))}
+            onToggleHeart={(e) => {
+              e.stopPropagation();
+              handleDelete(String(takeoverAd.id));
+            }}
+            copy={copy}
+            direction={direction}
+            language={language}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

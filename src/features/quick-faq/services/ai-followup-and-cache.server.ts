@@ -81,12 +81,14 @@ const TOPIC_BANKS: TopicBank[] = [
       'ما الرتب المتوفرة ومميزات كل رتبة؟',
       'كيف أرفع رتبتي في المنصة؟',
       'ما شروط الترقية للرتبة الأعلى؟',
+      'هل تؤثر الرتبة على أولوية الظهور في الرادار؟',
     ],
     en: [
       'What is my current rank?',
       'What ranks exist and what are their benefits?',
       'How can I upgrade my rank faster?',
       'What are the requirements to reach a higher tier?',
+      'Does my rank affect radar visibility priority?',
     ],
   },
   {
@@ -96,12 +98,14 @@ const TOPIC_BANKS: TopicBank[] = [
       'كيف يتم احتساب تسعيرة الرحلة؟',
       'ما شروط قبول أو إلغاء الرحلة؟',
       'كيف أتابع حالة رحلاتي؟',
+      'ما هي خطوات بدء وإنهاء الرحلة؟',
     ],
     en: [
       'How many completed trips do I have?',
       'How is the trip fare calculated?',
       'What are the rules for accepting or canceling a trip?',
       'How can I track my trips status?',
+      'What are the steps to start and finish a trip?',
     ],
   },
   {
@@ -111,12 +115,14 @@ const TOPIC_BANKS: TopicBank[] = [
       'كيف أشحن الرصيد أو أفعّل باقة؟',
       'ما الباقات المتاحة للكباتن؟',
       'متى يتم احتساب ساعات التشغيل؟',
+      'ما هي طرق الدفع المتاحة للشحن؟',
     ],
     en: [
       'How many radar hours do I have left?',
       'How can I top up my balance or package?',
       'What packages are available for captains?',
       'When are operating hours deducted?',
+      'What payment methods are supported for top-up?',
     ],
   },
   {
@@ -126,12 +132,14 @@ const TOPIC_BANKS: TopicBank[] = [
       'كيف أحافظ على جودة حسابي؟',
       'ما تأثير الإلغاء المتكرر على الحساب؟',
       'كيف أرفع تقييمي في المنصة؟',
+      'ما الأسباب التي قد تؤدي إلى تقييد الحساب؟',
     ],
     en: [
       'What is my current rating?',
       'How do I keep my account in good standing?',
       'How do repeated cancellations affect my account?',
       'How can I improve my platform rating?',
+      'What actions can lead to account restrictions?',
     ],
   },
   {
@@ -141,12 +149,14 @@ const TOPIC_BANKS: TopicBank[] = [
       'ما شروط استحقاق مكافأة الدعوة؟',
       'أين أجد رمز أو رابط الدعوة الخاص بي؟',
       'كم عدد الدعوات المسجلة لدي؟',
+      'متى تُضاف مكافآت الدعوات إلى الحساب؟',
     ],
     en: [
       'How does the referral program work?',
       'What are the conditions to earn referral rewards?',
       'Where can I find my referral code or link?',
       'How many referrals do I have?',
+      'When are referral rewards credited to my account?',
     ],
   },
 ];
@@ -167,12 +177,12 @@ export function generateFollowUpQuestions(params: {
     candidates = params.isArabic ? matchedBank.ar : matchedBank.en;
   } else if (params.scopeChoice === 'personal') {
     candidates = params.isArabic
-      ? ['أنا إيه الرتبة بتاعتي؟', 'أنا عامل كام رحلة مكتملة؟', 'معايا كام ساعة رادار متبقية؟', 'تقييمي الحالي كام؟']
-      : ['What is my current rank?', 'How many completed trips do I have?', 'How many hours do I have left?', 'What is my current rating?'];
+      ? ['ما هي رتبتي الحالية؟', 'كم عدد رحلاتي المكتملة؟', 'كم ساعة متبقية في رصيدي؟', 'ما هو تقييمي الحالي؟', 'كم عدد الدعوات المسجلة لدي؟']
+      : ['What is my current rank?', 'How many completed trips do I have?', 'How many hours do I have left?', 'What is my current rating?', 'How many referrals do I have?'];
   } else {
     candidates = params.isArabic
-      ? ['إيه الرتب الموجودة ومميزاتها؟', 'إزاي بيتحسب سعر الرحلة؟', 'إزاي أشحن الرصيد أو الباقة؟', 'إزاي أستفيد من نظام الإحالة؟']
-      : ['What ranks exist and what are their benefits?', 'How is the trip fare calculated?', 'How do I top up my balance?', 'How does the referral system work?'];
+      ? ['ما الرتب المتوفرة ومميزات كل رتبة؟', 'كيف يتم احتساب تسعيرة الرحلة؟', 'كيف أشحن الرصيد أو أفعّل باقة؟', 'كيف أستفيد من برنامج الدعوات؟', 'ما شروط قبول أو إلغاء الرحلة؟']
+      : ['What ranks exist and what are their benefits?', 'How is the trip fare calculated?', 'How do I top up my balance?', 'How does the referral system work?', 'What are the rules for accepting or canceling a trip?'];
   }
 
   return candidates
@@ -180,5 +190,5 @@ export function generateFollowUpQuestions(params: {
       const normCandidate = normalizeAiQuery(q);
       return normCandidate !== normQuery && !normQuery.includes(normCandidate) && !normCandidate.includes(normQuery);
     })
-    .slice(0, 3);
+    .slice(0, 4);
 }

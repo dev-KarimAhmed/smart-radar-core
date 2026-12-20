@@ -16,6 +16,9 @@ export function useSessionTakeover(
     if (!user?.uid) return;
     let isMounted = true;
     let isKickingOut = false;
+    let isHeartbeatInFlight = false;
+    let consecutive401Count = 0;
+    let visibilityTimer: ReturnType<typeof setTimeout> | null = null;
     let channel: any = null;
     let channelPhone: any = null;
     let channelPhoneDigits: any = null;
@@ -60,7 +63,8 @@ export function useSessionTakeover(
 
     // 1. Authoritative heartbeat to claim & verify active session
     const sendHeartbeat = async () => {
-      if (!isMounted || isKickingOut || !user?.uid || !deviceId) return;
+      if (!isMounted || isKickingOut || isHeartbeatInFlight || !user?.uid || !deviceId) return;
+      isHeartbeatInFlight = true;
       try {
         const token = await getClientAccessToken();
         if (!isMounted || isKickingOut || !token) return;
@@ -69,7 +73,21 @@ export function useSessionTakeover(
         if (!isMounted || isKickingOut) return;
 
         if (res.status === 401) {
-          // Retry once with a freshly refreshed token before treating the session as revoked
+          // Wait briefly in case Supabase's own autoRefreshToken just rotated the token on tab wakeup
+          await new Promise((resolve) => setTimeout(resolve, 350));
+          if (!isMounted || isKickingOut) return;
+
+          const { supabase } = await import('@/lib/supabase-client');
+          const { data: sessionData } = await supabase.auth.getSession();
+          const latestToken = sessionData?.session?.access_token;
+          if (latestToken && latestToken !== token) {
+            res = await postHeartbeat(latestToken);
+            if (!isMounted || isKickingOut) return;
+          }
+        }
+
+        if (res.status === 401) {
+          // Retry once with a freshly refreshed token before counting toward session revocation
           const freshToken = await getRefreshedClientAccessToken();
           if (!isMounted || isKickingOut) return;
           if (freshToken && freshToken !== token) {
@@ -81,17 +99,24 @@ export function useSessionTakeover(
         }
 
         if (res.status === 401) {
-          triggerKickout('انتهت صلاحية الجلسة أو تم تسجيل الدخول من جهاز آخر.');
+          consecutive401Count += 1;
+          if (consecutive401Count >= 2) {
+            triggerKickout('انتهت صلاحية الجلسة أو تم تسجيل الدخول من جهاز آخر.');
+          }
           return;
         }
 
         if (res.ok) {
+          consecutive401Count = 0;
           const data = await res.json().catch(() => ({}));
           if (data?.conflict) {
             triggerKickout('تم تسجيل الدخول إلى هذا الحساب من جهاز آخر، تم إنهاء هذه الجلسة.');
           }
         }
-      } catch {}
+      } catch {
+      } finally {
+        isHeartbeatInFlight = false;
+      }
     };
 
     const initialTimer = setTimeout(() => {
@@ -101,7 +126,11 @@ export function useSessionTakeover(
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
-        void sendHeartbeat();
+        if (visibilityTimer) clearTimeout(visibilityTimer);
+        // Delay slightly so Supabase's autoRefreshToken completes before heartbeat validates the JWT
+        visibilityTimer = setTimeout(() => {
+          void sendHeartbeat();
+        }, 1200);
       }
     };
     if (typeof document !== 'undefined') {
@@ -171,6 +200,7 @@ export function useSessionTakeover(
     return () => {
       isMounted = false;
       clearTimeout(initialTimer);
+      if (visibilityTimer) clearTimeout(visibilityTimer);
       clearInterval(heartbeatInterval);
       if (typeof document !== 'undefined') {
         document.removeEventListener('visibilitychange', handleVisibilityChange);
