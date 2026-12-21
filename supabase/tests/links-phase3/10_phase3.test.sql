@@ -73,6 +73,11 @@ select links_get_my_network() as net \gset
 select ok((:'net'::jsonb->>'audience_size')::int = 1 and (:'net'::jsonb->>'invited_captains')::int = 1 and (:'net'::jsonb->>'invited_riders')::int = 1, 'network counts correct');
 select ok(position('0101' in :'net') = 0 and position('Mohamed' in :'net') = 0, 'no phone or full name in network');
 reset role;
+delete from rider_favorite_captains where rider_id='00000000-0000-0000-0000-00000000000c' and captain_id='00000000-0000-0000-0000-00000000000a';
+select t_as('00000000-0000-0000-0000-00000000000a','authenticated');
+select ok((links_get_my_network()->>'audience_size')::int = 0, 'unfavorite removes rider from audience');
+reset role;
+insert into rider_favorite_captains(rider_id, captain_id) values ('00000000-0000-0000-0000-00000000000c','00000000-0000-0000-0000-00000000000a');
 
 -- 8. Revoked link stops working; admin unlink archives, keeps history and favorites
 select t_as('00000000-0000-0000-0000-00000000000d','authenticated');
