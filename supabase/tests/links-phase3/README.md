@@ -1,0 +1,13 @@
+# Links sector phase 3 tests (اختبارات المرحلة الثالثة)
+
+Throwaway-Postgres checks for `20261221090000_links_phase3_invites_groups.sql`. They never touch Supabase.
+
+```bash
+createdb p3
+psql -v ON_ERROR_STOP=1 -d p3 -f supabase/tests/links-phase3/00_stub.sql
+psql -v ON_ERROR_STOP=1 -d p3 -f supabase/migrations/20261221090000_links_phase3_invites_groups.sql
+psql -v ON_ERROR_STOP=1 -d p3 -f supabase/migrations/20261221090000_links_phase3_invites_groups.sql  # idempotent
+psql -d p3 -f supabase/tests/links-phase3/10_phase3.test.sql
+```
+
+Every `NOTICE` must start with `OK:` (31 checks).

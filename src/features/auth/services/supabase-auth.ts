@@ -1,3 +1,4 @@
+import { getPendingLinksInvite } from '@/features/links/contract';
 import {
   buildRiderSignUpMetadata,
   buildUserFromSupabaseAuth,
@@ -75,6 +76,7 @@ export async function signUpRiderWithPhone(input: RiderSupabaseSignUpInput) {
       districtId: input.districtId,
       captainProfile: input.captainProfile || null,
       ref: input.referralRef?.trim() || undefined,
+      invite: getPendingLinksInvite() || undefined,
       lang: input.lang || (typeof window !== 'undefined' ? (window.localStorage.getItem('radar_dashboard_language') === 'en' ? 'en' : 'ar') : 'ar'),
     }),
   });

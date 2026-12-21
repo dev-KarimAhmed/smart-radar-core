@@ -22,6 +22,8 @@ export interface RegistrationInput {
   captainProfile: any;
   /** Sanitized captain referral code, or null. Only letters, digits, '-' and '_' (serial_id or uuid). */
   referralRef: string | null;
+  /** Links-sector invite token (64 hex chars), or null. Stored server-side, claimed on first session. */
+  linksInviteToken: string | null;
 }
 
 export function validateRegistrationInput(body: any): { error?: string; input?: RegistrationInput } {
@@ -37,6 +39,8 @@ export function validateRegistrationInput(body: any): { error?: string; input?: 
   const captainProfile = body.captainProfile || null;
   const rawRef = typeof body.ref === 'string' ? body.ref.trim() : '';
   const referralRef = /^[A-Za-z0-9_-]{1,64}$/.test(rawRef) ? rawRef : null;
+  const rawInvite = typeof body.invite === 'string' ? body.invite.trim() : '';
+  const linksInviteToken = /^[a-f0-9]{64}$/.test(rawInvite) ? rawInvite : null;
 
   if (!PUBLIC_REGISTRATION_ROLES.has(role)) {
     return { error: 'نوع الحساب المطلوب غير صالح للتسجيل العام.' };
@@ -83,6 +87,7 @@ export function validateRegistrationInput(body: any): { error?: string; input?: 
       districtId,
       captainProfile,
       referralRef,
+      linksInviteToken,
     },
   };
 }
