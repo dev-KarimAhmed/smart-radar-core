@@ -87,7 +87,7 @@ export async function setFavoriteCaptain(
     try {
       const { error: upsertErr } = await supabase
         .from('rider_favorite_captains')
-        .upsert({ rider_id: riderId, captain_id: captainId }, { onConflict: 'rider_id,captain_id' });
+        .upsert({ rider_id: riderId, captain_id: captainId }, { onConflict: 'rider_id,captain_id', ignoreDuplicates: true });
       syncedRemote = !upsertErr;
     } catch (serverError) {
       if (process.env.NODE_ENV !== 'production') console.warn('[Favorites] Early server sync notice:', serverError);
@@ -176,7 +176,7 @@ export async function setFavoriteCaptain(
       if (isFavorite) {
         await supabase
           .from('rider_favorite_captains')
-          .upsert({ rider_id: riderId, captain_id: captainId }, { onConflict: 'rider_id,captain_id' });
+          .upsert({ rider_id: riderId, captain_id: captainId }, { onConflict: 'rider_id,captain_id', ignoreDuplicates: true });
       } else {
         await supabase
           .from('rider_favorite_captains')

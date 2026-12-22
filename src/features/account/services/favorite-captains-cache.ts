@@ -86,7 +86,7 @@ export async function pushFavoritesFromLegacyCache(riderId: string): Promise<voi
         .from('rider_favorite_captains')
         .upsert(
           captainIds.map((captainId) => ({ rider_id: riderId, captain_id: captainId })),
-          { onConflict: 'rider_id,captain_id' },
+          { onConflict: 'rider_id,captain_id', ignoreDuplicates: true },
         );
       if (error) return;
     }

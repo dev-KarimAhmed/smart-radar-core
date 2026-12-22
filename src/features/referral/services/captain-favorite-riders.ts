@@ -186,7 +186,7 @@ export async function setCaptainFavoriteRider(
         .from('captain_favorite_riders')
         .upsert(
           { captain_id: resolvedCaptainId, rider_id: riderId },
-          { onConflict: 'captain_id,rider_id' },
+          { onConflict: 'captain_id,rider_id', ignoreDuplicates: true },
         );
     } else {
       await supabase
