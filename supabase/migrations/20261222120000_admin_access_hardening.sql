@@ -1,4 +1,4 @@
--- Admin access hardening. NOT applied live until Karim approves it.
+-- Admin access hardening. Applied live on 2026-12-22 with Karim's approval.
 --
 -- 1) rag_* (AI assistant chats) had RLS off while anon and authenticated held full
 --    grants, so anyone with the public API key could read, change or delete them.
