@@ -9,7 +9,6 @@ export {
 } from './services/links-invite-storage';
 export type { LinksInviteKind } from './services/links-invite-storage';
 export {
-  claimLinksInvite,
   claimLinksPendingAttribution,
   getMyLinksNetwork,
   getOrCreateLinksInviteLink,

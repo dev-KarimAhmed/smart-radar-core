@@ -62,6 +62,3 @@ export function claimLinksPendingAttribution(): Promise<LinksRpcResult> {
   return callLinksRpc('links_claim_pending_attribution');
 }
 
-export function claimLinksInvite(token: string): Promise<LinksRpcResult> {
-  return callLinksRpc('links_claim_invite', { p_token: token });
-}

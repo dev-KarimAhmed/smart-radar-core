@@ -11,3 +11,5 @@ psql -d p3 -f supabase/tests/links-phase3/10_phase3.test.sql
 ```
 
 Every `NOTICE` must start with `OK:` (32 checks).
+
+Then apply `20261222093000_links_invites_new_accounts_only.sql` and run `20_new_accounts_only.test.sql` (1 check).

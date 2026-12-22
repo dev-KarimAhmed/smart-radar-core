@@ -4,27 +4,16 @@ import { useEffect } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import {
   clearPendingLinksInvite,
-  getPendingLinksInvite,
   readLinksInviteFromUrl,
   storePendingLinksInvite,
 } from '../services/links-invite-storage';
-import { claimLinksInvite, claimLinksPendingAttribution } from '../services/links-api';
-
-// Errors after which keeping the device copy is pointless.
-const FINAL_ERRORS = new Set([
-  'invalid_or_revoked_link',
-  'link_kind_mismatch',
-  'cannot_invite_self',
-  'already_linked_to_other_inviter',
-  'role_not_eligible',
-  'account_restricted',
-  'inviter_restricted',
-]);
+import { claimLinksPendingAttribution } from '../services/links-api';
 
 /**
- * يلتقط ?invite= من الرابط، وبعد أول جلسة يطالب بالدعوة من الخادم.
- * Does nothing visible while the links_sector_v1 flag is off: the RPCs answer sector_disabled
- * and the device copy is kept for later.
+ * يلتقط ?invite= من الرابط، وبعد أول جلسة يطالب بالدعوة المحفوظة على الخادم وقت التسجيل.
+ * Only new accounts count: the token reaches the server through sign-up, never from a
+ * signed-in account that merely opened a link. While the links_sector_v1 flag is off the
+ * server keeps the pending attribution for later.
  */
 export function useLinksInviteListener(): void {
   const { user } = useAuth();
@@ -38,6 +27,9 @@ export function useLinksInviteListener(): void {
 
   useEffect(() => {
     if (!uid || !eligible || typeof window === 'undefined') return;
+    // Sign-up already sent the device copy to the server, so a signed-in account drops it.
+    clearPendingLinksInvite();
+
     const checkedKey = `radar_links_invite_checked_${uid}`;
     try {
       if (window.sessionStorage.getItem(checkedKey)) return;
@@ -46,20 +38,6 @@ export function useLinksInviteListener(): void {
       return;
     }
 
-    void (async () => {
-      const serverResult = await claimLinksPendingAttribution();
-      if (serverResult.success) {
-        clearPendingLinksInvite();
-        return;
-      }
-      if (serverResult.error === 'sector_disabled') return;
-
-      const localToken = getPendingLinksInvite();
-      if (!localToken) return;
-      const localResult = await claimLinksInvite(localToken);
-      if (localResult.success || (localResult.error && FINAL_ERRORS.has(localResult.error))) {
-        clearPendingLinksInvite();
-      }
-    })();
+    void claimLinksPendingAttribution();
   }, [uid, eligible]);
 }
