@@ -1,5 +1,9 @@
 # سجل التغييرات
 
+- 5edc3c44 feat(links): advertiser portal on the real campaigns path behind the flag
+- 3c8f8cf4 feat(links): rank recommendations in shadow mode and advisory AI screening
+- 0a4f1d6a docs(links): name the two calls that stay open with the flag off
+- e210d038 docs(links): install, rollback, security note, phase report and manifest
 - 74cef804 fix(links): show the rider's sector ad on the standby home where it is actually seen
 - 9dd4af13 feat(ranks): one order, BRONZE below SILVER (needs approval before release)
 - 056b3add fix(offers): DIAMOND captains no longer sort as the lowest rank in the offer gallery
