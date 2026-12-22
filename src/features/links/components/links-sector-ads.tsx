@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { X } from 'lucide-react';
 import { getLinksSectorAds, recordLinksExposure, type LinksSectorAd } from '../services/links-sector-api';
 
 const styles = {
@@ -10,10 +11,13 @@ const styles = {
   title: 'text-sm font-black',
   body: 'text-xs text-slate-300 leading-relaxed',
   link: 'inline-block text-xs font-bold text-[#14F5D5] underline',
+  head: 'flex items-center justify-between gap-2',
+  close: 'shrink-0 rounded-lg p-1 text-slate-400 hover:text-white cursor-pointer',
+  closeIcon: 'h-3.5 w-3.5',
 } as const;
 
 /** Counted as seen only after half of the card stays on screen for a second. */
-function SectorAdCard({ ad, isArabic }: { ad: LinksSectorAd; isArabic: boolean }) {
+function SectorAdCard({ ad, isArabic, onClose }: { ad: LinksSectorAd; isArabic: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -41,7 +45,12 @@ function SectorAdCard({ ad, isArabic }: { ad: LinksSectorAd; isArabic: boolean }
 
   return (
     <div ref={ref} className={styles.card}>
-      <p className={styles.from}>{isArabic ? 'من كابتنك المفضل ' : 'From your favorite captain '}{ad.captain}</p>
+      <div className={styles.head}>
+        <p className={styles.from}>{isArabic ? 'إعلان من كابتنك المفضل ' : 'Ad from your favorite captain '}{ad.captain}</p>
+        <button type="button" onClick={onClose} aria-label={isArabic ? 'إغلاق' : 'Close'} className={styles.close}>
+          <X className={styles.closeIcon} />
+        </button>
+      </div>
       <p className={styles.title}>{ad.title}</p>
       {ad.body && <p className={styles.body}>{ad.body}</p>}
       {ad.link_url && (
@@ -75,7 +84,7 @@ export function LinksSectorAds({ isArabic, className }: { isArabic: boolean; cla
     <div className={className}>
       <div className={styles.stack} dir={isArabic ? 'rtl' : 'ltr'}>
         {ads.map((ad) => (
-          <SectorAdCard key={ad.delivery_id} ad={ad} isArabic={isArabic} />
+          <SectorAdCard key={ad.delivery_id} ad={ad} isArabic={isArabic} onClose={() => setAds((items) => items.filter((x) => x.delivery_id !== ad.delivery_id))} />
         ))}
       </div>
     </div>
