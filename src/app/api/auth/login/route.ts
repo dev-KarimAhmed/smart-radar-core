@@ -10,6 +10,7 @@ import {
 import { verifySingleSession, claimActiveSession } from './login-session-guard';
 import { resolveFallbackEmail } from './login-email-fallback';
 import { checkEmailConfirmation, validateRoleAndStatus } from './login-profile-checks';
+import { loadLoginProfile } from './login-profile-query';
 
 const PHONE_REGEX = /^\+[1-9]\d{6,14}$/;
 
@@ -135,11 +136,7 @@ export async function POST(req: Request) {
     }
 
     // Authoritative profile role, status, and active session check
-    const { data: profile } = await adminClient
-      .from('profiles')
-      .select('id, role, status, rank_audit_log, active_device_id, last_seen_at')
-      .eq('id', user.id)
-      .maybeSingle();
+    const profile = await loadLoginProfile(adminClient, user.id);
 
     // 1. Role and status verification MUST run before single-session check
     // so a user signing into the wrong role portal (e.g. captain on rider login)
