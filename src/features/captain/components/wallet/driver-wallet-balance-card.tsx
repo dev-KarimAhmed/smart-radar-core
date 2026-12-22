@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils';
 import { toHoursMinutes } from '../../types/driver-wallet-types';
 import { resolveUserCurrency } from '@/shared/services/currency-label';
 import type { CaptainAdPackage } from '../../services/captain-ads-package';
+import { formatFreeMonthEnd } from '../../services/free-month-label';
 import { LaunchPackageFreeTrialBanner } from './launch-package-free-trial-banner';
 import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
@@ -48,6 +49,13 @@ export function DriverWalletBalanceCard({
   const bonusMinutes = wallet.bonusMinutesRemaining || 0;
   const currencySymbol = resolveUserCurrency(user, language);
   const hourUnit = language === 'ar' ? 'ساعة' : 'hr';
+  // During the free month nothing is deducted, so "0 hours" would wrongly read as "blocked".
+  const freeMonthEnd = formatFreeMonthEnd(adPackage, language);
+  const openUntilLabel = freeMonthEnd
+    ? language === 'ar'
+      ? `تشغيل مفتوح لحد ${freeMonthEnd}`
+      : `Unlimited until ${freeMonthEnd}`
+    : null;
 
   return (
     <div
@@ -91,7 +99,7 @@ export function DriverWalletBalanceCard({
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="inline-flex items-center gap-1 rounded-full border border-cyan-400/30 bg-cyan-500/15 px-2.5 py-0.5 text-xs font-mono font-bold text-[#14F5D5]">
                 <Clock className="h-3 w-3" />
-                <span>{walletIsReady ? t('durationFormat', toHoursMinutes(totalMinutes)) : '...'}</span>
+                <span>{openUntilLabel ?? (walletIsReady ? t('durationFormat', toHoursMinutes(totalMinutes)) : '...')}</span>
               </span>
               {bonusMinutes > 0 ? (
                 <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-300">
@@ -155,11 +163,15 @@ export function DriverWalletBalanceCard({
               </div>
               <div className="space-y-1">
                 <div className="font-mono text-3xl sm:text-4xl font-black text-[#14F5D5] tracking-tight">
-                  {walletIsReady ? t('durationFormat', toHoursMinutes(totalMinutes)) : '...'}
+                  {openUntilLabel ?? (walletIsReady ? t('durationFormat', toHoursMinutes(totalMinutes)) : '...')}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs text-slate-400 font-mono font-medium">
-                    ({totalMinutes} {language === 'ar' ? 'دقيقة رادار للتشغيل' : 'operating radar mins'})
+                    {openUntilLabel
+                      ? language === 'ar'
+                        ? `من غير خصم. رصيدك المحفوظ: ${totalMinutes} دقيقة`
+                        : `No deduction. Saved balance: ${totalMinutes} mins`
+                      : `(${totalMinutes} ${language === 'ar' ? 'دقيقة رادار للتشغيل' : 'operating radar mins'})`}
                   </span>
                   {bonusMinutes > 0 ? (
                     <span className="rounded-md border border-emerald-400/40 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-300">
@@ -185,7 +197,13 @@ export function DriverWalletBalanceCard({
 
           <div className="flex items-center gap-2 rounded-2xl border border-cyan-500/20 bg-cyan-950/30 px-4 py-2.5 text-xs text-cyan-200/90 leading-relaxed">
             <Info className="h-4 w-4 shrink-0 text-cyan-400" />
-            <span>{t('rateLinkingNote')}</span>
+            <span>
+              {openUntilLabel
+                ? language === 'ar'
+                  ? 'خلال الشهر المجاني تقدر تفعّل «متاح» وتقفله براحتك من غير خصم. الخصم من رصيد الدقائق يبدأ بعد انتهاء العرض.'
+                  : 'During the free month you can switch Available on and off with no deduction. Minutes are deducted only after it ends.'
+                : t('rateLinkingNote')}
+            </span>
           </div>
 
           {/* 30-Day Free Trial Notice & Countdown / Launch Package Banner */}
