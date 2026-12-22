@@ -3,7 +3,7 @@
 -- No number is invented here. Every limit starts NULL (not decided) and each operation that
 -- needs it is refused until an admin sets it. Only "PLATINUM and DIAMOND may found a nucleus"
 -- is seeded, because the spec states it. Behind the links_sector_v1 flag.
--- The publish and participation quotas are stored only; nothing consumes them yet.
+-- The publish and participation quotas are consumed by 20261223090000 (distribution).
 
 CREATE TABLE IF NOT EXISTS public.links_rank_policies (
   tier text PRIMARY KEY CHECK (tier IN ('BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'DIAMOND')),
@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS public.links_nuclei (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   founder_id uuid NOT NULL UNIQUE REFERENCES public.profiles(id) ON DELETE CASCADE,
   name text NOT NULL CHECK (char_length(name) BETWEEN 3 AND 60),
-  status text NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'ACTIVE')),
+  status text NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'ACTIVE', 'FROZEN')),
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
@@ -77,8 +77,9 @@ BEGIN
   SELECT count(*) INTO v_members FROM public.links_nucleus_memberships
    WHERE nucleus_id = p_nucleus AND status = 'ACTIVE';
   v_status := CASE WHEN v_min IS NOT NULL AND v_members >= v_min THEN 'ACTIVE' ELSE 'PENDING' END;
-  UPDATE public.links_nuclei SET status = v_status WHERE id = p_nucleus;
-  RETURN v_status;
+  -- Only an admin lifts a freeze.
+  UPDATE public.links_nuclei SET status = v_status WHERE id = p_nucleus AND status <> 'FROZEN';
+  RETURN (SELECT status FROM public.links_nuclei WHERE id = p_nucleus);
 END;
 $$;
 
@@ -129,6 +130,9 @@ BEGIN
 
   SELECT founder_id INTO v_founder FROM public.links_nuclei WHERE id = p_nucleus_id;
   IF v_founder IS NULL THEN RETURN jsonb_build_object('success', false, 'error', 'nucleus_not_found'); END IF;
+  IF EXISTS (SELECT 1 FROM public.links_nuclei WHERE id = p_nucleus_id AND status = 'FROZEN') THEN
+    RETURN jsonb_build_object('success', false, 'error', 'nucleus_frozen');
+  END IF;
   IF v_founder = v_uid THEN RETURN jsonb_build_object('success', false, 'error', 'founder_is_member'); END IF;
 
   INSERT INTO public.links_nucleus_memberships (nucleus_id, captain_id) VALUES (p_nucleus_id, v_uid)
@@ -165,6 +169,9 @@ BEGIN
   IF v_request.status <> 'REQUESTED' THEN RETURN jsonb_build_object('success', false, 'error', 'already_decided'); END IF;
 
   IF p_approve THEN
+    IF EXISTS (SELECT 1 FROM public.links_nuclei WHERE id = v_request.nucleus_id AND status = 'FROZEN') THEN
+      RETURN jsonb_build_object('success', false, 'error', 'nucleus_frozen');
+    END IF;
     v_policy := public.links_captain_policy(v_uid);
     IF NOT coalesce(v_policy.can_found_nucleus, false) THEN
       RETURN jsonb_build_object('success', false, 'error', 'founder_not_eligible');
@@ -242,40 +249,13 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION public.links_admin_set_rank_policy(
-  p_tier text, p_can_join boolean, p_min_members integer, p_max_members integer,
-  p_publish_quota integer, p_participation_quota integer)
-RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp
-AS $$
-BEGIN
-  IF NOT coalesce(public.is_admin(), false) THEN
-    RETURN jsonb_build_object('success', false, 'error', 'admin_only');
-  END IF;
-  UPDATE public.links_rank_policies
-     SET can_join_nucleus = p_can_join, nucleus_min_members = p_min_members,
-         nucleus_max_members = p_max_members, publish_quota = p_publish_quota,
-         participation_quota = p_participation_quota, updated_at = now(), updated_by = auth.uid()
-   WHERE tier = upper(coalesce(p_tier, ''));
-  IF NOT FOUND THEN RETURN jsonb_build_object('success', false, 'error', 'unknown_tier'); END IF;
-  PERFORM public.links_refresh_nucleus_status(id) FROM public.links_nuclei;
-  INSERT INTO public.links_audit_events (actor_id, event_type, payload)
-  VALUES (auth.uid(), 'RANK_POLICY_CHANGED', jsonb_build_object('tier', upper(p_tier),
-    'can_join', p_can_join, 'min', p_min_members, 'max', p_max_members,
-    'publish', p_publish_quota, 'participation', p_participation_quota));
-  RETURN jsonb_build_object('success', true);
-END;
-$$;
-
 REVOKE ALL ON FUNCTION public.links_captain_policy(uuid), public.links_refresh_nucleus_status(uuid)
   FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.links_found_nucleus(text), public.links_request_join_nucleus(uuid),
   public.links_decide_nucleus_request(uuid, boolean), public.links_leave_nucleus(uuid),
-  public.links_get_my_nuclei(),
-  public.links_admin_set_rank_policy(text, boolean, integer, integer, integer, integer)
+  public.links_get_my_nuclei()
   FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.links_found_nucleus(text), public.links_request_join_nucleus(uuid),
   public.links_decide_nucleus_request(uuid, boolean), public.links_leave_nucleus(uuid),
-  public.links_get_my_nuclei(),
-  public.links_admin_set_rank_policy(text, boolean, integer, integer, integer, integer)
+  public.links_get_my_nuclei()
   TO authenticated, service_role;

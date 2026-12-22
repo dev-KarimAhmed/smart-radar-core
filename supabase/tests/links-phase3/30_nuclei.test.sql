@@ -1,5 +1,5 @@
--- Run after 00_stub.sql, the phase 3 migration and 20261222100000_links_phase5_nuclei.sql
--- on a fresh database. Every NOTICE must start with "OK:".
+-- Run on a fresh database after 00_stub.sql and the 20261221090000, 20261222100000 and
+-- 20261223090000 migrations. Every NOTICE must start with "OK:".
 create function ok(p boolean, n text) returns void language plpgsql as $$
 begin raise notice '%: %', case when coalesce(p,false) then 'OK' else 'FAIL' end, n; end $$;
 create function uid(i int) returns uuid language sql immutable as $$ select ('00000000-0000-0000-0000-00000000000'||i)::uuid $$;
@@ -21,13 +21,13 @@ select as_user(1); select ok((links_found_nucleus('Amman core')->>'success')::bo
 select ok(links_found_nucleus('Again')->>'error' = 'already_founded', 'one nucleus per captain');
 select id as nucleus from links_nuclei \gset
 select as_user(2); select ok(links_request_join_nucleus(:'nucleus')->>'error' = 'policy_not_configured', 'join refused until decided');
-select ok(links_admin_set_rank_policy('SILVER', true, null, null, null, null)->>'error' = 'admin_only', 'captain cannot set policy');
-select as_user(5); select ok((links_admin_set_rank_policy('SILVER', true, null, null, null, null)->>'success')::boolean, 'admin allows silver to join');
+select ok(not has_function_privilege('authenticated','links_admin_set_rank_policy(uuid,text,boolean,integer,integer,integer,integer)','EXECUTE'), 'captain cannot set policy');
+select as_user(5); select ok((links_admin_set_rank_policy(uid(5), 'SILVER', true, null, null, null, null)->>'success')::boolean, 'admin allows silver to join');
 select as_user(2); select links_request_join_nucleus(:'nucleus')->>'membership_id' as m2 \gset
 select ok(links_request_join_nucleus(:'nucleus')->>'error' = 'already_requested', 'one open request');
 select ok(links_decide_nucleus_request(:'m2', true)->>'error' = 'request_not_found', 'only the founder decides');
 select as_user(1); select ok(links_decide_nucleus_request(:'m2', true)->>'error' = 'policy_not_configured', 'no approval without a member limit');
-select as_user(5); select links_admin_set_rank_policy('PLATINUM', null, 1, 1, null, null);
+select as_user(5); select links_admin_set_rank_policy(uid(5), 'PLATINUM', null, 1, 1, null, null);
 select as_user(1); select ok(links_decide_nucleus_request(:'m2', true)->>'nucleus_status' = 'ACTIVE', 'minimum reached activates');
 select ok(links_decide_nucleus_request(:'m2', false)->>'error' = 'already_decided', 'decision is final');
 select as_user(3); select links_request_join_nucleus(:'nucleus')->>'membership_id' as m3 \gset
@@ -37,5 +37,7 @@ update profiles set tier = 'GOLD' where id = uid(1);
 select ok(links_decide_nucleus_request(:'m3', true)->>'error' = 'founder_not_eligible', 'demoted founder cannot approve');
 select as_user(2); select ok((links_leave_nucleus(:'nucleus')->>'success')::boolean, 'member leaves alone');
 select ok((select status from links_nuclei) = 'PENDING', 'below minimum goes back to pending');
+select links_admin_set_nucleus_frozen(uid(5), :'nucleus', true, 'test');
+select ok(links_request_join_nucleus(:'nucleus')->>'error' = 'nucleus_frozen', 'frozen nucleus takes no requests');
 update app_flags set enabled = false where flag = 'links_sector_v1';
 select ok(links_request_join_nucleus(:'nucleus')->>'error' = 'sector_disabled', 'flag off blocks');
