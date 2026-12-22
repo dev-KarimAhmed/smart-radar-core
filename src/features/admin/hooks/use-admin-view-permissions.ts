@@ -144,7 +144,7 @@ export function useAdminViewPermissions() {
     return () => window.removeEventListener('admin-switch-tab', handleSwitch);
   }, [canAccessSector]);
 
-  const totalVisibleTriggers = ALL_SECTOR_IDS.filter((id) => canAccessSector(id)).length + (isGeneral ? 1 : 0);
+  const totalVisibleTriggers = ALL_SECTOR_IDS.filter((id) => canAccessSector(id)).length + (isGeneral ? 2 : 0);
 
   return {
     isGeneral,
