@@ -2,6 +2,8 @@
 // The server copy (links_pending_attributions) is the source of truth; this is only the hand-off.
 
 const PENDING_INVITE_KEY = 'radar_pending_links_invite';
+// Kept until sign-up succeeds, so a session already open on the device cannot drop it.
+const PENDING_INVITE_TTL_MS = 24 * 60 * 60 * 1000;
 const INVITE_TOKEN_PATTERN = /^[a-f0-9]{64}$/;
 
 export type LinksInviteKind = 'RIDER' | 'CAPTAIN';
@@ -23,7 +25,7 @@ export function readLinksInviteFromUrl(): string | null {
 export function storePendingLinksInvite(token: string): void {
   if (typeof window === 'undefined' || !isValidLinksInviteToken(token)) return;
   try {
-    window.localStorage.setItem(PENDING_INVITE_KEY, token.trim());
+    window.localStorage.setItem(PENDING_INVITE_KEY, `${token.trim()}.${Date.now() + PENDING_INVITE_TTL_MS}`);
   } catch {
     // ignore
   }
@@ -32,8 +34,8 @@ export function storePendingLinksInvite(token: string): void {
 export function getPendingLinksInvite(): string | null {
   if (typeof window === 'undefined') return null;
   try {
-    const token = window.localStorage.getItem(PENDING_INVITE_KEY);
-    return isValidLinksInviteToken(token) ? token : null;
+    const [token, expiresAt] = (window.localStorage.getItem(PENDING_INVITE_KEY) ?? '').split('.');
+    return isValidLinksInviteToken(token) && Number(expiresAt) > Date.now() ? token : null;
   } catch {
     return null;
   }

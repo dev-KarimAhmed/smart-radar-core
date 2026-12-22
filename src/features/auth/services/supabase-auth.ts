@@ -1,4 +1,4 @@
-import { getPendingLinksInvite } from '@/features/links/contract';
+import { clearPendingLinksInvite, getPendingLinksInvite } from '@/features/links/contract';
 import {
   buildRiderSignUpMetadata,
   buildUserFromSupabaseAuth,
@@ -90,6 +90,8 @@ export async function signUpRiderWithPhone(input: RiderSupabaseSignUpInput) {
   if (!response.ok || !resData?.success) {
     throw new Error(resData?.error || 'فشل إنشاء الحساب. حاول مرة أخرى.');
   }
+  // The server now holds the invite for the new account; the next sign-up on this device starts clean.
+  clearPendingLinksInvite();
 
   return {
     user: {

@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildLinksInviteUrl, isValidLinksInviteToken } from './links-invite-storage';
+import {
+  buildLinksInviteUrl,
+  getPendingLinksInvite,
+  isValidLinksInviteToken,
+  storePendingLinksInvite,
+} from './links-invite-storage';
 
 const token = 'a'.repeat(64);
 
@@ -26,5 +31,19 @@ assert.doesNotMatch(sql, /'phone'|p\.phone/, 'no phone numbers returned');
 // 4. Register API validates the token the same way.
 const validation = fs.readFileSync(path.resolve('src/app/api/auth/register/register-validation.ts'), 'utf8');
 assert.match(validation, /\/\^\[a-f0-9\]\{64\}\$\//);
+
+// 5. A signed-in session never drops a pending invite; it lasts until sign-up or one day.
+const listener = fs.readFileSync(path.resolve('src/features/links/hooks/use-links-invite-listener.ts'), 'utf8');
+assert.doesNotMatch(listener, /clearPendingLinksInvite/);
+const store = new Map<string, string>();
+(globalThis as any).window = {
+  localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v) },
+};
+storePendingLinksInvite(token);
+assert.equal(getPendingLinksInvite(), token);
+const realNow = Date.now;
+Date.now = () => realNow() + 25 * 60 * 60 * 1000;
+assert.equal(getPendingLinksInvite(), null);
+Date.now = realNow;
 
 console.log('links invite storage checks passed');

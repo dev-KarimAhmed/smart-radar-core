@@ -3,7 +3,6 @@
 import { useEffect } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import {
-  clearPendingLinksInvite,
   readLinksInviteFromUrl,
   storePendingLinksInvite,
 } from '../services/links-invite-storage';
@@ -27,9 +26,6 @@ export function useLinksInviteListener(): void {
 
   useEffect(() => {
     if (!uid || !eligible || typeof window === 'undefined') return;
-    // Sign-up already sent the device copy to the server, so a signed-in account drops it.
-    clearPendingLinksInvite();
-
     const checkedKey = `radar_links_invite_checked_${uid}`;
     try {
       if (window.sessionStorage.getItem(checkedKey)) return;
