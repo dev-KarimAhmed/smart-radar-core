@@ -13,7 +13,7 @@ export type CaptainTier = 'DIAMOND' | 'PLATINUM' | 'GOLD' | 'BRONZE' | 'SILVER';
  * hard rule is the floor, which submit_ride_offer still refuses below.
  *
  * Mirror of public.offer_band_for_rank
- * (supabase/migrations/20261115233000_add_diamond_tier_to_rank_engine.sql). The server is the
+ * (supabase/migrations/20261223100000_rank_order_bronze_below_silver.sql). The server is the
  * authority — these values are the fallback used before the quote arrives, so drift here can
  * only mis-draw the panel, never mis-price an offer. offer-band.test.ts pins them anyway.
  */
@@ -21,8 +21,8 @@ export const RANK_INCREASE_FACTOR: Record<CaptainTier, number> = {
   DIAMOND: 0.25, // 1 - 25% (سقف الرتبة الماسية)
   PLATINUM: 0.2, // 1 - 20%
   GOLD: 0.1,     // 1 - 10%
-  BRONZE: 0.05,  // 1 - 5%
-  SILVER: 0,     // 0% (Fourth & base tier)
+  SILVER: 0.05,  // 1 - 5%
+  BRONZE: 0,     // 0% (base tier)
 };
 
 /** The general no-warning line every rank gets, whatever their own allowance. */

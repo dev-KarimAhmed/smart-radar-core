@@ -40,8 +40,8 @@ export function prioritizeRiderOffers<T extends Record<string, any>>(
     DIAMOND: 5,
     PLATINUM: 4,
     GOLD: 3,
-    BRONZE: 2,
-    SILVER: 1,
+    SILVER: 2,
+    BRONZE: 1,
   };
 
   return offers
