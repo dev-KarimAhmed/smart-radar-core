@@ -8,7 +8,14 @@ const styles = { ...linksAdminStyles } as const;
 
 const STATUS: Record<string, string> = { PENDING: 'قيد المراجعة', APPROVED: 'معتمد', REJECTED: 'مرفوض', PAUSED: 'موقوف' };
 
-export function LinksCampaignReview({ campaign, busy, send }: { campaign: LinksAdminState['campaigns'][number]; busy: boolean; send: LinksAdminSend }) {
+interface CampaignReviewProps {
+  campaign: LinksAdminState['campaigns'][number];
+  screening?: { verdict: string; notes: string };
+  busy: boolean;
+  send: LinksAdminSend;
+}
+
+export function LinksCampaignReview({ campaign, screening, busy, send }: CampaignReviewProps) {
   const [capacity, setCapacity] = useState(String(campaign.max_deliveries ?? ''));
   const [governorateId, setGovernorateId] = useState(String(campaign.governorate_id ?? ''));
   const [districtId, setDistrictId] = useState(String(campaign.district_id ?? ''));
@@ -25,6 +32,9 @@ export function LinksCampaignReview({ campaign, busy, send }: { campaign: LinksA
       <p className={styles.hint}>{campaign.publisher} {campaign.serial_id || ''} · وصل {campaign.sent} · ظهر {campaign.viewed}</p>
       <p className={styles.hint}>{campaign.body}</p>
       {campaign.link_url && <p className={styles.hint} dir="ltr">{campaign.link_url}</p>}
+      {screening && (
+        <p className={styles.hint}>فحص الذكاء الاصطناعي (استرشادي): {screening.verdict === 'CLEAN' ? 'مفيش ملاحظات' : 'محتاج مراجعة'} · {screening.notes}</p>
+      )}
       <div className={styles.grid}>
         <label className={styles.field}>
           <span className={styles.label}>سعة التوزيع (مطلوبة)</span>
@@ -47,6 +57,7 @@ export function LinksCampaignReview({ campaign, busy, send }: { campaign: LinksA
         <button type="button" disabled={busy || capacity === ''} className={styles.primaryBtn} onClick={() => void decide('APPROVED')}>اعتماد</button>
         <button type="button" disabled={busy} className={styles.ghostBtn} onClick={() => void decide('REJECTED')}>رفض</button>
         <button type="button" disabled={busy || campaign.status !== 'APPROVED'} className={styles.ghostBtn} onClick={() => void decide('PAUSED')}>إيقاف مؤقت</button>
+        <button type="button" disabled={busy} className={styles.ghostBtn} onClick={() => void send({ action: 'screen', campaignId: campaign.id })}>فحص بالذكاء الاصطناعي</button>
       </div>
     </div>
   );

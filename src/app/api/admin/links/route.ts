@@ -3,6 +3,7 @@ import { getAdminRank, verifyAdminCaller } from '@/lib/admin-auth-verifier';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { consumeRateLimit, getClientIp } from '@/shared/server/api-auth-guard';
 import { parseLinksAdminAction } from './links-admin-actions';
+import { screenCampaign } from './screen-campaign';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,18 +28,33 @@ export async function GET(req: Request) {
     console.error('[admin/links GET]', error.message);
     return NextResponse.json({ success: false, error: 'failed_to_load' }, { status: 500 });
   }
-  return NextResponse.json(data, { headers: { 'Cache-Control': 'no-store' } });
+  // Null until migration 20261224090000 is applied; the rest of the panel keeps working.
+  const rank = await supabaseAdmin.rpc('links_admin_get_rank_state');
+  return NextResponse.json({ ...data, rank: rank.error ? null : rank.data }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
 export async function POST(req: Request) {
   const { response, admin } = await authorize(req, 30);
   if (response) return response;
-  const call = parseLinksAdminAction(await req.json().catch(() => null), String(admin.id));
+  const body = await req.json().catch(() => null);
+  if (body?.action === 'screen') return screen(String(body.campaignId), String(admin.id));
+  const call = parseLinksAdminAction(body, String(admin.id));
   if (!call) return NextResponse.json({ success: false, error: 'invalid_request' }, { status: 400 });
   const { data, error } = await supabaseAdmin.rpc(call.fn, call.args);
   if (error) {
     console.error('[admin/links POST]', call.fn, error.message);
     return NextResponse.json({ success: false, error: 'action_failed' }, { status: 400 });
   }
+  return NextResponse.json(data);
+}
+
+async function screen(campaignId: string, actorId: string) {
+  const ad = await supabaseAdmin.from('links_campaigns').select('title,body,link_url').eq('id', campaignId).maybeSingle();
+  if (ad.error || !ad.data) return NextResponse.json({ success: false, error: 'campaign_not_found' }, { status: 404 });
+  const result = await screenCampaign(ad.data);
+  if ('error' in result) return NextResponse.json({ success: false, error: result.error }, { status: 503 });
+  const { data, error } = await supabaseAdmin.rpc('links_admin_record_screening', {
+    p_actor: actorId, p_campaign_id: campaignId, p_verdict: result.verdict, p_notes: result.notes });
+  if (error) return NextResponse.json({ success: false, error: 'action_failed' }, { status: 400 });
   return NextResponse.json(data);
 }

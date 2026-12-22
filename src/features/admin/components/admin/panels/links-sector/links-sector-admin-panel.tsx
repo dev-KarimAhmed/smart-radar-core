@@ -3,6 +3,7 @@
 import { LinksCampaignReview, LinksNucleiList } from './links-admin-reviews';
 import { LinksConfigCard, LinksPolicyRow } from './links-admin-settings';
 import { linksAdminStyles } from './links-admin-styles';
+import { LinksRankCard } from './links-admin-ranks';
 import { useLinksAdmin } from './use-links-admin';
 
 const styles = { ...linksAdminStyles } as const;
@@ -31,9 +32,17 @@ export function LinksSectorAdminPanel() {
         <p className={styles.title}>الإعلانات</p>
         {state.campaigns.length === 0 && <p className={styles.hint}>لسه مفيش إعلانات من الكباتن.</p>}
         {state.campaigns.map((campaign) => (
-          <LinksCampaignReview key={`${campaign.id}-${campaign.status}`} campaign={campaign} busy={busy} send={send} />
+          <LinksCampaignReview
+            key={`${campaign.id}-${campaign.status}`}
+            campaign={campaign}
+            screening={state.rank?.screenings[campaign.id]}
+            busy={busy}
+            send={send}
+          />
         ))}
       </div>
+
+      {state.rank && <LinksRankCard state={state} busy={busy} send={send} />}
 
       <LinksNucleiList nuclei={state.nuclei} busy={busy} send={send} />
 

@@ -18,6 +18,14 @@ function count(value: unknown): number | null {
   return n;
 }
 
+/** Empty means "not set"; otherwise a star rating from 1 to 5. */
+function stars(value: unknown): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const n = Number(value);
+  if (!Number.isFinite(n) || n < 1 || n > 5) throw new Invalid();
+  return n;
+}
+
 function id(value: unknown): string {
   if (typeof value !== 'string' || !UUID.test(value)) throw new Invalid();
   return value;
@@ -50,6 +58,21 @@ export function parseLinksAdminAction(body: unknown, actorId: string): LinksAdmi
         if (typeof b.frozen !== 'boolean') return null;
         return { fn: 'links_admin_set_nucleus_frozen', args: {
           p_actor: actorId, p_nucleus_id: id(b.nucleusId), p_frozen: b.frozen, p_reason: text(b.reason) } };
+      case 'formula':
+        return { fn: 'links_admin_set_rank_formula', args: {
+          p_actor: actorId, p_period_days: count(b.periodDays), p_min_reviews: count(b.minReviews),
+          p_min_opportunities: count(b.minOpportunities), p_favorites_target: count(b.favoritesTarget),
+          p_positive_min: stars(b.positiveMin), p_negative_max: stars(b.negativeMax), p_shield_days: count(b.shieldDays) } };
+      case 'thresholds':
+        if (!TIERS.includes(String(b.tier))) return null;
+        return { fn: 'links_admin_set_rank_thresholds', args: {
+          p_actor: actorId, p_tier: b.tier, p_promote: count(b.promoteScore), p_demote: count(b.demoteScore) } };
+      case 'evaluate':
+        return { fn: 'links_admin_run_rank_evaluation', args: { p_actor: actorId } };
+      case 'decideRank':
+        if (typeof b.approve !== 'boolean') return null;
+        return { fn: 'links_admin_decide_rank_review', args: {
+          p_actor: actorId, p_review_id: id(b.reviewId), p_approve: b.approve, p_note: text(b.note) } };
       default:
         return null;
     }
