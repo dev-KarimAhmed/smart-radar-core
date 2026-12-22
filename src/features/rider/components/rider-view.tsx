@@ -3,6 +3,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { AdStage } from '@/features/ads/ad-stage/contract';
+import { LinksSectorAds } from '@/features/links/components/contract';
 import { useRiderViewController } from '../hooks/use-rider-view-controller';
 import { IdleMapScreen } from './idle-map-screen';
 import { RiderShellFrame } from './rider-shell-frame';
@@ -110,6 +111,8 @@ export function RiderViewTab({
           onResetDraft={resetRideDraftState}
           onCancelPreview={resetRideDraftState}
         />
+
+        {showAdRiver && <LinksSectorAds isArabic={isArabic} />}
 
         {showAdRiver && (
           <div className={styles.adRiverWrapper}>

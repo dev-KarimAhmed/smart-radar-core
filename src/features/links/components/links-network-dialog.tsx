@@ -6,9 +6,11 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { cn } from '@/lib/utils';
 import type { LinksInviteKind } from '../services/links-invite-storage';
 import type { LinksNetworkState } from '../hooks/use-links-network';
+import { LinksCampaignsPanel } from './links-campaigns-panel';
+import { LinksNucleusPanel } from './links-nucleus-panel';
 
 const styles = {
-  dialogContent: 'bg-[#090e1a] border border-teal-500/25 text-white w-[calc(100vw-1.5rem)] max-w-lg grid-cols-[minmax(0,1fr)] rounded-2xl p-4 sm:p-6',
+  dialogContent: 'bg-[#090e1a] border border-teal-500/25 text-white w-[calc(100vw-1.5rem)] max-w-lg grid-cols-[minmax(0,1fr)] max-h-[85dvh] overflow-y-auto rounded-2xl p-4 sm:p-6',
   dialogHeader: 'space-y-1.5',
   dialogTitle: 'text-base font-black text-white',
   dialogDesc: 'text-xs text-slate-400 leading-relaxed',
@@ -35,6 +37,9 @@ const styles = {
   memberSerial: 'shrink-0 font-mono text-[11px] text-slate-400',
   emptyText: 'p-3 text-center text-[11px] text-slate-400',
   invitedBy: 'text-[11px] text-slate-400',
+  tabs: 'grid grid-cols-3 gap-1 rounded-xl border border-white/10 bg-[#0B0F19] p-1',
+  tab: 'rounded-lg py-1.5 text-[11px] font-bold text-slate-300 transition cursor-pointer',
+  tabActive: 'bg-[#14B8A6] text-[#0B0F19]',
 } as const;
 
 interface LinksNetworkDialogProps {
@@ -46,9 +51,17 @@ interface LinksNetworkDialogProps {
 
 const KINDS: LinksInviteKind[] = ['RIDER', 'CAPTAIN'];
 
+type Tab = 'links' | 'nucleus' | 'ads';
+
 export function LinksNetworkDialog({ open, onOpenChange, isArabic, state }: LinksNetworkDialogProps) {
   const [copiedKind, setCopiedKind] = useState<LinksInviteKind | null>(null);
+  const [tab, setTab] = useState<Tab>('links');
   const { loading, network, links, error, renewLink } = state;
+  const tabs: { id: Tab; label: string }[] = [
+    { id: 'links', label: isArabic ? 'الروابط' : 'Links' },
+    { id: 'nucleus', label: isArabic ? 'النواة' : 'Nucleus' },
+    { id: 'ads', label: isArabic ? 'الإعلانات' : 'Ads' },
+  ];
 
   const copy = async (kind: LinksInviteKind) => {
     const url = links[kind];
@@ -82,7 +95,19 @@ export function LinksNetworkDialog({ open, onOpenChange, isArabic, state }: Link
           </DialogDescription>
         </DialogHeader>
 
-        {loading ? (
+        <div className={styles.tabs}>
+          {tabs.map((item) => (
+            <button key={item.id} type="button" onClick={() => setTab(item.id)} className={cn(styles.tab, tab === item.id ? styles.tabActive : undefined)}>
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        {tab === 'nucleus' ? (
+          <LinksNucleusPanel isArabic={isArabic} />
+        ) : tab === 'ads' ? (
+          <LinksCampaignsPanel isArabic={isArabic} />
+        ) : loading ? (
           <div className={styles.loadingRow}>
             <Loader2 className={styles.spinner} />
             <span>{isArabic ? 'جاري التحميل...' : 'Loading...'}</span>

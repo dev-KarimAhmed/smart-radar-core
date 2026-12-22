@@ -33,7 +33,7 @@ async function getSupabase() {
   return supabase;
 }
 
-async function callLinksRpc<T extends LinksRpcResult>(name: string, args?: Record<string, unknown>): Promise<T> {
+export async function callLinksRpc<T extends LinksRpcResult>(name: string, args?: Record<string, unknown>): Promise<T> {
   const supabase = await getSupabase();
   const { data, error } = await supabase.rpc(name, args);
   if (error) return { success: false, error: error.message } as T;
