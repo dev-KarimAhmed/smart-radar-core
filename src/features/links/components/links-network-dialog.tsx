@@ -8,11 +8,11 @@ import type { LinksInviteKind } from '../services/links-invite-storage';
 import type { LinksNetworkState } from '../hooks/use-links-network';
 
 const styles = {
-  dialogContent: 'bg-[#090e1a] border border-teal-500/25 text-white max-w-lg rounded-2xl',
+  dialogContent: 'bg-[#090e1a] border border-teal-500/25 text-white w-[calc(100vw-1.5rem)] max-w-lg grid-cols-[minmax(0,1fr)] rounded-2xl p-4 sm:p-6',
   dialogHeader: 'space-y-1.5',
   dialogTitle: 'text-base font-black text-white',
   dialogDesc: 'text-xs text-slate-400 leading-relaxed',
-  body: 'space-y-4 py-2',
+  body: 'min-w-0 space-y-4 py-2',
   loadingRow: 'flex items-center justify-center gap-2 py-6 text-xs text-slate-400',
   spinner: 'h-4 w-4 animate-spin',
   errorBox: 'text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2',
