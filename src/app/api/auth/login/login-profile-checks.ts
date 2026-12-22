@@ -1,7 +1,6 @@
 import type { SupabaseClient, User as AuthUser } from '@supabase/supabase-js';
 
 const PRIMARY_OWNER_ID = '70b4a26f-10ac-4888-8df6-c3a5ad824b8a';
-const PRIMARY_OWNER_PHONES = new Set(['+201551981922', '+201551981977', '201551981977']);
 // Cutoff timestamp for email verification rollout: Oct 23, 2026 15:30:00 UTC
 const EMAIL_CONFIRM_CUTOFF_MS = 1792769400000;
 
@@ -67,10 +66,7 @@ export function validateRoleAndStatus(params: {
 
   // Authoritative role must come strictly from server-side public.profiles, never user_metadata
   const dbRole = String(profile?.role || 'RIDER').toUpperCase();
-  const isPrimaryOwner =
-    user.id === PRIMARY_OWNER_ID ||
-    PRIMARY_OWNER_PHONES.has(String(user.phone || '')) ||
-    PRIMARY_OWNER_PHONES.has(String(user.user_metadata?.phone || ''));
+  const isPrimaryOwner = user.id === PRIMARY_OWNER_ID;
 
   if (expectedRole === 'ADMIN' && (profileStatus === 'BANNED' || profileStatus === 'SUSPENDED')) {
     return { ok: false, status: 403, code: 'admin_suspended', error: 'حساب الإدارة موقوف أو محظور حالياً.' };

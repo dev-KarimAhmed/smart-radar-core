@@ -45,11 +45,9 @@ export function createLegacyDelegateFinanceRouter(
       }
     }
     if (!requesterUid && idToken) {
+      // Identity only. The role in Firestore users/{uid} was writable by its owner, so it
+      // never grants admin rights here; admins authenticate with their Supabase token.
       requesterUid = await verifyFirebaseIdToken(idToken);
-      if (requesterUid) {
-        const snap = await getDoc(doc(db, 'users', requesterUid));
-        reqRole = String(snap.exists() ? snap.data()?.role : '').toLowerCase();
-      }
     }
 
     if (!requesterUid) {

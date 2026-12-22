@@ -6,6 +6,8 @@ export type AdminRank = 'GENERAL_ADMIN' | 'ASSISTANT_ADMIN';
 export const PRIMARY_SOVEREIGN_ADMIN_ID = '70b4a26f-10ac-4888-8df6-c3a5ad824b8a';
 export const PRIMARY_SOVEREIGN_ADMIN_PHONE = '+201551981922';
 
+import { hasAdminSectorAccess } from '@/features/admin/lib/admin-permissions';
+
 export {
   ADMIN_SECTORS,
   ALL_SECTOR_IDS,
@@ -22,14 +24,12 @@ export {
   type AdminSectorId,
 } from '@/features/admin/lib/admin-permissions';
 
+// Rank must not depend on profiles.phone: the account owner can edit that column themselves.
 export function getAdminRank(admin: any): AdminRank {
   if (!admin) return 'ASSISTANT_ADMIN';
 
   if (
     admin.id === PRIMARY_SOVEREIGN_ADMIN_ID ||
-    admin.phone === PRIMARY_SOVEREIGN_ADMIN_PHONE ||
-    admin.phone === '+201551981977' ||
-    admin.phone === '201551981977' ||
     (process.env.NODE_ENV !== 'production' && admin.id === 'dev-admin-001')
   ) {
     return 'GENERAL_ADMIN';
@@ -45,6 +45,19 @@ export function getAdminRank(admin: any): AdminRank {
   }
 
   return 'ASSISTANT_ADMIN';
+}
+
+/** Quick FAQ, AI knowledge and AI limits share one admin tab, shown to these two sectors. */
+export async function verifyAssistantContentAdmin(req: Request) {
+  const admin = await verifyAdminCaller(req);
+  if (!admin) return null;
+  return hasAdminSectorAccess(admin, 'riders') || hasAdminSectorAccess(admin, 'captains') ? admin : null;
+}
+
+/** For screens that only the general admin can open. */
+export async function verifyGeneralAdminCaller(req: Request) {
+  const admin = await verifyAdminCaller(req);
+  return admin && getAdminRank(admin) === 'GENERAL_ADMIN' ? admin : null;
 }
 
 interface CachedAdmin {

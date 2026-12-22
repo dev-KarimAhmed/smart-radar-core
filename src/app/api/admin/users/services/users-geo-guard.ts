@@ -1,6 +1,7 @@
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import {
   getAdminGeoScope,
+  getAdminRank,
   hasAdminPermission,
   isEntityWithinGeoScope,
   isGeoScopeRestricted,
@@ -112,8 +113,14 @@ export async function resolveAndAuthorizeUserMutation(
       .select('id, role, country_id, governorate_id, district_id, phone')
       .in('id', targetIds.slice(0, 100));
     targetProfiles = data || [];
-    if (!inferredRole && targetProfiles[0]?.role) {
-      inferredRole = targetProfiles[0].role.toUpperCase() === 'RIDER' ? 'RIDER' : 'CAPTAIN';
+
+    // The stored role decides which permission applies, never the role named in the request.
+    const storedRoles = targetProfiles.map((profile) => String(profile.role || '').toUpperCase());
+    if (storedRoles.includes('ADMIN') && getAdminRank(admin) !== 'GENERAL_ADMIN') {
+      return { ok: false, status: 403, error: 'غير مصرح: المشرف العام فقط يمكنه التعامل مع حسابات المشرفين.' };
+    }
+    if (storedRoles.length > 0) {
+      inferredRole = storedRoles.every((role) => role === 'RIDER') ? 'RIDER' : 'CAPTAIN';
     }
   }
 
