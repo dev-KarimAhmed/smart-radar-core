@@ -26,6 +26,13 @@ export async function runSovereign72hPurge(): Promise<PurgeResult> {
   let requestsDeleted = 0;
   let offersDeleted = 0;
 
+  // Keep the anonymous rank counts before the source rows are purged. Never blocks the purge.
+  try {
+    await supabaseAdmin.rpc('links_take_rank_snapshot');
+  } catch (err) {
+    console.warn('[72h Purge] rank snapshot skipped:', err);
+  }
+
   try {
     // 1. Purge trips_72h_ledger via RPC and direct delete
     try {

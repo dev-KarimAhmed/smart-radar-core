@@ -4,11 +4,16 @@
 
 | الملف | المهمة | يعتمد على | SHA-256 |
 | --- | --- | --- | --- |
-| package.json | إعداد |  | 283a2e332cfdd3ebec3dccc0605e56bdd87bf6f15a7ae136c48274f401efc2c0 |
+| package.json | إعداد |  | f4760af406feb63e0837c90a55522ce89a6d28f4ff68cc6287967c2514567591 |
 | src/app/api/admin/links/links-admin-actions.test.ts | اختبار وحدة | ./links-admin-actions | 2d89d5e27d6e022245a9a06554232f131e998abd7f5ccc9055ea70589378d031 |
-| src/app/api/admin/links/links-admin-actions.ts | واجهة سيرفر |  | af9ae738583a187c6dd1bd9541f7976d0b41e14798bad6b1e87e63c61f14b6ac |
-| src/app/api/admin/links/route.ts | واجهة سيرفر | ./links-admin-actions | 19593b42c053a38baf05e42716fad30e80092496e48bddb57073f7b5bf988f0e |
+| src/app/api/admin/links/links-admin-actions.ts | واجهة سيرفر |  | 6657fd931e458cf73bdba5416b9d9ed6785be95182332461db0b7f063142ad78 |
+| src/app/api/admin/links/route.ts | واجهة سيرفر | ./links-admin-actions, ./screen-campaign | c9b5ac8322f4120a98e9cf37aa2ce07ee1270719e6e71aeda544caf380e4f008 |
+| src/app/api/admin/links/screen-campaign.test.ts | اختبار وحدة | ./screen-campaign | 7bf72774518a57314ff8f5dafc45b70bbe1849612774703e5c4bcd1f48aa5798 |
+| src/app/api/admin/links/screen-campaign.ts | واجهة سيرفر |  | 2e1c1da1027cc2cd63f7605bdfeef58f4cb90fea2f1b471f01e8507e6c1e5acb |
 | src/app/api/admin/users/services/users-referrals-actions.ts | واجهة سيرفر | ./users-shared | 255de0e87a4bc2bbff9460a55a5899b0bca4488a378db6f218f19a40d25830f0 |
+| src/app/api/advertiser/campaigns/campaign-input.test.ts | اختبار وحدة | ./campaign-input | 8d4cf31229c6419b5329789e847ff2654e88dc5c1a767fdc903c4725e2448800 |
+| src/app/api/advertiser/campaigns/campaign-input.ts | واجهة سيرفر |  | 42eb1e6a8e10f2214add0ab372c1adfb57b10684f796fbe48d682cc04333f101 |
+| src/app/api/advertiser/campaigns/route.ts | واجهة سيرفر | ./campaign-input | b4a64e6556e504e90468a6f42283511d03aef2068a5c21a8064589246cc0d800 |
 | src/app/api/auth/login/login-profile-query.test.ts | اختبار وحدة | ./login-profile-query | ae9ae18b2fb20261dbf4f5df6b336c5ab4a8593aa2dfd6d28b71fcf6f70e3fab |
 | src/app/api/auth/login/login-profile-query.ts | واجهة سيرفر |  | 6d620d4bbb83b182500e79dde816ab0b12e6c21d01175afc0fc600cc3ef25969 |
 | src/app/api/auth/login/route.ts | واجهة سيرفر | ./login-email-fallback, ./login-profile-checks, ./login-profile-query, ./login-session-guard | ae705d3e0deeae9eb3484cc9807939b0304fefe4f66f536b3064d7bdddb7024e |
@@ -19,15 +24,18 @@
 | src/features/account/services/favorite-captains-cache.ts | خدمة |  | 0818216d4b1f9678cc12d6ac08213dcc6179fb2f6713f172bf974774837cdb61 |
 | src/features/account/services/favorite-captains.ts | خدمة | ./favorite-captains-cache | b3640efa322a43b481903a5a30cf0d7a6e9c075909f843280aca5b6d87db5cfc |
 | src/features/admin/components/admin-view.tsx | واجهة | ../context/admin-permissions-context, ../hooks/use-admin-view-permissions, ./admin/admin-top-bar, ./admin/admins-management-panel, ./admin/drivers-management-tab, ./admin/hourly-rates-management-panel | 4a430eaab771fd810468026dcc00afc64621d765848cd347c6dd3474e1645260 |
-| src/features/admin/components/admin/panels/links-sector/links-admin-reviews.tsx | واجهة | ./links-admin-styles, ./links-admin-types | 5d3dcb15786c7859779e5a1616794fdd08d23fc2154cc21bda4c6e8ed2780465 |
+| src/features/admin/components/admin/panels/links-sector/links-admin-ranks.tsx | واجهة | ./links-admin-styles, ./links-admin-types | 0a614aa07e159c072c059d0caed4d4ab2e9aace8339f7a449b69e8ece476041d |
+| src/features/admin/components/admin/panels/links-sector/links-admin-reviews.tsx | واجهة | ./links-admin-styles, ./links-admin-types | 62f7f9a70213c22b3084113d717603aca4746a9dea42bc420bccf0141314b195 |
 | src/features/admin/components/admin/panels/links-sector/links-admin-settings.tsx | واجهة | ./links-admin-styles, ./links-admin-types | f802a188a6d97ecc587abc52a601d2370774469d36deb3abae595df675a21ecb |
 | src/features/admin/components/admin/panels/links-sector/links-admin-styles.ts | واجهة |  | 5cf44327c232465ac1c7f2231d579bae87b7aad8734746a19a5d287427facef2 |
-| src/features/admin/components/admin/panels/links-sector/links-admin-types.ts | واجهة |  | d275a757840bdda5669097fbbc239163857b2a4ab7631b6c75e2e30d3958d524 |
-| src/features/admin/components/admin/panels/links-sector/links-sector-admin-panel.tsx | واجهة | ./links-admin-reviews, ./links-admin-settings, ./links-admin-styles, ./use-links-admin | e0e19ac9584496ae4bd8e5ab8ede868cfc80f584bcfaf6838d8925d82041e391 |
+| src/features/admin/components/admin/panels/links-sector/links-admin-types.ts | واجهة |  | 197ddbb2dee8ce0ac06b888a9a3bf2c002d1e369a31b27efd11a6b7286ecfe67 |
+| src/features/admin/components/admin/panels/links-sector/links-sector-admin-panel.tsx | واجهة | ./links-admin-ranks, ./links-admin-reviews, ./links-admin-settings, ./links-admin-styles, ./use-links-admin | dfabc62a808152f73780fa7f694559f566975137da31dcb3125edb2391baebed |
 | src/features/admin/components/admin/panels/links-sector/use-links-admin.ts | واجهة | ./links-admin-types | 377f1014e168fb1d9abac90d25fc29162d0e7e29e66afefba8cea7610571cd3e |
 | src/features/admin/components/admin/parts/admin-view-tabs-list.tsx | واجهة |  | b113114c6f3c21a9142e685b898d24515335677f32e604b0f822f8c1d794cb3d |
 | src/features/admin/hooks/use-admin-view-permissions.ts | منطق الشاشة | ../components/admin/admins-management-panel, ../lib/admin-api-client | 9ed33c908ba0c1631791ccd2fff5588f6da84d3c1a763700946b1e53a65e0990 |
 | src/features/ads/services/ad-stage-metrics.ts | خدمة |  | 3e7f4ce1c8d116146744afe692e6a529100354912383c31d27b906a448881a04 |
+| src/features/advertiser/components/advertiser-real-portal.tsx | واجهة |  | 90f67c5bb3f1b594b5cba1c4ad0873721a0ac3331c954fc52dea95b9ea45f952 |
+| src/features/advertiser/components/advertiser-workspace.tsx | واجهة | ./advertiser-portal, ./advertiser-real-portal, @/features/links/contract | 03381096b81c522eba7f3b44022a37bd5c7f638a6de8bc1cc6a797aa47d9b6fc |
 | src/features/auth/services/supabase-auth.ts | خدمة | ./supabase-auth-logic, ./supabase-auth-session, ./supabase-auth-storage, ./supabase-captain-sync, @/features/links/contract | 1ed268b728bdcfa0c1a99b94d61d770e66fb4215a2a2a60ee4101df6f6693988 |
 | src/features/captain/components/view/captain-header.tsx | واجهة | ../../state/captain-state-machine, ../market-status-indicator, ./captain-referral-copy-button, @/features/links/components/contract | de6b6ae97f2cd4a2680f8b1aba9a7e090da421b350c6567851024109eff168b9 |
 | src/features/captain/services/offer-band.test.ts | اختبار وحدة | ./offer-band | 3fa3368af358668c4be97d97ca07465fcdc93f4e0c953752e589e89fc7c16ebb |
@@ -56,6 +64,7 @@
 | src/features/rider/components/rider-shell.tsx | واجهة | ../hooks/use-rider-operations, ./app-sidebar, ./desktop-rider-sidebar, ./rider-security-screens, ./rider-shell-styles, @/features/links/components/contract | ef7ab70f5bd08150eda12b7a02affe8ceec151ff70438192d05025eb648e576c |
 | src/features/rider/services/rider-offer-ranking.test.ts | اختبار وحدة | ./rider-offer-ranking | 693647b8e131be4d4fdded87ad9ac9a766bb376bd2a09f916e8cc1a8efdaac76 |
 | src/features/rider/services/rider-offer-ranking.ts | خدمة | ../components/offer-card/offer-card-shared, ./rider-offer-fields, ./rider-view-format | 5d6347809f315d699a4906781118d97539221e87114614e658282d882cdc7717 |
+| src/server/cron/purge-72h-ledger.ts | إعداد | ../../lib/supabase-admin | 1bc16d1d6c38dbfc65149269952b49318cf200ad0a213a539461c3a5e4e4d352 |
 | supabase/migrations/20261216120000_links_phase1_schema_baseline.sql | هجرة قاعدة بيانات | الهجرات الأقدم منها | df70447c7799812f5fced7c643f7aa4a27cf2877b6fb88b5e74731e59c5777ca |
 | supabase/migrations/20261216121000_links_phase1_hardening.sql | هجرة قاعدة بيانات | الهجرات الأقدم منها | aeceb9a4ad84d5fcab2440fbdddf4f9f3d78ec72dd55020163f24b97be5c7e96 |
 | supabase/migrations/20261221090000_links_phase3_invites_groups.sql | هجرة قاعدة بيانات | الهجرات الأقدم منها | 07e33fd3d220e40ec7e69b4da5ab8af90c5ba58632dae9be47758fcd33c7e459 |
@@ -64,13 +73,15 @@
 | supabase/migrations/20261222100000_links_phase5_nuclei.sql | هجرة قاعدة بيانات | الهجرات الأقدم منها | e786ab2c9bb7d561f3cce1daf8544a3f84d92285e8a3abaf00ed33c1dd7a387d |
 | supabase/migrations/20261223090000_links_phase6_distribution.sql | هجرة قاعدة بيانات | الهجرات الأقدم منها | 4a5c3d06fe527af43159bb90e9a2fdfc60edb6bd4415849dfd6ba70e3d739ac9 |
 | supabase/migrations/20261223100000_rank_order_bronze_below_silver.sql | هجرة قاعدة بيانات | الهجرات الأقدم منها | 686d03ab63339ead590950eaa88254f7c78403449fef4044426767a6bfaf2d82 |
+| supabase/migrations/20261224090000_links_phase7_rank_reviews_screening.sql | هجرة قاعدة بيانات | الهجرات الأقدم منها | 9b013250c12e255f1bfbc5feb46462921dd07ec77f1abe974a04278b127e5030 |
 | supabase/tests/favorites-insert/10_favorites.test.sql | اختبار قاعدة بيانات |  | 06f82b6900e8be5814e2f53d80126f771c2472886f67e4b975c745c2a34d1065 |
 | supabase/tests/links-phase3/00_stub.sql | اختبار قاعدة بيانات |  | d8d232d762baedfb25c18b3f07a051c4eb44c5e0999140f0d3055f92f5d0d0d0 |
 | supabase/tests/links-phase3/10_phase3.test.sql | اختبار قاعدة بيانات |  | 889e44b455d1fe89cc0c97b9531f77303f48a15945e9a788ec3022b5324475a0 |
 | supabase/tests/links-phase3/20_new_accounts_only.test.sql | اختبار قاعدة بيانات |  | 51dfa786862a67ba79f16243e9cc01549dc5e4fa737ac747164b549e79c72f1f |
 | supabase/tests/links-phase3/30_nuclei.test.sql | اختبار قاعدة بيانات |  | 730cb670c8ce96b29cf638d3457e26875d074d598af73ea5406733618e3b503f |
 | supabase/tests/links-phase3/40_distribution.test.sql | اختبار قاعدة بيانات |  | 5208ca6c2a339b88d29354f336339b151973ae485ff6a9571cde0df2224f002f |
-| supabase/tests/links-phase3/README.md | اختبار قاعدة بيانات |  | fa4fb3e05be9c7139fac6abdac165441833fec0d3199feeaa082178940dd8d97 |
+| supabase/tests/links-phase3/50_rank.test.sql | اختبار قاعدة بيانات |  | 40edad03f4d85def4df123557e7bd8a47ce74bc45cbb5352af0dc8ef3674f166 |
+| supabase/tests/links-phase3/README.md | اختبار قاعدة بيانات |  | c3e2d231f564e7a7ab5b0789015b85c1412cd66f8a9d061371871a587dbe25c8 |
 | supabase/tests/links/00_live_stub.sql | اختبار قاعدة بيانات |  | d1e10c155a08969d4746749c19f8f08646d11a6b822cee4df88208fcb07c26c5 |
 | supabase/tests/links/05_live_flush_stub.sql | اختبار قاعدة بيانات |  | 0d418c6bed1a0941650f61bb8bc62120bc61f146576e8c86e23f9ba435336c90 |
 | supabase/tests/links/10_phase1.test.sql | اختبار قاعدة بيانات |  | 5240942705b6fc2ac372b201ee0a0127ec1cd556b54d739557f10b9c19d9bc73 |

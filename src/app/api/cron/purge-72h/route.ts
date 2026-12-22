@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { runSovereign72hPurge } from '@/server/cron/purge-72h-ledger';
 import { isAuthorizedCronOrAdmin } from '@/shared/server/cron-auth';
-import { getServerSupabaseAdmin } from '@/shared/server/api-auth-guard';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,12 +19,6 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    // Keep the anonymous rank counts before the source rows are purged. Never blocks the purge.
-    try {
-      await getServerSupabaseAdmin().rpc('links_take_rank_snapshot');
-    } catch (snapshotError) {
-      console.warn('[Cron Purge 72h] rank snapshot skipped:', snapshotError);
-    }
     const result = await runSovereign72hPurge();
     return NextResponse.json({
       success: true,

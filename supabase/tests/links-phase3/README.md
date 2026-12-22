@@ -17,3 +17,5 @@ Then apply `20261222093000_links_invites_new_accounts_only.sql` and run `20_new_
 Nuclei (`20261222100000_links_phase5_nuclei.sql`): on a fresh database apply `00_stub.sql`, run `alter table profiles add column tier text`, apply the phase 3 and phase 5 migrations, then `30_nuclei.test.sql` (21 checks).
 
 Distribution (`20261223090000_links_phase6_distribution.sql`): on the same database as the nuclei run, apply it, then `40_distribution.test.sql` (40 checks).
+
+معادلة الرتب (`20261224090000`): على قاعدة جديدة بعد الهجرات 3 و5 و6 و7، شغل `50_rank.test.sql` (14 فحص).
