@@ -2,6 +2,7 @@
 
 import { LinksCampaignReview, LinksNucleiList } from './links-admin-reviews';
 import { LinksConfigCard, LinksPolicyRow } from './links-admin-settings';
+import { linksAdminError, linksAdminEvent } from './links-admin-labels';
 import { linksAdminStyles } from './links-admin-styles';
 import { LinksRankCard } from './links-admin-ranks';
 import { useLinksAdmin } from './use-links-admin';
@@ -12,11 +13,11 @@ const styles = { ...linksAdminStyles } as const;
 export function LinksSectorAdminPanel() {
   const { state, busy, error, send } = useLinksAdmin();
 
-  if (!state) return <p className={styles.hint}>{error ? `تعذر التحميل: ${error}` : 'جاري التحميل...'}</p>;
+  if (!state) return <p className={styles.hint}>{error ? `تعذر التحميل: ${linksAdminError(error)}` : 'جاري التحميل...'}</p>;
 
   return (
     <div className={styles.stack} dir="rtl">
-      {error && <p className={styles.errorBox}>ما اتنفذش: {error}</p>}
+      {error && <p className={styles.errorBox}>ما اتنفذش: {linksAdminError(error)}</p>}
       {!state.enabled && <p className={styles.errorBox}>المفتاح مقفول: المستخدمين مش شايفين أي حاجة من القطاع.</p>}
 
       <LinksConfigCard key={JSON.stringify(state.config)} config={state.config} busy={busy} send={send} />
@@ -51,7 +52,7 @@ export function LinksSectorAdminPanel() {
         <div className={styles.audit}>
           {state.audit.map((event, index) => (
             <div key={`${event.created_at}-${index}`} className={styles.auditRow} dir="ltr">
-              <span>{event.event_type}</span>
+              <span>{linksAdminEvent(event.event_type)}</span>
               <span>{new Date(event.created_at).toLocaleString('en-GB')}</span>
             </div>
           ))}

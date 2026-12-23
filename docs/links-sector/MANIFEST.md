@@ -29,7 +29,7 @@
 | src/features/admin/components/admin/panels/links-sector/links-admin-settings.tsx | واجهة | ./links-admin-styles, ./links-admin-types | f802a188a6d97ecc587abc52a601d2370774469d36deb3abae595df675a21ecb |
 | src/features/admin/components/admin/panels/links-sector/links-admin-styles.ts | واجهة |  | 5cf44327c232465ac1c7f2231d579bae87b7aad8734746a19a5d287427facef2 |
 | src/features/admin/components/admin/panels/links-sector/links-admin-types.ts | واجهة |  | 197ddbb2dee8ce0ac06b888a9a3bf2c002d1e369a31b27efd11a6b7286ecfe67 |
-| src/features/admin/components/admin/panels/links-sector/links-sector-admin-panel.tsx | واجهة | ./links-admin-ranks, ./links-admin-reviews, ./links-admin-settings, ./links-admin-styles, ./use-links-admin | dfabc62a808152f73780fa7f694559f566975137da31dcb3125edb2391baebed |
+| src/features/admin/components/admin/panels/links-sector/links-sector-admin-panel.tsx | واجهة | ./links-admin-ranks, ./links-admin-reviews, ./links-admin-settings, ./links-admin-styles, ./use-links-admin | a709e8d9ca566b6d33800d4c34d00c7ef16eab291c2e0503a27b268b9571112c |
 | src/features/admin/components/admin/panels/links-sector/use-links-admin.ts | واجهة | ./links-admin-types | 377f1014e168fb1d9abac90d25fc29162d0e7e29e66afefba8cea7610571cd3e |
 | src/features/admin/components/admin/parts/admin-view-tabs-list.tsx | واجهة |  | b113114c6f3c21a9142e685b898d24515335677f32e604b0f822f8c1d794cb3d |
 | src/features/admin/hooks/use-admin-view-permissions.ts | منطق الشاشة | ../components/admin/admins-management-panel, ../lib/admin-api-client | 9ed33c908ba0c1631791ccd2fff5588f6da84d3c1a763700946b1e53a65e0990 |
@@ -94,3 +94,4 @@
 | src/features/account/components/history-tab/history-captain-view.tsx | واجهة | @/features/links/components/contract | aba7dbaf30aa39cd89e4bb1d860da23bcc284c8e7a88f4778879ea10deb8f813 |
 | supabase/migrations/20261225090000_links_activity_log.sql | هجرة قاعدة بيانات | الهجرات الأقدم منها | e880b787f7df29a15a86ab7c4638932f32de803a764a4774477ce2aca799fdc2 |
 | supabase/tests/links-phase3/60_activity.test.sql | اختبار قاعدة بيانات |  | ad069b3530be3016fe876f43e8194ac4619230137d3f7ed7008656099a945644 |
+| src/features/admin/components/admin/panels/links-sector/links-admin-labels.ts | واجهة |  | 5731e18153b81cbc75bed1fd24ae34233eb44b2fc6cd6633fb9087e6fd32a2c6 |
