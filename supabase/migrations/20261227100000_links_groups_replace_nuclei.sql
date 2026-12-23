@@ -238,6 +238,11 @@ BEGIN
       SELECT jsonb_build_object('name', public.mask_display_name(p.full_name), 'serial_id', p.serial_id)
         FROM public.captain_group_memberships m JOIN public.profiles p ON p.id = m.parent_captain_id
        WHERE m.captain_id = v_uid AND m.status = 'PENDING_CONSENT'),
+    -- Accepted this captain's invitation before the captain started the group.
+    'waiting_captains', (
+      SELECT count(*) FROM public.captain_group_memberships m
+       WHERE m.parent_captain_id = v_uid AND m.status = 'ACTIVE'
+         AND NOT EXISTS (SELECT 1 FROM public.captain_group_memberships own WHERE own.captain_id = v_uid AND own.status = 'ACTIVE')),
     'ads', coalesce((
       WITH related AS (
         SELECT i.ad_id FROM public.captain_group_ad_invitations i
@@ -310,6 +315,9 @@ AS $fn$
     JOIN public.profiles cap ON cap.id = gp.captain_id AND cap.district_id = gp.district_id
      AND upper(coalesce(cap.status::text, 'ACTIVE')) NOT IN ('BANNED', 'SUSPENDED')
    WHERE gp.status = 'OPTED_IN'
+     -- Shared ads need two captains of the district; they stop when the group drops to one.
+     AND EXISTS (SELECT 1 FROM public.links_group_rings o JOIN public.profiles op ON op.id = o.captain_id
+                  WHERE o.anchor_id = gp.group_anchor_captain_id AND o.captain_id <> gp.captain_id AND op.district_id = gp.district_id)
      AND public.is_captain_group_ad_eligible(gp.campaign_id, gp.ad_source, gp.district_id)
      AND (EXISTS (SELECT 1 FROM public.rider_favorite_captains f WHERE f.rider_id = p_rider AND f.captain_id = gp.captain_id)
        OR EXISTS (SELECT 1 FROM public.captain_rider_referrals c

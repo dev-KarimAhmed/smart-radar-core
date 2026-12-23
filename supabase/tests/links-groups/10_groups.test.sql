@@ -26,8 +26,11 @@ select ok(not exists (select 1 from captain_group_memberships where captain_id =
 set role authenticated;
 select as_user(2); select ok(links_get_my_group_extras()->'pending_inviter'->>'serial_id' = 'C-1', 'the invited captain sees who invited them');
 select ok(links_get_my_group_extras()::text not like '%+9%', 'no phones in the extras');
-select as_user(1); select ok(yes(accept_captain_group_invitation(null)), 'captain 1 starts a group');
-select as_user(2); select ok(yes(accept_captain_group_invitation(null)), 'captain 2 accepts the invitation');
+select as_user(2); select ok(yes(accept_captain_group_invitation(null)), 'captain 2 accepts before captain 1 has started a group');
+select as_user(1); select ok((links_get_my_group_extras()->>'waiting_captains')::int = 1, 'captain 1 sees that a captain is waiting');
+select ok(yes(accept_captain_group_invitation(null)), 'captain 1 starts a group');
+select ok(jsonb_array_length(get_my_captain_advertising_group()->'green_layer') = 1, 'starting the group keeps the captain who was waiting');
+select ok((links_get_my_group_extras()->>'waiting_captains')::int = 0, 'and nobody is waiting any more');
 reset role;
 select ok(links_same_ring(uid(1), uid(2)), 'they are colleagues now');
 
@@ -122,6 +125,9 @@ insert into user_blocks(blocker_id, blocked_id) values (uid(12), uid(2));
 set role authenticated; select as_user(12); select ok(jsonb_array_length(links_get_group_ads()->'items') = 0, 'a rider who blocked the captain sees nothing'); reset role; delete from user_blocks;
 insert into rider_favorite_captains(rider_id, captain_id) values (uid(12), uid(2)) on conflict do nothing;
 set role authenticated; select as_user(12); select ok(jsonb_array_length(links_get_group_ads()->'items') = 1, 'visible again');
+reset role; begin; update profiles set district_id = (select max(id) from districts) where role::text <> 'RIDER' and id <> uid(2);
+set local role authenticated; select as_user(12); select ok(jsonb_array_length(links_get_group_ads()->'items') = 0, 'one captain left in the district: shared ads stop');
+rollback; set role authenticated;
 select as_user(2); select ok(yes(leave_captain_advertising_group()), 'captain 2 leaves');
 select as_user(12); select ok(jsonb_array_length(links_get_group_ads()->'items') = 0, 'and their rider stops seeing group ads');
 reset role;

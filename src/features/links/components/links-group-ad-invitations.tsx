@@ -49,7 +49,7 @@ export function LinksGroupAdInvitations({ group, isArabic, busy, run }: LinksGro
       <div className={styles.card}>
         <p className={styles.title}>{t('ابعت إعلانك لمجموعة كابتن تاني', 'Send your ad to another captain’s group')}</p>
         {mine.length === 0 ? (
-          <p className={styles.hint}>{t('محتاج إعلان شغال الأول. ضيفه من تبويب المحفظة.', 'You need a running ad first. Add one from the wallet tab.')}</p>
+          <p className={styles.hint}>{t('محتاج إعلان شغال الأول. ضيفه من غرفة التحكم.', 'You need a running ad first. Add one from the control room.')}</p>
         ) : (
           <>
             <select className={styles.input} aria-label={t('الإعلان', 'Ad')} value={selected?.ad_id ?? ''} onChange={(e) => setAdId(e.target.value)}>

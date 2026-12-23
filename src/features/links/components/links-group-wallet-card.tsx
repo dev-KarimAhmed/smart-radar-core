@@ -41,7 +41,9 @@ export function LinksGroupWalletCard({ wallet, ads, isArabic, busy, run }: Links
       </p>
 
       <div className={styles.members}>
-        {wallet.members.length === 0 && <p className={styles.hint}>{t('لسه مفيش كباتن هنا. ابعت رابط دعوة كابتن من تبويب الروابط.', 'No captains here yet. Send a captain invite link from the links tab.')}</p>}
+        {wallet.members.length === 0 && <p className={styles.hint}>{wallet.layer === 'WHITE'
+          ? t('الكابتن اللي دعاك لسه ما بدأش المجموعة. أول ما يبدأها هتظهروا لبعض.', 'The captain who invited you has not started the group yet. You will see each other once they do.')
+          : t('لسه مفيش كباتن هنا. ابعت رابط دعوة كابتن من تبويب الروابط.', 'No captains here yet. Send a captain invite link from the links tab.')}</p>}
         {wallet.members.map((member) => (
           <div key={member.captain_id} className={styles.member}>
             <span className={styles.grow}>{member.display_name}{member.white_role === 'ANCHOR' ? t(' (صاحب الدعوة)', ' (invited you)') : ''}</span>

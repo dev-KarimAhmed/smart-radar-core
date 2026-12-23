@@ -27,7 +27,7 @@ async function hasAuthorizedCaptainAdRelation(
       .from('ride_requests')
       .select('id')
       .eq('rider_id', riderId)
-      .in('status', ['SEARCHING', 'OFFERED', 'ACCEPTED', 'ARRIVED', 'IN_PROGRESS', 'STARTED'])
+      .in('status', ['PENDING', 'RECEIVING_OFFERS', 'ACCEPTED', 'EN_ROUTE', 'ARRIVED', 'TRIP_ACTIVE'])
       .limit(5),
   ]);
 

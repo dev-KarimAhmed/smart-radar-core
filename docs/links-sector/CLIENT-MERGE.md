@@ -19,7 +19,7 @@
 
 1. `20261217150000_captain_tier_diamond_value.sql` لوحده الأول (قيمة جديدة في enum ما ينفعش تتستخدم في نفس العملية).
 2. ملفات `*_restructuring_*.sql` بالترتيب، و`20261223100000` (ترتيب الرتب) و`20261225090000` (سجل النشاط) لو لسه.
-3. `20261227100000_links_groups_replace_nuclei.sql` ثم `20261227120000_client_package_access_hardening.sql`.
+3. `20261227100000_links_groups_replace_nuclei.sql` ثم `20261227120000_client_package_access_hardening.sql` ثم `20261227130000_offer_notification_currency.sql` (عملة بلد الرحلة في إشعار العرض).
 4. الكود.
 5. اختياري: ملف نسب الأسعار.
 

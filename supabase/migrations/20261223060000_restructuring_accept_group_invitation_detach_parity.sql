@@ -23,6 +23,7 @@ DECLARE
   v_deed_id text;
   v_consent_id uuid;
   v_detached integer := 0;
+  v_was_member boolean;
 BEGIN
   IF v_caller IS NULL THEN
     RETURN jsonb_build_object('success', false, 'error', 'authentication_required');
@@ -103,14 +104,18 @@ BEGIN
   )
   RETURNING id INTO v_consent_id;
 
+  SELECT EXISTS (SELECT 1 FROM public.captain_group_memberships
+                  WHERE captain_id = v_caller AND status = 'ACTIVE') INTO v_was_member;
+
   -- Close prior active/pending membership and detach direct children cleanly (O(1), matching leave & Blue Join)
   UPDATE public.captain_group_memberships
   SET status = 'SWITCHED', left_at = now()
   WHERE captain_id = v_caller AND status IN ('PENDING_CONSENT', 'ACTIVE');
 
+  -- A first consent is not a switch: captains who accepted this captain's invitation earlier stay in the group.
   UPDATE public.captain_group_memberships
   SET parent_captain_id = NULL, grandparent_captain_id = NULL
-  WHERE parent_captain_id = v_caller AND status = 'ACTIVE';
+  WHERE parent_captain_id = v_caller AND status = 'ACTIVE' AND v_was_member;
   GET DIAGNOSTICS v_detached = ROW_COUNT;
 
   UPDATE public.captain_group_memberships

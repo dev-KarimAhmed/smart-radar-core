@@ -44,6 +44,8 @@ export interface LinksMyGroup {
   error?: string;
   isMember: boolean;
   pendingInviter: { name: string; serial_id: string | null } | null;
+  /** Captains who accepted the invitation before this captain started the group. */
+  waitingCaptains: number;
   wallets: LinksGroupWallet[];
   incomingJoins: BlueJoinPendingItem[];
   outgoingJoins: BlueJoinPendingItem[];
@@ -54,6 +56,7 @@ export interface LinksMyGroup {
 
 interface GroupExtras extends LinksRpcResult {
   pending_inviter?: LinksMyGroup['pendingInviter'];
+  waiting_captains?: number;
   ads?: LinksGroupAd[];
 }
 
@@ -93,6 +96,7 @@ export async function loadMyLinksGroup(): Promise<LinksMyGroup> {
     error: group.error ?? extras.error,
     isMember,
     pendingInviter: extras.pending_inviter ?? null,
+    waitingCaptains: extras.waiting_captains ?? 0,
     wallets,
     incomingJoins: joins.incoming_requests,
     outgoingJoins: joins.outgoing_requests,

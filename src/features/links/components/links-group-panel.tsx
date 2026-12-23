@@ -50,6 +50,9 @@ export function LinksGroupPanel({ isArabic }: { isArabic: boolean }) {
       {!data.isMember && !data.pendingInviter && (
         <div className={styles.card}>
           <p className={styles.title}>{t('ابدأ مجموعتك الإعلانية', 'Start your advertising group')}</p>
+          {data.waitingCaptains > 0 && (
+            <p className={styles.errorBox}>{t(`كباتن وافقوا على دعوتك ومستنيينك تبدأ المجموعة: ${data.waitingCaptains}`, `Captains who accepted your invitation and are waiting for you to start: ${data.waitingCaptains}`)}</p>
+          )}
           <p className={styles.hint}>{t('الكباتن اللي تدعيهم يقدروا يدخلوا مجموعتك، وتشاركوا إعلانات بعض مع ركابكم.', 'Captains you invite can join your group, and you share each other’s ads with your riders.')}</p>
           <p className={styles.hint}>{consent}</p>
           <button type="button" disabled={busy} className={styles.primaryBtn} onClick={() => void run(() => acceptCaptainGroupInvitation())}>{t('موافق، ابدأ مجموعتي', 'Agree and start')}</button>
