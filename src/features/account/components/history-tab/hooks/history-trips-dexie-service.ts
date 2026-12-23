@@ -12,7 +12,7 @@ export async function readLocalDexieTrips(
       const validCaptain = localCaptain.filter((entry) => entry.completedAt >= cutoffMs);
       const expiredCaptain = localCaptain.filter((entry) => entry.completedAt < cutoffMs);
       if (expiredCaptain.length > 0) {
-        void Promise.all(expiredCaptain.map((e) => dexieDb.captainLedger.delete(e.requestId)));
+        void Promise.all(expiredCaptain.map((e) => dexieDb.captainLedger.where('requestId').equals(e.requestId).delete()));
       }
 
       if (validCaptain.length > 0) {
@@ -35,7 +35,7 @@ export async function readLocalDexieTrips(
       const validRider = localRider.filter((entry) => entry.timestamp >= cutoffMs);
       const expiredRider = localRider.filter((entry) => entry.timestamp < cutoffMs);
       if (expiredRider.length > 0) {
-        void Promise.all(expiredRider.map((e) => dexieDb.riderTripLedger.delete(e.tripId)));
+        void Promise.all(expiredRider.map((e) => dexieDb.riderTripLedger.where('tripId').equals(e.tripId).delete()));
       }
 
       if (validRider.length > 0) {

@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -10,15 +9,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 import { styles } from './rating/rating-modal-styles';
 import { RatingModalProps } from './rating/rating-types';
 import { useRatingModal } from './rating/use-rating-modal';
 import { RatingCaptainSection } from './rating/rating-captain-section';
-import { RatingVehicleSection } from './rating/rating-vehicle-section';
 import { RatingBlockDriverSection } from './rating/rating-block-driver-section';
 
 export function RatingModal(props: RatingModalProps) {
@@ -37,16 +35,13 @@ export function RatingModal(props: RatingModalProps) {
     isBlocking,
     confirmBlock,
     setConfirmBlock,
-    comment,
-    setComment,
     saveFavorite,
-    setSaveFavorite,
     isAlreadyFavorite,
     vehicle,
     captain,
     handleSetAdCompliance,
-    handleSetCommunication,
     handleSetVehicleRating,
+    handleToggleFavorite,
     handleSubmit,
     handleBlockDriver,
   } = useRatingModal(props);
@@ -63,6 +58,7 @@ export function RatingModal(props: RatingModalProps) {
           <div>
             <div className="flex items-center gap-2">
               <DialogTitle className={styles.style220_5}>{tAuto('ratingModal_title')}</DialogTitle>
+              <CqmHelpButton topic="riderRatingModal" size="xs" />
               <span className="inline-flex items-center gap-1 text-[10px] font-black bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full">
                 <Zap className="w-3 h-3 text-amber-400" />
                 <span>{tAuto('ratingModal_quickBadge')}</span>
@@ -73,40 +69,19 @@ export function RatingModal(props: RatingModalProps) {
         </DialogHeader>
 
         <div className="space-y-4 py-3">
-          {/* 1. Captain Rating (3 criteria: Ad compliance, Politeness/Communication, Unique Favorite) */}
+          {/* Unified Captain Ad Rating card (silent 3-way split executed on backend) */}
           <RatingCaptainSection
             captain={captain}
+            vehicle={vehicle}
             onSetAdCompliance={handleSetAdCompliance}
-            onSetCommunication={handleSetCommunication}
+            onSetVehicleRating={handleSetVehicleRating}
             saveFavorite={saveFavorite}
-            onToggleFavorite={() => {
-              if (isAlreadyFavorite) return;
-              setSaveFavorite((prev) => !prev);
-            }}
+            onToggleFavorite={handleToggleFavorite}
             isAlreadyFavorite={isAlreadyFavorite}
             captainName={captainName}
-            tAuto={tAuto}
-          />
-
-          {/* 2. Vehicle Rating (3 criteria: Interior hospitality, Exterior appearance, Comfort & quietness) */}
-          <RatingVehicleSection
-            vehicle={vehicle}
-            onSetVehicleRating={handleSetVehicleRating}
             vehicleInfo={vehicleInfo}
             tAuto={tAuto}
           />
-
-          {/* 3. Optional Comment */}
-          <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-slate-300">{tAuto('ratingModal_commentLabel')}</Label>
-            <textarea
-              value={comment}
-              onChange={(event) => setComment(event.target.value)}
-              placeholder={tAuto('ratingModal_commentPlaceholder')}
-              rows={2}
-              className={styles.style280_23}
-            />
-          </div>
         </div>
 
         <div className={styles.style285_24}>

@@ -6,6 +6,7 @@ import { legalDeclarationsStyles as styles } from './legal-declarations-styles';
 import { getLocalizedActionLabel, getLocalizedDeclarationText } from './legal-declarations-helpers';
 import { getClientAccessToken } from '@/shared/services/supabase-auth-headers';
 import { downloadPdfInWorker } from '@/shared/utils/background-pdf-download';
+import { isCaptainGroupConsentActionType } from '@/features/account/services/captain-consent-log-adapter';
 
 interface LegalDeclarationCardProps {
   item: LegalDeclarationRecord;
@@ -16,6 +17,7 @@ export function LegalDeclarationCard({ item, isArabic }: LegalDeclarationCardPro
   const [isDownloading, setIsDownloading] = useState(false);
 
   const isCaptainDoc = item.actionType === 'CAPTAIN_CONTRACT_ACTIVATION';
+  const isCaptainGroupConsent = isCaptainGroupConsentActionType(item.actionType);
   const buttonLabel = isCaptainDoc
     ? (isArabic ? 'تحميل الوثيقة الرسمية (PDF)' : 'Download Official Document (PDF)')
     : (isArabic ? 'تحميل سياسة الخصوصية (PDF)' : 'Download Privacy Policy (PDF)');
@@ -86,26 +88,37 @@ export function LegalDeclarationCard({ item, isArabic }: LegalDeclarationCardPro
         </p>
       </div>
 
-      {/* Download Document Action */}
+      {/* Download Document Action (omitted for immutable cloud C2C group deeds which are not Privacy Policy PDFs) */}
       <div className="mt-3 pt-3 border-t border-white/5 flex items-center justify-end">
-        <button
-          type="button"
-          onClick={handleDownloadPdf}
-          disabled={isDownloading}
-          className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 hover:text-white text-xs font-bold transition-all shadow-sm active:scale-95 disabled:opacity-50 cursor-pointer"
-        >
-          {isDownloading ? (
-            <>
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-amber-400" />
-              <span>{isArabic ? 'جاري التحميل...' : 'Downloading...'}</span>
-            </>
-          ) : (
-            <>
-              <Download className="h-3.5 w-3.5 text-amber-400" />
-              <span>{buttonLabel}</span>
-            </>
-          )}
-        </button>
+        {isCaptainGroupConsent ? (
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-300">
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+            <span>
+              {isArabic
+                ? 'وثيقة سحابية ثابتة غير قابلة للتعديل أو الحذف'
+                : 'Immutable cloud legal record (append-only)'}
+            </span>
+          </span>
+        ) : (
+          <button
+            type="button"
+            onClick={handleDownloadPdf}
+            disabled={isDownloading}
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 hover:text-white text-xs font-bold transition-all shadow-sm active:scale-95 disabled:opacity-50 cursor-pointer"
+          >
+            {isDownloading ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-amber-400" />
+                <span>{isArabic ? 'جاري التحميل...' : 'Downloading...'}</span>
+              </>
+            ) : (
+              <>
+                <Download className="h-3.5 w-3.5 text-amber-400" />
+                <span>{buttonLabel}</span>
+              </>
+            )}
+          </button>
+        )}
       </div>
     </div>
   );

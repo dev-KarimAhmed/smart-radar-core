@@ -11,7 +11,7 @@ import { useDashboardLanguage } from '@/hooks/use-dashboard-language';
 
 import { styles } from './offer-gallery/offer-gallery-shared';
 import { OfferCard } from './offer-gallery/offer-card';
-import { isPreferredOffer } from '../services/rider-offer-ranking';
+import { prioritizeRiderOffers } from '../services/rider-offer-ranking';
 import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 export function OfferGallery({
@@ -40,31 +40,12 @@ export function OfferGallery({
     return realPrices.reduce((sum, price) => sum + price, 0) / realPrices.length;
   }, [offers]);
 
-  const sortedOffers = React.useMemo(() => {
-    return [...offers]
-      .sort((a, b) => {
-        const aIsFav = favoriteIds.includes(a.driverId) || isPreferredOffer(a as any, favoriteIds);
-        const bIsFav = favoriteIds.includes(b.driverId) || isPreferredOffer(b as any, favoriteIds);
-        if (aIsFav && !bIsFav) return -1;
-        if (!aIsFav && bIsFav) return 1;
+  const sortedOffers = React.useMemo(
+    () => prioritizeRiderOffers(offers, favoriteIds).slice(0, 9),
+    [offers, favoriteIds],
+  );
 
-        const aPrice = Number.isFinite(a.price) && a.price >= 0 ? a.price : Number.MAX_SAFE_INTEGER;
-        const bPrice = Number.isFinite(b.price) && b.price >= 0 ? b.price : Number.MAX_SAFE_INTEGER;
-        if (aPrice !== bPrice) {
-          return aPrice - bPrice;
-        }
-
-        const rankPriority: Record<string, number> = { DIAMOND: 5, PLATINUM: 4, GOLD: 3, SILVER: 2, BRONZE: 1 };
-        const aPriority = rankPriority[String(a.driverRank || a.tier || 'SILVER').toUpperCase()] || 1;
-        const bPriority = rankPriority[String(b.driverRank || b.tier || 'SILVER').toUpperCase()] || 1;
-        if (aPriority !== bPriority) return bPriority - aPriority;
-
-        const aTime = Date.parse(a.created_at || (a as any).createdAt || '') || 0;
-        const bTime = Date.parse(b.created_at || (b as any).createdAt || '') || 0;
-        return aTime - bTime;
-      })
-      .slice(0, 9);
-  }, [offers, favoriteIds]);
+  const favoriteIdSet = React.useMemo(() => new Set(favoriteIds), [favoriteIds]);
 
   return (
     <div className={styles.style285_47} dir={isArabic ? 'rtl' : 'ltr'}>
@@ -88,7 +69,7 @@ export function OfferGallery({
               <OfferCard
                 key={offer.driverId}
                 offer={offer}
-                isFavorite={favoriteIds.includes(offer.driverId)}
+                isFavorite={favoriteIdSet.has(offer.driverId)}
                 onSelect={onSelect}
                 onInfo={onInfo}
                 isSelecting={isSelecting}

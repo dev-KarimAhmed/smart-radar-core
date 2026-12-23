@@ -1,5 +1,7 @@
 import { Crown, Sparkles, Award } from 'lucide-react';
 import type { CaptainRankName } from '@/features/captain/services/captain-rank';
+import { rankIncreaseFactorForTier } from '@/features/captain/services/offer-band';
+import { RANK_ORDER } from '@/core/logic/driver-tier';
 
 export const historyRanksStyles = {
   card: 'relative overflow-hidden rounded-3xl border border-amber-500/25 bg-[#0B0F19]/90 shadow-2xl backdrop-blur-xl w-full text-white',
@@ -48,11 +50,11 @@ export const RANK_DETAILS: Record<CaptainRankName, RankDetailItem> = {
     border: 'border-cyan-400/40',
     bg: 'bg-gradient-to-br from-cyan-500/20 via-cyan-900/10 to-blue-950/30',
     icon: Crown,
-    ceilingPercent: 25,
-    adCapacityAr: 'سعة مرنة (حسب الحملات)',
-    adCapacityEn: 'Flexible Capacity',
-    featureAr: 'رادار 4 كم + أسبقية 3.5 ثانية + نواة مستقلة',
-    featureEn: '4km Radar + 3.5s Priority + Nationwide Nucleus',
+    ceilingPercent: Math.round(rankIncreaseFactorForTier('DIAMOND') * 100),
+    adCapacityAr: 'محفظة تشغيلية 50 إعلاناً + 4 مقاعد ذاتية',
+    adCapacityEn: '50-Ad Operational Wallet + 4 Self Seats',
+    featureAr: 'نطاق كل الدولة · صعود بالتميز الميداني (وقت عرض موحّد)',
+    featureEn: 'Nationwide Scope · Field Excellence Merit (Unified Slide Time)',
   },
   PLATINUM: {
     nameAr: 'بلاتيني',
@@ -61,11 +63,11 @@ export const RANK_DETAILS: Record<CaptainRankName, RankDetailItem> = {
     border: 'border-purple-400/40',
     bg: 'bg-gradient-to-br from-purple-500/20 via-purple-900/10 to-indigo-950/30',
     icon: Sparkles,
-    ceilingPercent: 20,
-    adCapacityAr: '10–20 مادة نشطة',
-    adCapacityEn: '10–20 Active Ads',
-    featureAr: 'أسبقية 2.5 ثانية + نواة المحافظة',
-    featureEn: '2.5s Priority + Governorate Nucleus',
+    ceilingPercent: Math.round(rankIncreaseFactorForTier('PLATINUM') * 100),
+    adCapacityAr: 'محفظة تشغيلية 25 إعلاناً + 4 مقاعد ذاتية',
+    adCapacityEn: '25-Ad Operational Wallet + 4 Self Seats',
+    featureAr: 'نطاق المحافظة والمحافظات المجاورة (وقت عرض موحّد)',
+    featureEn: 'Governorate & Adjacent Governorates Scope (Unified Slide Time)',
   },
   GOLD: {
     nameAr: 'ذهبي',
@@ -74,11 +76,11 @@ export const RANK_DETAILS: Record<CaptainRankName, RankDetailItem> = {
     border: 'border-amber-400/40',
     bg: 'bg-gradient-to-br from-amber-500/20 via-amber-900/10 to-yellow-950/30',
     icon: Award,
-    ceilingPercent: 10,
-    adCapacityAr: '10–15 مادة نشطة',
-    adCapacityEn: '10–15 Active Ads',
-    featureAr: 'شاشات الكابينة + ربط المجموعات',
-    featureEn: 'Cabin Screens + Group Linking',
+    ceilingPercent: Math.round(rankIncreaseFactorForTier('GOLD') * 100),
+    adCapacityAr: 'محفظة تشغيلية 20 إعلاناً + 4 مقاعد ذاتية',
+    adCapacityEn: '20-Ad Operational Wallet + 4 Self Seats',
+    featureAr: 'نطاق المحافظة + الألوية المجاورة (وقت عرض موحّد)',
+    featureEn: 'Home Governorate & Adjacent Districts Scope (Unified Slide Time)',
   },
   SILVER: {
     nameAr: 'فضي',
@@ -87,11 +89,11 @@ export const RANK_DETAILS: Record<CaptainRankName, RankDetailItem> = {
     border: 'border-slate-400/30',
     bg: 'bg-gradient-to-br from-slate-500/20 via-slate-800/10 to-slate-900/30',
     icon: Award,
-    ceilingPercent: 5,
-    adCapacityAr: '10–15 إعلاناً',
-    adCapacityEn: '10–15 Ads',
-    featureAr: 'أسبقية 1 ثانية + نطاق اللواء',
-    featureEn: '1.0s Priority + District Scope',
+    ceilingPercent: Math.round(rankIncreaseFactorForTier('SILVER') * 100),
+    adCapacityAr: 'محفظة تشغيلية 10 إعلانات + 4 مقاعد ذاتية',
+    adCapacityEn: '10-Ad Operational Wallet + 4 Self Seats',
+    featureAr: 'نطاق اللواء والألوية المجاورة (وقت عرض موحّد)',
+    featureEn: 'Home District & Adjacent Districts Scope (Unified Slide Time)',
   },
   BRONZE: {
     nameAr: 'برونزي',
@@ -100,12 +102,12 @@ export const RANK_DETAILS: Record<CaptainRankName, RankDetailItem> = {
     border: 'border-amber-700/30',
     bg: 'bg-gradient-to-br from-amber-800/20 via-amber-950/10 to-orange-950/30',
     icon: Award,
-    ceilingPercent: 0,
-    adCapacityAr: '5–10 إعلانات',
-    adCapacityEn: '5–10 Ads',
-    featureAr: 'تأسيس الثقة وبناء السجل',
-    featureEn: 'Foundational Stage & Trust',
+    ceilingPercent: Math.round(rankIncreaseFactorForTier('BRONZE') * 100),
+    adCapacityAr: 'محفظة تشغيلية 5 إعلانات + 4 مقاعد ذاتية',
+    adCapacityEn: '5-Ad Operational Wallet + 4 Self Seats',
+    featureAr: 'تأسيس الثقة · نطاق لواء الانتساب (وقت عرض موحّد)',
+    featureEn: 'Foundational Stage · Home District Scope (Unified Slide Time)',
   },
 };
 
-export const RANK_HIERARCHY: CaptainRankName[] = ['BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'DIAMOND'];
+export const RANK_HIERARCHY: CaptainRankName[] = [...RANK_ORDER];

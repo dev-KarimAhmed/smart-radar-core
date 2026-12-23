@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import {
   Award,
   TrendingUp,
@@ -14,6 +13,7 @@ import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/use-auth';
 import type { CaptainRankName } from '@/features/captain/services/captain-rank';
 import { rankIncreaseFactorForTier } from '@/features/captain/services/offer-band';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 import {
   historyRanksStyles as styles,
   RANK_DETAILS,
@@ -34,9 +34,10 @@ export function HistoryRanksPoints({ isArabic = true }: HistoryRanksPointsProps)
   const currentRank: CaptainRankName = RANK_HIERARCHY.includes(rawRank) ? rawRank : 'BRONZE';
   const rankMeta = RANK_DETAILS[currentRank] || RANK_DETAILS.BRONZE;
 
-  const rating = Number(user?.rating || (user as any)?.average_rating || 5.0).toFixed(1);
-  const hearts = Number((user as any)?.heart_count || (user as any)?.hearts || 12);
-  const completedRides = Number((user as any)?.completed_trips_count || (user as any)?.total_rides || 8);
+  const rating = Number(user?.rating ?? (user as any)?.average_rating ?? 0).toFixed(1);
+  const hearts = Number((user as any)?.heart_count ?? (user as any)?.hearts ?? 0);
+  const completedRides = Number((user as any)?.completed_trips_count ?? (user as any)?.total_rides ?? 0);
+  const grantedCeilingPercent = Math.round(rankIncreaseFactorForTier(currentRank) * 100);
 
   const currentRankIndex = RANK_HIERARCHY.indexOf(currentRank);
 
@@ -63,9 +64,12 @@ export function HistoryRanksPoints({ isArabic = true }: HistoryRanksPointsProps)
                 <Award className={styles.icon} />
               </div>
               <div className="min-w-0 flex-1">
-                <CardTitle className={styles.title}>
-                  {isArabic ? 'سجل الرتب والنقاط' : 'Ranks & Points Log'}
-                </CardTitle>
+                <div className="flex items-center gap-1.5">
+                  <CardTitle className={styles.title}>
+                    {isArabic ? 'سجل الرتب والنقاط' : 'Ranks & Points Log'}
+                  </CardTitle>
+                  <CqmHelpButton topic="captainRanksLadder" size="xs" />
+                </div>
                 <CardDescription className={styles.descDesktop}>
                   {isArabic
                     ? 'تطور رتبة الكابتن ومؤشر نقاط الجودة وسقف التسعير'
@@ -117,9 +121,13 @@ export function HistoryRanksPoints({ isArabic = true }: HistoryRanksPointsProps)
                     </span>
                   </div>
                   <p className="text-xs text-slate-300 mt-0.5">
-                    {isArabic
-                      ? `تتيح لك هامش تسعير مرن يصل إلى +${rankMeta.ceilingPercent}% عن متوسط السوق`
-                      : `Allows you up to +${rankMeta.ceilingPercent}% tariff ceiling over market average`}
+                    {grantedCeilingPercent > 0
+                      ? (isArabic
+                        ? `تتيح لك هامش تسعير مرن يصل إلى +${grantedCeilingPercent}% عن متوسط السوق`
+                        : `Allows you up to +${grantedCeilingPercent}% tariff ceiling over market average`)
+                      : (isArabic
+                        ? 'رتبة تأسيسية ضمن نطاق السوق المعياري (±15% دون علاوة رتبة إضافية)'
+                        : 'Foundational tier within the standard market band (±15% with 0% rank premium)')}
                   </p>
                 </div>
               </div>

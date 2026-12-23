@@ -1,15 +1,15 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Users, Heart, Sparkles, UserCheck, Trash2, ChevronDown } from 'lucide-react';
+import { Users, Heart, UserCheck, Trash2, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getCaptainFavoriteRiders, setCaptainFavoriteRider, type ReferredRiderInfo } from '../services/captain-referral';
-import { supabase } from '@/lib/supabase-client';
 import { useToast } from '@/hooks/use-toast';
 import type { User } from '@/core/types';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 interface HistoryFavoriteRidersProps {
   user: User | null;
@@ -51,7 +51,7 @@ export function HistoryFavoriteRiders({ user, isArabic = true }: HistoryFavorite
     };
   }, [user?.uid]);
 
-  const handleRemove = async (riderId: string) => {
+  const handleRemove = useCallback(async (riderId: string) => {
     try {
       await setCaptainFavoriteRider(riderId, false, undefined, user?.uid);
       setRiders((prev) => prev.filter((r) => r.rider_id !== riderId));
@@ -64,7 +64,7 @@ export function HistoryFavoriteRiders({ user, isArabic = true }: HistoryFavorite
         title: isArabic ? 'تعذر الحذف من المفضلة' : 'Failed to remove from favorites',
       });
     }
-  };
+  }, [isArabic, toast, user?.uid]);
 
   return (
     <Card className="relative overflow-hidden rounded-3xl border border-teal-500/20 bg-[#0B0F19]/90 shadow-2xl backdrop-blur-xl w-full text-white">
@@ -82,9 +82,12 @@ export function HistoryFavoriteRiders({ user, isArabic = true }: HistoryFavorite
               <Users className="h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">
-              <CardTitle className="text-base font-black text-white font-sans">
-                {t('title')}
-              </CardTitle>
+              <div className="flex items-center gap-1.5">
+                <CardTitle className="text-base font-black text-white font-sans">
+                  {t('title')}
+                </CardTitle>
+                <CqmHelpButton topic="captainFavoriteRidersHelp" size="xs" />
+              </div>
               <CardDescription className="hidden sm:block text-xs text-slate-400 mt-0.5 leading-relaxed font-sans">
                 {t('subtitle')}
               </CardDescription>

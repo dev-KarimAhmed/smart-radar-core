@@ -1,11 +1,15 @@
+export type WeeklyGovernanceDecisionNotice = 'NONE' | 'PROMOTION_FREEZE' | 'ELIGIBILITY_REVIEW' | 'ONE_STEP_DEMOTE';
+
 export interface WeeklyCaptainStats {
   captainId: string;
   governorateId?: string;
   districtId?: string;
   favoritesDelta: number; // e.g. +2
+  inviteWithdrawalsCount?: number; // zero-PII aggregate invite link withdrawals
   positiveRatingsCount: number; // e.g. +3
   vehicleNegativeCount: number; // e.g. -1
   captainNegativeCount: number; // e.g. -3
+  governanceDecision?: WeeklyGovernanceDecisionNotice;
 }
 
 export interface FormattedWeeklyDigest {
@@ -24,16 +28,40 @@ export interface GeographicBatchGroup {
 
 /**
  * Formats weekly digest notification preserving passenger privacy.
- * Omits rider names and trip specifics, displaying aggregate counts only.
+ * Omits rider names, phone numbers, and trip specifics, displaying aggregate counts only.
  */
 export function formatWeeklyDigestNotification(stats: WeeklyCaptainStats): FormattedWeeklyDigest {
   const favSign = stats.favoritesDelta >= 0 ? `+${stats.favoritesDelta}` : `${stats.favoritesDelta}`;
   const posSign = stats.positiveRatingsCount >= 0 ? `+${stats.positiveRatingsCount}` : `${stats.positiveRatingsCount}`;
   const vehSign = stats.vehicleNegativeCount > 0 ? `-${Math.abs(stats.vehicleNegativeCount)}` : '0';
   const capSign = stats.captainNegativeCount > 0 ? `-${Math.abs(stats.captainNegativeCount)}` : '0';
+  const withdrawSegmentAr =
+    typeof stats.inviteWithdrawalsCount === 'number' && stats.inviteWithdrawalsCount > 0
+      ? ` | انسحابات رابط الدعوة ${Math.abs(Math.floor(stats.inviteWithdrawalsCount))}`
+      : '';
+  const withdrawSegmentEn =
+    typeof stats.inviteWithdrawalsCount === 'number' && stats.inviteWithdrawalsCount > 0
+      ? ` | Invite Withdrawals ${Math.abs(Math.floor(stats.inviteWithdrawalsCount))}`
+      : '';
+  const govAr =
+    stats.governanceDecision === 'PROMOTION_FREEZE'
+      ? ' | حالة الرتبة: تجميد ترقية مؤقت'
+      : stats.governanceDecision === 'ELIGIBILITY_REVIEW'
+        ? ' | حالة الرتبة: مراجعة تأهيل بشرية قبل أي تعديل'
+        : stats.governanceDecision === 'ONE_STEP_DEMOTE'
+          ? ' | حالة الرتبة: هبوط درجة واحدة بعد المراجعة البشرية مع حفظ الرصيد'
+          : '';
+  const govEn =
+    stats.governanceDecision === 'PROMOTION_FREEZE'
+      ? ' | Rank Status: Temporary Promotion Freeze'
+      : stats.governanceDecision === 'ELIGIBILITY_REVIEW'
+        ? ' | Rank Status: Human Eligibility Review Pending'
+        : stats.governanceDecision === 'ONE_STEP_DEMOTE'
+          ? ' | Rank Status: Confirmed 1-Step Demotion (Ledger Preserved)'
+          : '';
 
-  const messageAr = `إحصائيات الأسبوع: المفضلة ${favSign} | تقييم إيجابي ${posSign} | سلبي مركبة ${vehSign} | سلبي كابتن ${capSign}`;
-  const messageEn = `Weekly Stats: Favorites ${favSign} | Positive ${posSign} | Vehicle Issues ${vehSign} | Captain Issues ${capSign}`;
+  const messageAr = `إحصائيات الأسبوع: المفضلة ${favSign}${withdrawSegmentAr} | تقييم إيجابي ${posSign} | سلبي مركبة ${vehSign} | سلبي كابتن ${capSign}${govAr}`;
+  const messageEn = `Weekly Stats: Favorites ${favSign}${withdrawSegmentEn} | Positive ${posSign} | Vehicle Issues ${vehSign} | Captain Issues ${capSign}${govEn}`;
 
   return {
     captainId: stats.captainId,

@@ -60,33 +60,44 @@ export async function handleSimulateRiderActivity(body: any, effectiveUserId: st
     .from('captain_rider_referrals')
     .select('id, captain_id')
     .eq('rider_id', targetRiderId)
+    .is('unlinked_at', null)
     .maybeSingle();
 
   if (!refRow) {
-    let targetCaptainId = captainId;
-    if (!targetCaptainId) {
-      const { data: firstCap } = await supabaseAdmin
-        .from('profiles')
-        .select('id')
-        .eq('role', 'CAPTAIN')
-        .limit(1)
-        .maybeSingle();
-      targetCaptainId = firstCap?.id;
-    }
+    const { data: priorArchivedRef } = await supabaseAdmin
+      .from('captain_rider_referrals')
+      .select('id')
+      .eq('rider_id', targetRiderId)
+      .not('unlinked_at', 'is', null)
+      .limit(1)
+      .maybeSingle();
 
-    if (targetCaptainId) {
-      const { data: newRef, error: createRefErr } = await supabaseAdmin
-        .from('captain_rider_referrals')
-        .insert({
-          rider_id: targetRiderId,
-          captain_id: targetCaptainId,
-          last_interacted_at: new Date().toISOString(),
-        })
-        .select('id, captain_id')
-        .single();
+    if (!priorArchivedRef) {
+      let targetCaptainId = captainId;
+      if (!targetCaptainId) {
+        const { data: firstCap } = await supabaseAdmin
+          .from('profiles')
+          .select('id')
+          .eq('role', 'CAPTAIN')
+          .limit(1)
+          .maybeSingle();
+        targetCaptainId = firstCap?.id;
+      }
 
-      if (!createRefErr && newRef) {
-        refRow = newRef;
+      if (targetCaptainId) {
+        const { data: newRef, error: createRefErr } = await supabaseAdmin
+          .from('captain_rider_referrals')
+          .insert({
+            rider_id: targetRiderId,
+            captain_id: targetCaptainId,
+            last_interacted_at: new Date().toISOString(),
+          })
+          .select('id, captain_id')
+          .single();
+
+        if (!createRefErr && newRef) {
+          refRow = newRef;
+        }
       }
     }
   }

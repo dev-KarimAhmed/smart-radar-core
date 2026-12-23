@@ -1,4 +1,4 @@
-import type { CaptainRank } from '../components/offer-card/offer-card-shared';
+import { getCaptainRankWeight } from '@/core/logic/driver-tier';
 import { firstDisplayString } from './rider-view-format';
 import { toCaptainOfferRank } from './rider-offer-fields';
 
@@ -36,57 +36,39 @@ export function prioritizeRiderOffers<T extends Record<string, any>>(
   favoriteIds: string[],
   requestedMode?: 'APP' | 'TAXI' | 'FREE' | null,
 ) {
-  const rankWeight: Record<CaptainRank, number> = {
-    DIAMOND: 5,
-    PLATINUM: 4,
-    GOLD: 3,
-    SILVER: 2,
-    BRONZE: 1,
-  };
+  const favoriteSet = favoriteIds.length > 0
+    ? new Set(favoriteIds.map(normalizeFavoriteToken).filter(Boolean))
+    : null;
 
   return offers
-    .map((offer) => ({
-      ...offer,
-      __isPreferredCaptain: isPreferredOffer(offer, favoriteIds),
-      __matchesRequestedMode: matchesRequestedMode(offer, requestedMode),
-    }))
+    .map((offer) => {
+      const isFav = favoriteSet
+        ? getOfferFavoriteIdentifiers(offer).some((id) => {
+            const token = normalizeFavoriteToken(id);
+            return Boolean(token && favoriteSet.has(token));
+          })
+        : false;
+      const matchesMode = matchesRequestedMode(offer, requestedMode);
+      const rating = Number(offer?.captain?.trust_rating ?? offer?.captain?.rating ?? offer?.driverRating ?? offer?.rating ?? 0);
+      return {
+        offer: { ...offer, __isPreferredCaptain: isFav, __matchesRequestedMode: matchesMode },
+        isFav,
+        matchesMode,
+        fare: getComparableOfferFare(offer),
+        rankWeight: getCaptainRankWeight(toCaptainOfferRank(offer?.captain?.rank || offer?.captain?.tier || offer?.driverRank || offer?.tier)),
+        rating: Number.isFinite(rating) ? rating : 0,
+        createdAtMs: Date.parse(offer?.created_at || offer?.createdAt || '') || 0,
+      };
+    })
     .sort((a, b) => {
-      // 1. Rider's favorite captains float first (Priority for preferred captain)
-      const aIsFavorite = isPreferredOffer(a, favoriteIds);
-      const bIsFavorite = isPreferredOffer(b, favoriteIds);
-      if (aIsFavorite && !bIsFavorite) return -1;
-      if (!aIsFavorite && bIsFavorite) return 1;
-
-      // 2. Requested category matching offers float next
-      const aMatches = matchesRequestedMode(a, requestedMode);
-      const bMatches = matchesRequestedMode(b, requestedMode);
-      if (aMatches && !bMatches) return -1;
-      if (!aMatches && bMatches) return 1;
-
-      // 3. Lowest fare first — highest fare comes last
-      const aFare = getComparableOfferFare(a);
-      const bFare = getComparableOfferFare(b);
-      if (aFare !== bFare) {
-        return aFare - bFare;
-      }
-
-      // 4. Captain Rank: Diamond > Platinum > Gold > Bronze > Silver (tie-breaker when fares are equal)
-      const aRankWeight = rankWeight[toCaptainOfferRank(a?.captain?.rank || a?.captain?.tier || a?.driverRank || a?.tier)] ?? rankWeight.SILVER;
-      const bRankWeight = rankWeight[toCaptainOfferRank(b?.captain?.rank || b?.captain?.tier || b?.driverRank || b?.tier)] ?? rankWeight.SILVER;
-      if (aRankWeight !== bRankWeight) return bRankWeight - aRankWeight;
-
-      // 4b. Captain Trust / Rating Score: higher rating ranks before lower rating (tie-breaker when ranks are equal)
-      const aRating = Number(a?.captain?.trust_rating ?? a?.captain?.rating ?? a?.driverRating ?? a?.rating ?? 0);
-      const bRating = Number(b?.captain?.trust_rating ?? b?.captain?.rating ?? b?.driverRating ?? b?.rating ?? 0);
-      if (Number.isFinite(aRating) && Number.isFinite(bRating) && aRating !== bRating) {
-        return bRating - aRating;
-      }
-
-      // 5. Submission time: earlier offer comes first (top), latest offer comes last (bottom)
-      const aTime = Date.parse(a?.created_at || a?.createdAt || '') || 0;
-      const bTime = Date.parse(b?.created_at || b?.createdAt || '') || 0;
-      return aTime - bTime;
-    }) as T[];
+      if (a.isFav !== b.isFav) return a.isFav ? -1 : 1;
+      if (a.matchesMode !== b.matchesMode) return a.matchesMode ? -1 : 1;
+      if (a.fare !== b.fare) return a.fare - b.fare;
+      if (a.rankWeight !== b.rankWeight) return b.rankWeight - a.rankWeight;
+      if (a.rating !== b.rating) return b.rating - a.rating;
+      return a.createdAtMs - b.createdAtMs;
+    })
+    .map((entry) => entry.offer) as T[];
 }
 
 export function collectPreferredCaptainIds(favorites: Array<Record<string, any>> = []) {

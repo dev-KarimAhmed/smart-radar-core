@@ -106,7 +106,6 @@ export async function setFavoriteCaptain(
           captainMeta?.rank === 'DIAMOND' || captainMeta?.rank === 'GOLD' || captainMeta?.rank === 'BRONZE' || captainMeta?.rank === 'SILVER'
             ? captainMeta.rank
             : 'PLATINUM';
-        let serialId = captainMeta?.serialId || ('C-' + captainId.slice(0, 4).toUpperCase());
         let vehicleInfo = captainMeta?.vehicle || 'مركبة معتمدة';
 
         try {
@@ -126,8 +125,6 @@ export async function setFavoriteCaptain(
           else if (safeProf?.full_name) captainName = String(safeProf.full_name);
 
           if (safeProf?.phone) captainPhone = String(safeProf.phone);
-          if (safeCard?.serial_id) serialId = String(safeCard.serial_id);
-          else if (safeProf?.serial_id) serialId = String(safeProf.serial_id);
 
           const vehicleModel = safeCard?.vehicle_model || safeCard?.vehicle_brand;
           const plateNumber = safeCard?.plate_number;

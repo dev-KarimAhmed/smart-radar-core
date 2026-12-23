@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslations } from 'next-intl';
 import { AlertTriangle, Sparkles } from 'lucide-react';
 import { AdDisplayCard } from '@/features/ads/ad-display/contract';
+import { CLIENT_OFFER_RULES_ENABLED } from '../../services/offer-band';
 import { styles } from './bidding-offer-stepper-styles';
 
 interface BiddingWarningsBlockProps {
@@ -48,7 +49,7 @@ export function BiddingWarningsBlock({
       ) : null}
 
       {/* Below Market 3-Minute Delay Notice */}
-      {marketFare > 0 && finalOfferPrice > 0 && finalOfferPrice < marketFare && !isDumpingBlocked ? (
+      {!CLIENT_OFFER_RULES_ENABLED && marketFare > 0 && finalOfferPrice > 0 && finalOfferPrice < marketFare && !isDumpingBlocked ? (
         <div className={styles.dumpingAmberBox}>
           <div className={styles.dumpingAmberInner}>
             <AlertTriangle className={styles.dumpingAmberIcon} />

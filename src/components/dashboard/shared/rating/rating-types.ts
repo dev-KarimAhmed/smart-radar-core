@@ -1,5 +1,13 @@
 export const RATING_MEMORY_WINDOW_HOURS = 72;
 export const RATING_MEMORY_WINDOW_MS = RATING_MEMORY_WINDOW_HOURS * 60 * 60 * 1000;
+export const ELIGIBLE_RATING_TRIP_STATUSES: ReadonlySet<string> = new Set([
+  'STARTED',
+  'TRIP_ACTIVE',
+  'IN_PROGRESS',
+  'COMPLETED',
+  'FINISHED',
+  'DONE',
+]);
 
 export function isRatingWindowExpired(completedAt: unknown, now = Date.now()): boolean {
   if (!completedAt) return false;
@@ -30,30 +38,37 @@ export interface RatingModalProps {
 export type VehicleCriterionKey = 'interior' | 'exterior' | 'comfort';
 
 export interface VehicleRatings {
-  interior: number; // 0 = unrated, 1-5 stars
-  exterior: number;
-  comfort: number;
+  interior: CriterionVerdict;
+  exterior: CriterionVerdict;
+  comfort: CriterionVerdict;
 }
 
 export interface CaptainRatings {
   adCompliance: AdComplianceVerdict;
-  communication: number; // 0 = unrated, 1-5 stars
 }
 
 export const initialVehicleRatings: VehicleRatings = {
-  interior: 0,
-  exterior: 0,
-  comfort: 0,
+  interior: null,
+  exterior: null,
+  comfort: null,
 };
 
 export const initialCaptainRatings: CaptainRatings = {
   adCompliance: null,
-  communication: 0,
 };
 
+function toNormalizedThumbScore(verdict: CriterionVerdict | number): number | null {
+  if (verdict === 'up') return 1;
+  if (verdict === 'down') return 0;
+  if (typeof verdict === 'number' && Number.isFinite(verdict) && verdict > 0) {
+    return verdict >= 3 ? 1 : 0;
+  }
+  return null;
+}
+
 /**
- * Normalizes scores to 0..1 scale so PostgreSQL sovereign_stars_to_rating
- * aggregates accurately without dropping data.
+ * Normalizes binary thumbs reality-match scores to 0..1 scale (zero behavioral/moral fields)
+ * for silent backend 3-way split (Captain / Vehicle / Ad Credibility).
  */
 export function buildDetailedStarsPayload(params: {
   captain: CaptainRatings;
@@ -66,30 +81,23 @@ export function buildDetailedStarsPayload(params: {
   if (captain.adCompliance !== null) {
     captainObj.ad_compliance = captain.adCompliance === 'compliant' ? 1 : 0;
   }
-  if (captain.communication > 0) {
-    captainObj.communication = Number((captain.communication / 5).toFixed(2));
-  }
 
   const vehicleObj: Record<string, number> = {};
-  if (vehicle.interior > 0) {
-    vehicleObj.interior = Number((vehicle.interior / 5).toFixed(2));
-  }
-  if (vehicle.exterior > 0) {
-    vehicleObj.exterior = Number((vehicle.exterior / 5).toFixed(2));
-  }
-  if (vehicle.comfort > 0) {
-    vehicleObj.comfort = Number((vehicle.comfort / 5).toFixed(2));
-  }
+  const interiorScore = toNormalizedThumbScore(vehicle.interior);
+  const exteriorScore = toNormalizedThumbScore(vehicle.exterior);
+  const comfortScore = toNormalizedThumbScore(vehicle.comfort);
+  if (interiorScore !== null) vehicleObj.interior = interiorScore;
+  if (exteriorScore !== null) vehicleObj.exterior = exteriorScore;
+  if (comfortScore !== null) vehicleObj.comfort = comfortScore;
 
   return {
     captain: captainObj,
     vehicle: vehicleObj,
     raw_scores: {
       ad_compliance: captain.adCompliance,
-      communication_stars: captain.communication,
-      interior_stars: vehicle.interior,
-      exterior_stars: vehicle.exterior,
-      comfort_stars: vehicle.comfort,
+      interior_verdict: vehicle.interior,
+      exterior_verdict: vehicle.exterior,
+      comfort_verdict: vehicle.comfort,
       is_favorite: isFavorite,
     },
   };

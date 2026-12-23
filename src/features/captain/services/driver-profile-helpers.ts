@@ -101,7 +101,7 @@ export function getCaptainTier(profile: ProfileRow | null, rating: number, t: TF
     return { key: normalizedTier, label: tierLabel(normalizedTier, t) };
   }
 
-  if (rating >= 4.95) return { key: 'diamond', label: tierLabel('diamond', t) };
+  if (rating >= 4.9) return { key: 'diamond', label: tierLabel('diamond', t) };
   if (rating >= 4.8) return { key: 'platinum', label: tierLabel('platinum', t) };
   if (rating >= 4.5) return { key: 'gold', label: tierLabel('gold', t) };
   if (rating >= 4.0) return { key: 'silver', label: tierLabel('silver', t) };

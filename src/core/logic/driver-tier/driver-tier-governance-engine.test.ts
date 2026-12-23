@@ -5,10 +5,8 @@ import {
   calculateUpwardScore,
   calculateDownwardScore,
   TIER_CAPABILITIES,
-  UPWARD_TARGET_FAVORITES,
 } from './driver-tier-governance-engine';
 import {
-  SAFETY_SHIELD_DURATION_DAYS,
   SAFETY_SHIELD_DURATION_MS,
   isShieldGracePeriodActive,
   resolveDownwardTransition,
@@ -165,10 +163,10 @@ test('Rank capabilities adhere to Sovereign V2.6 specifications', () => {
   assert.equal(TIER_CAPABILITIES.GOLD.cabinScreensEnabled, true);
 
   assert.equal(TIER_CAPABILITIES.PLATINUM.dispatchPrioritySeconds, 2.5);
-  assert.equal(TIER_CAPABILITIES.PLATINUM.governorateNucleusEnabled, true);
+  assert.equal('governorateNucleusEnabled' in TIER_CAPABILITIES.PLATINUM, false);
 
   assert.equal(TIER_CAPABILITIES.DIAMOND.dispatchPrioritySeconds, 3.5);
   assert.equal(TIER_CAPABILITIES.DIAMOND.radarRangeKm, 4.0);
   assert.equal(TIER_CAPABILITIES.DIAMOND.geographicScope, 'nationwide');
-  assert.equal(TIER_CAPABILITIES.DIAMOND.independentNucleusEnabled, true);
+  assert.equal('independentNucleusEnabled' in TIER_CAPABILITIES.DIAMOND, false);
 });

@@ -37,7 +37,9 @@ export function validateRegistrationInput(body: any): { error?: string; input?: 
   const governorateId = Number(body.governorateId || 1);
   const districtId = Number(body.districtId || 1);
   const captainProfile = body.captainProfile || null;
-  const rawRef = typeof body.ref === 'string' ? body.ref.trim() : '';
+  const rawRefCandidate =
+    typeof body.referralRef === 'string' && body.referralRef.trim() ? body.referralRef : body.ref;
+  const rawRef = typeof rawRefCandidate === 'string' ? rawRefCandidate.trim() : '';
   const referralRef = /^[A-Za-z0-9_-]{1,64}$/.test(rawRef) ? rawRef : null;
   const rawInvite = typeof body.invite === 'string' ? body.invite.trim() : '';
   const linksInviteToken = /^[a-f0-9]{64}$/.test(rawInvite) ? rawInvite : null;

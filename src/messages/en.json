@@ -2191,7 +2191,7 @@
     "status": "Status",
     "active": "Active",
     "pending": "Pending",
-    "linkedCaptainBadge": "Linked Captain (Referral)",
+    "linkedCaptainBadge": "Linked Captain (Invite Link)",
     "rateRider": "Rate Rider",
     "rated": "Rated",
     "removeFromFavorites": "Remove from favorites",
@@ -3600,19 +3600,21 @@
     "paymentChannel_wallet_desc": "Zain Cash or Orange Money",
     "paymentChannel_bank_label": "Bank Transfer",
     "paymentChannel_bank_desc": "Bank Receipt",
-    "ratingModal_title": "Rate your trip",
-    "ratingModal_description": "Your feedback helps us improve the service.",
-    "ratingModal_quickBadge": "Fast Dual Rating (< 10s)",
-    "ratingModal_captainSectionTitle": "Captain Rating (Independent Advertiser)",
-    "ratingModal_vehicleSectionTitle": "Vehicle Rating (Mobility Medium)",
-    "ratingModal_adComplianceLabel": "Ad Accuracy & Compliance",
-    "ratingModal_adComplianceHint": "Did the service match what the captain advertised?",
+    "ratingModal_title": "Captain Ad Rating",
+    "ratingModal_description": "Rate how closely what the captain advertised about their service and vehicle matched reality.",
+    "ratingModal_quickBadge": "Quick Ad Rating",
+    "ratingModal_captainSectionTitle": "Captain Ad Rating",
+    "ratingModal_vehicleSectionTitle": "Captain Ad Rating",
+    "ratingModal_adComplianceLabel": "Ad & Service Reality Match",
+    "ratingModal_adComplianceHint": "Did the delivered service match what the captain advertised?",
     "ratingModal_adCompliant": "Matched the ad",
     "ratingModal_adNonCompliant": "Did not match",
-    "ratingModal_communicationLabel": "Politeness & Communication",
-    "ratingModal_vehicleInterior": "Vehicle Interior (Hospitality)",
-    "ratingModal_vehicleExterior": "Vehicle Exterior (General Appearance)",
-    "ratingModal_vehicleComfortQuiet": "Comfort, Quietness & Serenity",
+    "ratingModal_thumbPositive": "Thumbs up (Matched)",
+    "ratingModal_thumbNegative": "Thumbs down (Not matched)",
+    "ratingModal_communicationLabel": "Advertised Service Match",
+    "ratingModal_vehicleInterior": "Interior matched the ad",
+    "ratingModal_vehicleExterior": "Exterior appearance matched the ad",
+    "ratingModal_vehicleComfortQuiet": "Comfort & readiness matched the ad",
     "ratingModal_skipButton": "Skip for now",
     "ratingModal_vehicleSection": "Vehicle rating",
     "ratingModal_captainSection": "Captain rating",
@@ -3648,6 +3650,11 @@
     "ratingModal_submitAndFavoriteSuccessDescription": "The captain was saved as preferred for future trips.",
     "ratingModal_submitErrorTitle": "Could not save rating",
     "ratingModal_submitErrorDescription": "An unexpected error occurred while saving your rating.",
+    "ratingModal_errorDuplicate": "This trip has already been rated.",
+    "ratingModal_errorTripNotEligible": "You can only rate a trip after execution has started.",
+    "ratingModal_errorEmptySubmission": "Please select at least one rating before submitting.",
+    "ratingModal_errorSelfRating": "You cannot rate your own account.",
+    "ratingModal_errorWindowExpired": "The 72-hour rating window for this trip has expired.",
     "ratingModal_blockSuccessTitle": "Captain blocked",
     "ratingModal_blockSuccessDescription": "This captain’s offers will not appear again.",
     "ratingModal_blockErrorTitle": "Could not block captain",
@@ -3973,23 +3980,23 @@
   "madabaDowntown": "Madaba Downtown",
   "referral": {
     "driverCard": {
-      "title": "Passenger Referral Link",
+      "title": "Invite Link",
       "ridersCount": "Riders: {count}",
-      "description": "Share this link with passengers to upgrade your rank, collect points",
-      "copyButton": "Copy Link",
+      "description": "Share your invite link with new riders to join Baynkom and add you to their operational favorites list.",
+      "copyButton": "Copy Invite Link",
       "copiedButton": "Copied",
       "whatsAppTooltip": "Send via WhatsApp",
-      "copySuccessTitle": "Link copied successfully",
-      "copySuccessDesc": "Share this link with passengers to mutually favorite each other",
-      "copyErrorTitle": "Failed to copy link",
+      "copySuccessTitle": "Invite link copied successfully",
+      "copySuccessDesc": "Share your invite link with new riders to add you to their operational favorites.",
+      "copyErrorTitle": "Failed to copy invite link",
       "copyErrorDesc": "Please copy the link manually.",
-      "whatsAppShareMessage": "Follow my presence in your area and enjoy the best service and priority:\n{link}",
-      "modalTitle": "Your Referred Riders",
-      "modalSubtitle": "List of riders who joined via your referral link.",
+      "whatsAppShareMessage": "Join Baynkom through my invite link so my offers appear first on your ride requests:\n{link}",
+      "modalTitle": "Riders Joined via Invite Link",
+      "modalSubtitle": "List of riders who joined via your invite link.",
       "call": "Call",
       "removeFromFavorites": "Remove from favorites",
-      "emptyTitle": "No referred riders yet",
-      "emptyDesc": "Share your referral link with riders to automatically add them here as favorites.",
+      "emptyTitle": "No invited riders linked yet",
+      "emptyDesc": "Share your invite link with new riders so they appear here.",
       "defaultRiderName": "Verified Rider",
       "activeRider": "Active",
       "inactiveRider": "Inactive ({days}d)",
@@ -4006,8 +4013,8 @@
       "badge": "TEST",
       "subtitle": "Test 10-day inactivity notification dispatch to captain",
       "selectRiderLabel": "Select Target Rider:",
-      "noRidersTitle": "No referred riders linked yet.",
-      "noRidersDesc": "Share referral link first to link a rider for testing.",
+      "noRidersTitle": "No invited riders linked yet.",
+      "noRidersDesc": "Share your invite link first to link a rider for testing.",
       "controlLabel": "Simulate Rider Inactivity Period:",
       "btn11Days": "11 Days Inactive",
       "btn20Days": "20 Days Inactive",
@@ -4042,42 +4049,56 @@
     "linkedCaptain": {
       "defaultCaptainName": "Linked Captain",
       "badgeSubtitle": "Your Certified Captain",
-      "unlinkButton": "Unlink",
-      "unlinkDialogTitle": "Confirm Unlinking Captain",
-      "unlinkDialogDesc": "Are you sure you want to unlink from Captain {captainName}? The captain stays in your favorites.",
+      "unlinkButton": "Withdraw from Invite Link",
+      "unlinkDialogTitle": "Confirm Invite Link Withdrawal",
+      "unlinkDialogDesc": "Are you sure you want to withdraw from Captain {captainName}'s invite link? You have full freedom over this choice.",
       "currentCaptainFallback": "your current captain",
-      "consequence1": "Remove captain from your favorites",
-      "consequence2": "Remove you from captain favorites",
-      "consequence3": "Become free to join any other captain anytime",
+      "consequence1": "The captain is automatically removed from your favorites list",
+      "consequence2": "Your link is removed from the captain's records and reflected only as an anonymous count in their weekly report (no name or phone)",
+      "consequence3": "You remain free to re-add this or any advertising captain via the Green Heart anytime without needing a new invite link",
       "cancelButton": "Cancel",
-      "confirmUnlinkButton": "Yes, Unlink",
-      "unlinkingButton": "Unlinking...",
-      "unlinkSuccessTitle": "Unlinked successfully",
-      "unlinkSuccessDesc": "Unlinked. The captain stays in your favorites (you can remove them anytime), and you can join another captain right away.",
-      "unlinkErrorTitle": "Failed to unlink",
+      "confirmUnlinkButton": "Yes, Withdraw",
+      "unlinkingButton": "Withdrawing...",
+      "unlinkSuccessTitle": "Withdrawn successfully",
+      "unlinkSuccessDesc": "Invite link ended and captain automatically removed from your favorites and records. You can favorite any captain anytime via the Green Heart without a new link.",
+      "unlinkErrorTitle": "Failed to withdraw",
       "unlinkErrorDefault": "Please try again later.",
       "unexpectedError": "Unexpected error",
       "errorTitle": "Error"
     },
     "conflictModal": {
-      "title": "Account Already Linked to Another Captain",
-      "currentCaptainPrefix": "You are currently linked to Captain ",
-      "policyNote": "According to app policy, you cannot join via another captain link while currently linked. You may join a new captain after unlinking your current captain in your profile to become free.",
-      "manageProfileButton": "Manage in Profile",
+      "title": "Account Already Linked via Invite Link",
+      "currentCaptainPrefix": "You are currently linked via the invite link of Captain ",
+      "policyNote": "An invite link is for initial registration on Baynkom only and cannot be reused. You can freely manage favorites and add any advertising captain via the Green Heart anytime.",
+      "manageProfileButton": "Manage Favorites in Profile",
       "closeButton": "Close"
     },
     "listener": {
-      "linkedSuccessTitle": "🎉 Joined Successfully",
-      "linkedSuccessDesc": "You are now successfully linked as a follower of Captain {captainName}!",
+      "linkedSuccessTitle": "🎉 Invite Link Activated",
+      "linkedSuccessDesc": "Your account is linked and Captain {captainName} has been added to your favorite captains list!",
       "alreadyLinkedTitle": "Already linked",
-      "alreadyLinkedDesc": "You are already linked with Captain {captainName}.",
-      "conflictToastTitle": "Cannot join via this link",
-      "conflictToastDesc": "You are already linked to Captain ({captainName}). Please unlink first to join another captain.",
+      "alreadyLinkedDesc": "You are already linked via invite link with Captain {captainName}.",
+      "conflictToastTitle": "Invite link already used",
+      "conflictToastDesc": "You are already linked with Captain ({captainName}). You can manually favorite any advertising captain via the Green Heart.",
+      "inviteAlreadyUsedTitle": "Already a Baynkom Member",
+      "inviteAlreadyUsedDesc": "Invite links are one-time for initial signup only. You can freely add any captain to your favorites via the Green Heart without a new link.",
       "anotherCaptain": "Another captain",
-      "invalidReferralTitle": "Invalid referral code",
-      "invalidReferralDesc": "Captain for this link was not found.",
+      "invalidReferralTitle": "Invalid invite code",
+      "invalidReferralDesc": "Captain for this invite link was not found.",
       "selfReferralTitle": "Notice",
-      "selfReferralDesc": "You cannot use your own referral link as a passenger."
+      "selfReferralDesc": "You cannot use your own invite link as a rider.",
+      "pendingGroupConsentTitle": "Advertising Group Invitation Pending",
+      "pendingGroupConsentDesc": "Captain {captainName} invited you to join their advertising group; you can review and accept or decline it from your account.",
+      "cycleBlockedTitle": "Invite Link Cannot Be Applied",
+      "cycleBlockedDesc": "Circular peer invite loops between captains are not permitted by network rules.",
+      "blockedOrRestrictedTitle": "Invite Link Unavailable",
+      "blockedOrRestrictedDesc": "Linking cannot be completed right now due to an active block or account restriction."
+    },
+    "copyButton": {
+      "buttonTitle": "Copy Invite Link",
+      "copiedTitle": "Invite Link Copied!",
+      "copiedDesc": "Share it with new riders on their first signup so your account is added to their favorites automatically, with points verified through real trips and high credibility.",
+      "closeLabel": "Close"
     },
     "favoriteRiders": {
       "title": "Favorite Riders",
@@ -5053,8 +5074,8 @@
           "desc": "Quick navigation to balance & top-up, trip & legal history, and account/vehicle settings."
         },
         {
-          "label": "Alerts, Language & Referral",
-          "desc": "Open notifications, switch language immediately, or copy your referral link."
+          "label": "Alerts, Language & Invite Link",
+          "desc": "Open notifications, switch language immediately, or copy your invite link."
         }
       ]
     },
@@ -5251,38 +5272,38 @@
       ]
     },
     "captainBiddingSheet": {
-      "title": "Offer Proposal & Comparison",
-      "summary": "Review the trip summary and compare your fare against the market before submitting.",
+      "title": "Offer Proposal & Market Safeguards",
+      "summary": "Displays trip details and compares your fare against the market under the graduated price-burning gate with zero instant demotion.",
       "items": [
         {
           "label": "Trip Summary",
-          "desc": "Estimated distance, duration, and request timestamp."
+          "desc": "Shows estimated distance, duration, and request time at 0.00% transport commission."
         },
         {
-          "label": "Tariff Comparison",
-          "desc": "Shows your fare versus market average and tier limits."
+          "label": "Market Caps & Price Burning",
+          "desc": "10%–14.9% Amber warning (1 repeated week freezes monthly promotion; 2 repeated weeks apply a single-step demotion while keeping cumulative balance), and 15%+ Crimson lockout."
         },
         {
           "label": "Ignore (X)",
-          "desc": "Dismiss this request without submitting an offer."
+          "desc": "Dismiss any request freely with zero financial fines or rank penalty."
         }
       ]
     },
     "captainBiddingStepper": {
       "title": "Final Offer Price & Timer",
-      "summary": "Fine-tune your final offer price and set the offer validity window.",
+      "summary": "Fine-tune your final fare and offer wait timer within approved market safeguards at 0.00% commission.",
       "items": [
         {
           "label": "Fare Input / Stepper",
-          "desc": "Enter, paste, or step the offer price up or down."
+          "desc": "Adjust your fare freely with instant protection against 15%+ Crimson undercutting and a supportive professional ad."
         },
         {
-          "label": "Offer Summary",
-          "desc": "Displays the final price and market difference percentage."
+          "label": "Deviation & Cleanliness Gate",
+          "desc": "Shows market delta; repeating 10%–14.9% Amber bids 1 week freezes promotion and 2 weeks steps down 1 rank only with 100% cumulative balance preserved."
         },
         {
           "label": "Submit Offer",
-          "desc": "Dispatches your offer to the rider (or after 3 minutes if below market)."
+          "desc": "Sends your net fare to the rider (and rises to #1 automatically if you are in their favorites)."
         }
       ]
     },
@@ -5452,15 +5473,19 @@
     },
     "captainRatingModal": {
       "title": "Rate Rider After Trip",
-      "summary": "Rate your trip experience to keep platform quality high.",
+      "summary": "Fair optional 5-criterion thumbs-up/down rating protecting both parties' privacy and freedom.",
       "items": [
         {
-          "label": "Rating Criteria",
-          "desc": "Rate each criterion and add an optional comment."
+          "label": "Optional Criteria & Blank Neutrality",
+          "desc": "Any item left blank is never counted against the rider, and tapping again clears your choice."
         },
         {
-          "label": "Favorite / Block",
-          "desc": "Mark as favorite rider or block if necessary."
+          "label": "Favorite Rider (Private List)",
+          "desc": "Independent personal preference completely separate from the Invite Link with zero dominance over the rider."
+        },
+        {
+          "label": "Two-Step Block",
+          "desc": "Stops future requests and clears mutual favorites immediately; reversible anytime from Blocked Riders."
         }
       ]
     },
@@ -5483,16 +5508,20 @@
       ]
     },
     "captainReferralCard": {
-      "title": "Advertiser Referral Link",
-      "summary": "Your personal link to invite riders and earn rewards.",
+      "title": "Invite Link",
+      "summary": "Your one-time link to welcome new riders to Baynkom and unlock the Bronze gate after 5 stable verified riders.",
       "items": [
         {
-          "label": "Users Counter",
-          "desc": "Total riders who registered through your link."
+          "label": "Bronze Gate (5 Verified Riders)",
+          "desc": "A new rider counts toward Bronze once they complete at least 1 real trip (zero dummy captain links or zero-trip accounts)."
         },
         {
-          "label": "Copy Link / Share on WhatsApp",
-          "desc": "Copy your link or share it directly via WhatsApp."
+          "label": "Atomic Withdrawal & Privacy",
+          "desc": "If a rider withdraws, favorites clear on both sides and they disappear from your list, appearing only as an anonymous total count in your weekly report."
+        },
+        {
+          "label": "Share with Riders or Fellow Captains",
+          "desc": "Share your link with new riders to grow your favorites, or with fellow captains to build your direct 2-layer advertising group (White layer for who invited you and your direct peers in that same group, Green layer for who you invited directly) with no member cap, Blue Join letting you target a colleague's Green or White group with approval by any active member without founder lock-in, a clear district-mismatch alert, the right to cancel a pending request before review, clean detachment of direct members when switching or leaving, and official records saved in \"My Records\" with zero phone numbers exposed and zero impact on your ranks. Each independent group (starting from 2+ active consented captains in the same district) gets its own automatic group ad wallet with 1-to-1 capacity equal to its same-district members equally for everyone—including captains below Bronze—with zero admin intervention and zero impact on your company ad wallet; group ads and the group's advertising audience (shown strictly as a total count with no names or phones) stay limited to the home district only, running ads finish naturally if a member leaves with zero penalties, and automatic safeguards block closed loops and banned or suspended accounts; participation is tracked independently per group (White vs. Green), only live active ads count toward capacity (expired ads release automatically with zero penalty), and mutually blocked accounts are excluded from capacity and audience counts. Independent groups in the same district may also exchange captain-only ad invitations without creating a third layer and strictly excluding central company ads; accepting or rejecting each ad invitation belongs exclusively to each individual captain with zero penalty, anti-spam protection, and automatic expiry on unanswered invites."
         }
       ]
     },
@@ -5572,19 +5601,19 @@
     },
     "riderOfferCard": {
       "title": "Captain Offer Card",
-      "summary": "Compare offers by price, captain rating, rank, and arrival time.",
+      "summary": "Compare offers transparently by net fare, operational rank, ad credibility, and arrival time.",
       "items": [
         {
-          "label": "Rating & Rank",
-          "desc": "Reflects past rider feedback and captain tier."
+          "label": "Rank & Ad Credibility",
+          "desc": "Ranks are never purchasable and reflect rider trust (40% favorites, 40% trips, 20% ad credibility; vehicle rating isolated at 0%)."
         },
         {
-          "label": "Offer Validity Timer",
-          "desc": "Time remaining before this offer expires automatically."
+          "label": "Favorite Priority & Market Caps",
+          "desc": "Your favorite captain appears #1 automatically, while an Amber tag flags 10%–14.9% depressed bids and 15%+ is blocked."
         },
         {
           "label": "Accept Offer",
-          "desc": "Confirms the ride with this captain and opens live tracking."
+          "desc": "Confirms your ride at 0.00% transport commission and opens live tracking immediately."
         }
       ]
     },
@@ -5663,16 +5692,20 @@
       ]
     },
     "riderSavedCaptains": {
-      "title": "Favorite Captains",
-      "summary": "Your personal list of trusted captains you enjoyed riding with.",
+      "title": "Favorite Captains (Green Heart)",
+      "summary": "Your 100% free personal list of trusted captains—independent of any Invite Link and preserved beyond the 72h trip purge.",
       "items": [
         {
-          "label": "Priority & Direct Call",
-          "desc": "Their offers appear first on new requests and you can call them directly."
+          "label": "Priority & Rank Ordering",
+          "desc": "Their offers appear #1 on new requests, and your list orders by captain rank first then addition seniority."
         },
         {
-          "label": "Manage List",
-          "desc": "Categorize or remove captains from favorites at any time."
+          "label": "Green Heart Impact (40%)",
+          "desc": "Your unique Green Heart fuels the 40% favorites pillar supporting trusted captains at 8 points per verified favorite."
+        },
+        {
+          "label": "Permanent Full Freedom",
+          "desc": "Add or remove any captain anytime—even after withdrawing from an Invite Link."
         }
       ]
     },
@@ -5722,11 +5755,15 @@
     },
     "riderTripAds": {
       "title": "Captain Trip Ads",
-      "summary": "Promotional showcase of services and offers linked to your captain.",
+      "summary": "Ads deliver uniformly with every trip rider with zero ad trapping and full separation from vehicle ratings.",
       "items": [
         {
           "label": "Playback & Favorites",
-          "desc": "Pause or resume the ad stream, or save the captain to your favorites."
+          "desc": "Pause or resume the ad stream, save an offer with the heart, or favorite the captain freely."
+        },
+        {
+          "label": "Independent Credibility & 0 View Points",
+          "desc": "Ad views award 0 field-activity points (only completed trips count), and ad credibility is evaluated independently."
         }
       ]
     },
@@ -5736,7 +5773,7 @@
       "items": [
         {
           "label": "72-Hour Auto-Delete",
-          "desc": "Trip records are automatically purged after 72 hours for privacy and speed."
+          "desc": "Only temporary trip records are purged after 72 hours for privacy; ratings, favorites, and cumulative progress are permanently preserved."
         },
         {
           "label": "Captains Portfolio",
@@ -5831,6 +5868,10 @@
         {
           "label": "Download Document (PDF)",
           "desc": "Downloads an official PDF copy of the privacy policy or certified agreement."
+        },
+        {
+          "label": "Captain Advertising Group Consents",
+          "desc": "Documents your instant one-sided consent to join or leave/switch a Captain Advertising Group as an immutable append-only cloud record (showing only your name and atomic ID, never your phone number) with full freedom to leave or switch anytime at zero penalty."
         }
       ]
     },
@@ -5853,6 +5894,227 @@
           "desc": "Mark unread alerts as read or clear the notification list at any time."
         }
       ]
+    },
+    "riderRatingModal": {
+      "title": "Trip & Ad Credibility Rating",
+      "summary": "Applies a fair silent split separating ad credibility from vehicle ratings without penalizing either side.",
+      "items": [
+        {
+          "label": "Ad Credibility (20%) vs Vehicle (0%) & Match Index",
+          "desc": "Ad credibility feeds the captain's 20% rank pillar, while vehicle rating is strictly isolated at 0% rank impact (with a display-only 50%/50% rider match index, and ratings/favorites kept permanently beyond the 72h trip purge)."
+        },
+        {
+          "label": "Blank-Item Neutrality",
+          "desc": "Every thumbs-up/down item is optional; anything you leave blank never counts against the captain."
+        },
+        {
+          "label": "Green Heart or Two-Step Block",
+          "desc": "Save the captain freely to favorites or block them in two steps (reversible anytime from Blocked Captains)."
+        }
+      ]
+    },
+    "captainRanksLadder": {
+      "title": "Unified Operational Ranks (40/40/20)",
+      "summary": "Non-purchasable operational ranks unlocking ad wallet slots (5/10/20/25/50) backed by a 100% permanent cumulative ledger.",
+      "items": [
+        {
+          "label": "Ascent Formula & 80% Compensation Cap",
+          "desc": "40% verified unique favorites (8 pts/fav) + 40% completed trips (1 pt/trip; ad views = 0) + 20% ad credibility (vehicle = 0%) with up to 80% mutual 1:8 compensation."
+        },
+        {
+          "label": "Approved Thresholds & Decoupled Diamond",
+          "desc": "Bronze (5): >=5 verified Invite Link riders (>=1 trip each) + >=1 trip + 0.65; Silver (10): 55/300/8 favs/0.72; Gold (20): 68/900/20/0.78; Platinum (25): 78/1800/40/0.84 for 1 month + 30 clean days; Diamond (50): same Platinum formula for 2 consecutive months + 60 clean days without captain recruitment."
+        },
+        {
+          "label": "4 Parts, 100% Permanent Closing & Separated Feature Points",
+          "desc": "Scores your Best 2 of 4 parts with a Days 1–7 shield and non-duplicate monthly closing that never resets your qualification balance on promotion or demotion, while Feature Points remain deferred and cleanly separated for future upgrades."
+        },
+        {
+          "label": "Sole 60/30/10 Matrix & Price Burning",
+          "desc": "60% verified negatives / 30% >=50% drop vs 3-mo median / 10% net favorite loss (30 freeze / 60 review / 70 single-step demotion with human confirmation), plus graduated Price Burning (1 repeated wk freeze / 2 repeated wks human review before any demotion)."
+        }
+      ]
+    },
+    "captainAdWalletHelp": {
+      "title": "Operational Ad Wallet",
+      "summary": "Free operational entitlement tied to your rank (5/10/20/25/50 ads) running fair continuous-ring waves with all 5 protected pillars preserved after Ad-Core removal.",
+      "items": [
+        {
+          "label": "Single-Dose Ring & Zero Duplicates",
+          "desc": "Ads rotate evenly across waves with every trip rider with no duplicates, preserving ad quotas, independent ad audiences, and structural links."
+        },
+        {
+          "label": "Zero Ad Trapping (48h Recycle) & Zero Penalty",
+          "desc": "Active slots with zero verified impressions recycle automatically after 48 hours with 0% penalty and zero ad-consumption logic."
+        },
+        {
+          "label": "Independent Ranks & Future Spread",
+          "desc": "All ranks including Diamond (50 ads nationwide) are earned strictly via field excellence without mandatory captain recruitment; colleague ad spread remains optional and separate from rank progression."
+        }
+      ]
+    },
+    "captainTemporalReportHelp": {
+      "title": "Unified Temporal Report (4 Parts & 6-Month Archive)",
+      "summary": "Merges the 4 monthly parts and preserves a 6-month archive immune to the 72h trip purge without re-scanning old raw logs.",
+      "items": [
+        {
+          "label": "Best 2 of 4 & Part 4 Trips-Only Normalization",
+          "desc": "Evaluates only your Best 2 parts while normalizing Part 4 trips across 28–31 days to a 7-day scale without splitting unique favorites, plus a Days 1–7 neutral shield."
+        },
+        {
+          "label": "Non-Duplicate Monthly Closing & 6-Month Archive",
+          "desc": "Each completed month closes once to prevent duplicate scoring and stores within a 6-month archive, while Invite Link withdrawals remain strictly anonymous."
+        },
+        {
+          "label": "Isolated Vehicle Track (0%)",
+          "desc": "Vehicle feedback is displayed for private improvement only at 0% rank impact, while ad credibility carries 20%."
+        }
+      ]
+    },
+    "riderLinkedCaptainHelp": {
+      "title": "Invite Link Captain",
+      "summary": "Shows your optional one-time sign-up link with 100% instant withdrawal freedom.",
+      "items": [
+        {
+          "label": "One-Time Rule",
+          "desc": "The Invite Link applies once on first registration and never gives the captain any control over who you ride with."
+        },
+        {
+          "label": "Atomic Unlink",
+          "desc": "Withdrawing automatically removes the captain from your favorites and clears your record from the captain's list immediately, while permanently locking the archived link from appearing as active or being re-bound anywhere."
+        },
+        {
+          "label": "Report Privacy & Green Heart Freedom",
+          "desc": "Your name and phone never appear on withdrawal (anonymous count only), and you remain 100% free to re-add the captain manually via the Green Heart."
+        }
+      ]
+    },
+    "captainReferredRidersHelp": {
+      "title": "Invite Link Riders List",
+      "summary": "Tracks engagement of new riders who joined via your link and distinguishes display status from Bronze qualification.",
+      "items": [
+        {
+          "label": "Active / Inactive (10-Day Window)",
+          "desc": "Indicates rider activity over the last 10 days for friendly awareness with zero pressure or intrusion."
+        },
+        {
+          "label": "Real-Trip Bronze Requirement",
+          "desc": "A rider counts toward the 5 verified riders Bronze gate only after completing at least 1 real trip (zero-trip accounts and dummy captain links never count)."
+        },
+        {
+          "label": "Withdrawal Privacy",
+          "desc": "Withdrawn riders disappear from this list immediately and increment only your anonymous withdrawal counter."
+        }
+      ]
+    },
+    "captainFavoriteRidersHelp": {
+      "title": "Favorite Riders (Captain Private List)",
+      "summary": "Your personal quick list of riders you enjoyed serving—independent of the Invite Link with zero authority over the rider.",
+      "items": [
+        {
+          "label": "Zero Dominance & Phone Privacy",
+          "desc": "Rider phone numbers are never exposed here (shown only during an active trip), and riders keep 100% choice."
+        },
+        {
+          "label": "Auto-Clean on Withdrawal or Block",
+          "desc": "If a rider withdraws from an Invite Link or a mutual block occurs, they are removed automatically for privacy."
+        },
+        {
+          "label": "Flexible Management Anytime",
+          "desc": "Removing a rider from your list affects only your own quick list and never impacts their account."
+        }
+      ]
     }
+  },
+  "captainTemporalReport": {
+    "title": "Unified Temporal Report (4 Monthly Parts)",
+    "subtitle": "Aggregate zero-PII indicators immune to 72h trip purge",
+    "monthSelectorLabel": "Select month",
+    "refreshLabel": "Refresh report",
+    "loading": "Loading temporal report...",
+    "loadError": "Unable to load the temporal report right now. Please try again.",
+    "emptyState": "No temporal metrics recorded for this month yet.",
+    "indicatorActivity": "Executed Field Activity",
+    "normalizedTrips": "7-day normalized: {count}",
+    "indicatorFavorites": "Net Favorites Movement",
+    "favoritesBreakdown": "Added +{added} / Removed -{removed}",
+    "inviteWithdrawalsSummary": "Invite Withdrawals (Anonymous): {count}",
+    "indicatorCredibility": "Ad & Captain Credibility",
+    "credibilityCounts": "Positive {pos} / Verified Neg {neg}",
+    "indicatorRankTrajectory": "Rank Trajectory (Best 2)",
+    "neutralMonthStart": "Neutral month start (days 1-7)",
+    "bestTwoScore": "Best 2 average: {score}",
+    "indicatorVehicleIsolated": "Isolated Vehicle Track",
+    "vehicleZeroImpactBadge": "Rank impact: 0%",
+    "fourPartsHeading": "Calendar Month Breakdown (4 Fixed Parts)",
+    "partLabel": "Part {part}",
+    "bestTwoTag": "Best 2",
+    "partDays": "Days {start}-{end}",
+    "partTrips": "Trips: {trips}",
+    "governanceFreezeBanner": "Weekly Report Status: Temporary promotion freeze while preserving your current rank and cumulative ledger.",
+    "governanceReviewBanner": "Weekly Report Status: Mandatory human eligibility review pending before any rank change, with cumulative ledger preserved.",
+    "governanceDemoteBanner": "Weekly Report Status: Confirmed 1-step demotion after human review with 100% of your cumulative ledger preserved."
+  },
+  "captainAdWallet": {
+    "title": "Operational Ad Wallet +",
+    "subtitle": "Continuous ring single-dose distribution by rank and geographic scope",
+    "refreshLabel": "Refresh ad wallet",
+    "operationalRewardBadge": "Operational reward — not a paid subscription",
+    "loading": "Loading operational ad wallet...",
+    "loadError": "Unable to load the operational ad wallet right now. Please try again.",
+    "emptyState": "No operational ad wallet data available yet.",
+    "capacityLabel": "Total Capacity",
+    "baseCapacityMeta": "Base rank capacity: {count}",
+    "activeSlotsLabel": "Filled Slots",
+    "emptySlotsMeta": "Empty slots open: {count}",
+    "networkExpansionLabel": "Invite Expansion",
+    "expansionPendingTag": "Expansion formula pending approval",
+    "qualifiedNetworkCount": "Qualified subscribers: {count}",
+    "waveCycleLabel": "Highest Active Wave",
+    "uniformRiderDeliveryTag": "Uniform display with every trip rider",
+    "geoScopeLabel": "Geographic Scope",
+    "noDuplicateRuleTag": "Zero duplicate ads per wallet",
+    "activeAllocationsHeading": "Active Wallet Campaigns",
+    "noActiveAllocations": "Your wallet is ready for the next geographic wave dose.",
+    "untitledCampaign": "Active Ad Campaign",
+    "doseWaveTag": "Wave #{wave}",
+    "zeroAdTrappingBadge": "Zero ad trapping — unviewed slots recycle automatically without penalty"
+  },
+  "rankGovernanceV215": {
+    "referenceVersionLabel": "Unified Rank Engine Reference (V2.15)",
+    "engineDisabled": "Unified Rank Engine coordinator is isolated and disabled by default pending official activation.",
+    "bronzeActivated": "Bronze rank activated after confirming 5 stable verified riders, real field activity, and clear ad credibility.",
+    "bronzePendingRiders": "Pending 5 stable verified riders with real trips to activate Bronze (unverified dummy links do not count).",
+    "bronzePendingActivity": "Pending at least 1 real executed or completed trip to activate Bronze.",
+    "monthStartNeutral": "Neutral month-start window (days 1-7) — upward accumulation only with downward signals blocked.",
+    "compensationCapSummary": "80% mutual compensation cap between favorites and field activity at a 1:8 equivalence",
+    "optionBSurplusSummary": "100% permanent cumulative growth preserved (Option B) with 2-month continuity gate",
+    "fieldActivityRule": "Field activity counts real agreed-execution or completed trips only (ad views count as 0 points)",
+    "vehicleZeroImpactRule": "Vehicle rating is strictly isolated with 0% impact on captain rank",
+    "priceBurningWeek1Freeze": "Price burning repeated in 1 week of the month: promotion frozen through month-end via the weekly report while preserving rank and ledger.",
+    "priceBurningWeek2Demote": "Price burning repeated across 2 weeks in the same month: mandatory human eligibility review via the weekly report, then 1-step demotion upon confirmation with cumulative ledger preserved.",
+    "adCredibilityRedGate": "Ad credibility red gate: Bayesian score below 0.60 with at least 5 verified ratings requires eligibility review.",
+    "downward603010Summary": "Sole downward matrix (60% verified negative ratings / 30% inactivity / 10% net favorites removal)",
+    "dualTrackNoMandatoryRecruitment": "Progression across all ranks (Silver, Gold, Platinum, and Diamond) is open via field excellence without mandatory captain recruitment",
+    "diamondDeferredNotice": "Diamond rank (50 ads nationwide) is permanently decoupled from captain recruitment and uses the exact Platinum formula sustained across 2 consecutive months + 60 clean days (vs 1 month + 30 clean days for Platinum).",
+    "peerVisibilityHidden": "Peer-to-peer invited captain names remain strictly hidden to protect privacy and prevent collusion.",
+    "stranglerModeLegacyV1": "Stable live engine mode (V1 only — switch disabled by default)",
+    "stranglerModeShadowCompare": "Shadow compare mode (serves V1 live while recording silent V2.15 diffs with zero user impact)",
+    "stranglerModeV215Active": "Unified reference active mode (V2.15-UNIFIED with automatic fail-safe fallback to V1)",
+    "stranglerFallbackToV1": "Automatic safe fallback to live V1 engine triggered to protect runtime stability.",
+    "stranglerShadowDiffNotice": "Silent V1 vs V2.15 shadow diff recorded with 0% vehicle rating isolation verified.",
+    "adMatchDisplayIndexLabel": "Display-Only Rider Ad Match Index (50% Captain / 50% Vehicle)",
+    "adMatchDisplayZeroRankImpactNote": "Informational rider indicator with 0% impact on captain rank; the 20% rank axis uses captain service credibility only.",
+    "adWalletRecycle48hRule": "Zero ad-trapping valve: active slots with zero verified trip impressions recycle back to the continuous ring after 48 hours with 0% captain penalty.",
+    "priceBurningBandDefinition": "Price-burning brakes: under 10% is normal, 10% to 14.9% is an amber server-logged warning, and 15% or more is a hard crimson block.",
+    "priceBurningRepeatedWeekRule": "A weekly part counts as a repeated price-burning week upon recording 2 or more server-verified offers in the 10%-14.9% band; an isolated single occurrence is a warning only.",
+    "priceBurningTaxiExemption": "Official meter taxis (TAXI) are exempt from price-burning brakes in both UI and server enforcement.",
+    "monthlyClosingIdempotentRule": "Each completed month closes once from its 4 parts to prevent duplicate qualification scoring while preserving 100% of cumulative balance across promotion and demotion.",
+    "historicalArchiveSixMonthsRule": "The monthly report archive retains the latest 6 closed months without re-scanning old raw trip logs, while cumulative qualification balance remains permanent.",
+    "partFourTripsOnlyNormalizationRule": "Across 28 to 31 day months, Part 4 normalizes trips only to a 7-day scale without fractionalizing unique favorites.",
+    "featurePointsDeferredFutureReadyRule": "Feature and reward points are currently deferred and strictly separated from qualification points with zero automatic financial entitlement, backed by a clean future-ready extension seam.",
+    "adNucleusFivePillarsPreservedRule": "Ad Nucleus is permanently eliminated while all five protected pillars remain intact: independent wallets, ad quotas, colleague ad spread, independent ad audiences, and structural relationships.",
+    "zeroStallRingWaveRule": "In continuous-ring single-dose wave distribution, waves never stall early when eligible wallets already hold prior slots; the cycle ends only when inventory is exhausted or no eligible wallet matches.",
+    "oneVerifiedImpressionPerTripRule": "Verified wallet ad impressions are counted strictly once per (trip, campaign) via a server-side uniqueness ledger preventing duplicate inflation, with HTTPS-only ad media and >= 1 real-trip subscriber qualification."
   }
 }

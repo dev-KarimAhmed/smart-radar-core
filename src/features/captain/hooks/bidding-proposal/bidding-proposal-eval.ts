@@ -1,5 +1,6 @@
 import { RadarAntiCheatKernel } from '@/core/RadarAntiCheatKernel';
 import {
+  CLIENT_OFFER_RULES_ENABLED,
   MARKET_FLOOR_FACTOR,
   rankIncreaseFactorForTier,
   warnFactorForTier,
@@ -59,7 +60,7 @@ export function evaluateProposalBands(params: {
 
   const marketFare = quote?.marketFare ?? Number(requestOfferPrice || 0);
   const baseFare = quote?.suggestedFare ?? marketFare;
-  const tier = quote?.tier ?? 'SILVER';
+  const tier = quote?.tier ?? 'BRONZE';
   const rankIncreaseFactor = rankIncreaseFactorForTier(tier);
   const premiumFactor = warnFactorForTier(tier);
 
@@ -95,11 +96,15 @@ export function evaluateProposalBands(params: {
 
   const isMeterOffMarket = marketFare > 0 && baseFare > marketFare * 2;
 
-  const marketBrake = marketFare > 0
+  // Client offer rules only: a metered taxi fare is never judged against the market.
+  const isTaxiMode = pricingMode === 'TAXI';
+  const isMarketExempt = CLIENT_OFFER_RULES_ENABLED && isTaxiMode;
+  const marketBrake = marketFare > 0 && !isMarketExempt
     ? RadarAntiCheatKernel.enforceMarketBrakes(finalOfferPrice, marketFare)
     : { status: 'NORMAL' as const };
-  const isDumpingAmber = marketBrake.status === 'AMBER_WARNING';
-  const isDumpingBlocked = (pricingMode !== 'APP' || normalizedAppPrice > 0)
+  const isDumpingAmber = !isMarketExempt && marketBrake.status === 'AMBER_WARNING';
+  const isDumpingBlocked = !isMarketExempt
+    && (pricingMode !== 'APP' || normalizedAppPrice > 0)
     && (marketBrake.status === 'CRIMSON_BLOCK' || finalOfferPrice < floorPrice);
   const marketDifference = roundMoney(Math.max(0, marketFare - finalOfferPrice));
   const marketDifferencePercent = marketFare > 0

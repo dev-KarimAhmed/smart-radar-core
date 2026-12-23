@@ -122,7 +122,8 @@ export async function handleUsersGet(req: Request, admin: any) {
           supabaseAdmin
             .from('captain_rider_referrals')
             .select('id, rider_id, captain_id, last_interacted_at, last_inactivity_notified_at, created_at, profiles:captain_id(full_name, phone, serial_id)')
-            .in('rider_id', profileIds),
+            .in('rider_id', profileIds)
+            .is('unlinked_at', null),
         ]);
 
         for (const row of completedRes.data || []) {

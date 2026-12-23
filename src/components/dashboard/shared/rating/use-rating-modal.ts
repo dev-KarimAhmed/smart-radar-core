@@ -1,16 +1,16 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { useToast } from '@/hooks/use-toast';
 import { setFavoriteCaptain, fetchFavoriteCaptainIds } from '@/features/account/services/favorite-captains';
 import {
   AdComplianceVerdict,
+  CriterionVerdict,
   RatingModalProps,
   VehicleCriterionKey,
   VehicleRatings,
   CaptainRatings,
   initialVehicleRatings,
   initialCaptainRatings,
-  buildDetailedStarsPayload,
 } from './rating-types';
 
 export function useRatingModal({
@@ -30,7 +30,6 @@ export function useRatingModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isBlocking, setIsBlocking] = useState(false);
   const [confirmBlock, setConfirmBlock] = useState(false);
-  const [comment, setComment] = useState('');
   const [saveFavorite, setSaveFavorite] = useState(false);
   const [isAlreadyFavorite, setIsAlreadyFavorite] = useState(false);
   const [vehicle, setVehicle] = useState<VehicleRatings>(initialVehicleRatings);
@@ -40,7 +39,6 @@ export function useRatingModal({
     if (!isOpen) return;
     let isMounted = true;
     setConfirmBlock(false);
-    setComment('');
     setVehicle(initialVehicleRatings);
     setCaptain(initialCaptainRatings);
 
@@ -49,10 +47,10 @@ export function useRatingModal({
       if (!resolvedCaptainId && tripId) {
         const { data: tripData } = await supabase
           .from('ride_requests')
-          .select('captain_id')
+          .select('accepted_captain_id')
           .eq('id', tripId)
           .maybeSingle();
-        resolvedCaptainId = tripData?.captain_id || '';
+        resolvedCaptainId = tripData?.accepted_captain_id || '';
       }
 
       if (!resolvedCaptainId) {
@@ -63,15 +61,9 @@ export function useRatingModal({
         return;
       }
 
-      let synchronousIsFav = false;
-      if (typeof window !== 'undefined') {
-        try {
-          synchronousIsFav = Boolean(window.localStorage.getItem(`radar_preferred_captain_${resolvedCaptainId}`));
-        } catch {}
-      }
       if (!isMounted) return;
-      setIsAlreadyFavorite(synchronousIsFav);
-      setSaveFavorite(synchronousIsFav);
+      setIsAlreadyFavorite(false);
+      setSaveFavorite(false);
 
       void fetchFavoriteCaptainIds().then((favIds) => {
         if (!isMounted) return;
@@ -90,55 +82,70 @@ export function useRatingModal({
     };
   }, [isOpen, tripId, captainId, supabase]);
 
-  const handleSetAdCompliance = (verdict: AdComplianceVerdict) => {
+  const handleSetAdCompliance = useCallback((verdict: AdComplianceVerdict) => {
     setCaptain((prev) => ({ ...prev, adCompliance: verdict }));
-  };
+  }, []);
 
-  const handleSetCommunication = (stars: number) => {
-    setCaptain((prev) => ({ ...prev, communication: stars }));
-  };
+  const handleSetVehicleRating = useCallback((key: VehicleCriterionKey, verdict: Exclude<CriterionVerdict, null>) => {
+    setVehicle((prev) => ({ ...prev, [key]: prev[key] === verdict ? null : verdict }));
+  }, []);
 
-  const handleSetVehicleRating = (key: VehicleCriterionKey, stars: number) => {
-    setVehicle((prev) => ({ ...prev, [key]: stars }));
-  };
+  const handleToggleFavorite = useCallback(() => {
+    if (isAlreadyFavorite) return;
+    setSaveFavorite((prev) => !prev);
+  }, [isAlreadyFavorite]);
 
-  const handleSubmit = async () => {
+  const handleSubmit = useCallback(async () => {
     setIsSubmitting(true);
     try {
-      const detailedStarsPayload = buildDetailedStarsPayload({
-        captain,
-        vehicle,
-        isFavorite: saveFavorite,
-      });
-
-      let resolvedReviewerId = reviewerId;
-      if (!resolvedReviewerId) {
-        const { data: authData } = await supabase.auth.getUser();
-        resolvedReviewerId = authData?.user?.id || '';
-      }
-
       let resolvedCaptainId = captainId;
       if (!resolvedCaptainId && tripId) {
         const { data: tripData } = await supabase
           .from('ride_requests')
-          .select('captain_id')
+          .select('accepted_captain_id')
           .eq('id', tripId)
           .maybeSingle();
-        resolvedCaptainId = tripData?.captain_id || '';
+        resolvedCaptainId = tripData?.accepted_captain_id || '';
       }
 
-      const { error } = await supabase.from('reviews').insert({
-        trip_id: tripId,
-        reviewer_id: resolvedReviewerId,
-        reviewee_id: resolvedCaptainId,
-        detailed_stars: detailedStarsPayload,
-        comment: comment.trim() || null,
-        gave_heart: saveFavorite,
+      const { data: sessionData } = await supabase.auth.getSession();
+      const accessToken = sessionData?.session?.access_token;
+
+      const response = await fetch('/api/rating/ad-credibility', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        },
+        body: JSON.stringify({
+          tripId,
+          captainId: resolvedCaptainId,
+          adCompliance: captain.adCompliance,
+          vehicle,
+          saveFavorite,
+        }),
       });
 
-      if (error) throw error;
+      if (!response.ok) {
+        const payload = await response.json().catch(() => null);
+        const errCode = typeof payload?.error === 'string' ? payload.error : '';
+        const mappedError =
+          errCode === 'duplicate_rating_submission'
+            ? tAuto('ratingModal_errorDuplicate')
+            : errCode === 'rating_window_expired'
+              ? tAuto('ratingModal_errorWindowExpired')
+              : errCode === 'trip_not_eligible_for_rating' || errCode === 'trip_not_completed'
+                ? tAuto('ratingModal_errorTripNotEligible')
+                : errCode === 'empty_rating_submission'
+                  ? tAuto('ratingModal_errorEmptySubmission')
+                  : errCode === 'self_rating_forbidden'
+                    ? tAuto('ratingModal_errorSelfRating')
+                    : tAuto('ratingModal_submitErrorDescription');
+        throw new Error(mappedError);
+      }
 
-      if (saveFavorite && resolvedCaptainId) {
+      const okPayload = await response.json().catch(() => null);
+      if (saveFavorite && resolvedCaptainId && okPayload?.favoriteSynced !== true) {
         try {
           await setFavoriteCaptain(String(resolvedCaptainId), true, {
             name: captainName,
@@ -149,24 +156,6 @@ export function useRatingModal({
         } catch (favoriteError) {
           if (process.env.NODE_ENV !== 'production') console.warn('[Rating] favourite write failed:', favoriteError);
         }
-      }
-
-      if (saveFavorite && resolvedCaptainId) {
-        try {
-          window.localStorage.setItem(
-            `radar_preferred_captain_${resolvedCaptainId}`,
-            JSON.stringify({
-              captainId: resolvedCaptainId,
-              driverId: resolvedCaptainId,
-              captainName: captainName?.trim() || tAuto('ratingModal_defaultCaptainName'),
-              fullName: captainName?.trim() || tAuto('ratingModal_defaultCaptainName'),
-              captainPhone: captainPhone || '',
-              phoneNumber: captainPhone || '',
-              vehicleSpecs: vehicleInfo || tAuto('ratingModal_notAvailable'),
-              savedTimestamp: Date.now(),
-            }),
-          );
-        } catch {}
       }
 
       toast({
@@ -185,9 +174,9 @@ export function useRatingModal({
     } finally {
       setIsSubmitting(false);
     }
-  };
+  }, [captain.adCompliance, captainId, captainName, captainPhone, captainRank, onSuccess, saveFavorite, supabase, tAuto, toast, tripId, vehicle, vehicleInfo]);
 
-  const handleBlockDriver = async () => {
+  const handleBlockDriver = useCallback(async () => {
     setIsBlocking(true);
     try {
       const { error: rpcError } = await supabase.rpc('block_user', {
@@ -223,23 +212,21 @@ export function useRatingModal({
       setIsBlocking(false);
       setConfirmBlock(false);
     }
-  };
+  }, [captainId, onSuccess, reviewerId, supabase, tAuto, toast]);
 
   return {
     isSubmitting,
     isBlocking,
     confirmBlock,
     setConfirmBlock,
-    comment,
-    setComment,
     saveFavorite,
     setSaveFavorite,
     isAlreadyFavorite,
     vehicle,
     captain,
     handleSetAdCompliance,
-    handleSetCommunication,
     handleSetVehicleRating,
+    handleToggleFavorite,
     handleSubmit,
     handleBlockDriver,
   };

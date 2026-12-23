@@ -6,6 +6,7 @@ import { navigateAuth } from '@/lib/auth-routing';
 import type { AffiliationType } from '@/core/types';
 import { recordLegalDeclaration } from '@/features/account/services/legal-log-service';
 import { claimPendingReferralOnRegistration, getPendingCaptainReferral } from '@/features/referral/contract';
+import { buildSafeFallbackSerial } from '@/shared/lib/atomic-serial';
 import type { CaptainPersonalValues } from './captain-personal-step';
 import type { CaptainVehicleValues } from './captain-vehicle-step';
 import {
@@ -152,7 +153,7 @@ export function useCaptainOnboarding(isArabic: boolean) {
         if (captainId) {
           void recordLegalDeclaration({
             userId: captainId,
-            userSerialId: (result.user as any)?.serial_id || `D-${captainId.slice(0, 6).toUpperCase()}`,
+            userSerialId: (result.user as any)?.serial_id || buildSafeFallbackSerial('CAPTAIN', captainId),
             actionType: 'NEW_ACCOUNT',
             actionLabel: isArabic ? 'تسجيل كابتن جديد' : 'New Captain Registration',
             isArabic,
