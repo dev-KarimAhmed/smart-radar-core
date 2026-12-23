@@ -3,7 +3,6 @@
 import { useLinksResource } from '../hooks/use-links-resource';
 import { linksErrorMessage } from '../services/links-errors';
 import {
-  decideCampaignScope,
   getMyLinksCampaigns,
   setCampaignParticipation,
   submitLinksCampaign,
@@ -37,16 +36,6 @@ export function LinksCampaignsPanel({ isArabic }: { isArabic: boolean }) {
         {t('المتبقي للنشر: ', 'Publishing left: ')}{left(data.publish_left)} · {t('المتبقي للمشاركة: ', 'Participation left: ')}{left(data.participation_left)}
       </p>
 
-      {(data.scope_requests ?? []).map((request) => (
-        <div key={request.campaign_id} className={styles.card}>
-          <p className={styles.hint}>{request.publisher} {t('طالب ينشر على نواتك: ', 'asks to use your nucleus: ')}{request.title}</p>
-          <div className={styles.row}>
-            <button type="button" disabled={busy} className={styles.primaryBtn} onClick={() => void run(() => decideCampaignScope(request.campaign_id, true))}>{t('موافقة', 'Agree')}</button>
-            <button type="button" disabled={busy} className={styles.ghostBtn} onClick={() => void run(() => decideCampaignScope(request.campaign_id, false))}>{t('رفض', 'Decline')}</button>
-          </div>
-        </div>
-      ))}
-
       {!(data.publish_left != null && data.publish_left > 0) && (
         <p className={styles.hint}>
           {data.publish_left === 0
@@ -56,7 +45,7 @@ export function LinksCampaignsPanel({ isArabic }: { isArabic: boolean }) {
       )}
 
       {data.publish_left != null && data.publish_left > 0 && (
-        <LinksCampaignForm isArabic={isArabic} busy={busy} nuclei={data.nuclei ?? []} onSubmit={(draft) => run(() => submitLinksCampaign(draft))} />
+        <LinksCampaignForm isArabic={isArabic} busy={busy} onSubmit={(draft) => run(() => submitLinksCampaign(draft))} />
       )}
 
       <p className={styles.title}>{t('إعلانات زملائك المتاحة للمشاركة', 'Colleague ads you can carry')}</p>

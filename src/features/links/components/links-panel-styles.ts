@@ -1,4 +1,4 @@
-// أنماط مشتركة للوحتي النواة والإعلانات داخل نافذة «شبكتي».
+// أنماط مشتركة للوحتي المجموعة والإعلانات داخل نافذة «شبكتي».
 export const linksPanelStyles = {
   stack: 'space-y-3',
   card: 'rounded-xl border border-white/10 bg-[#0B0F19] p-3 space-y-2',

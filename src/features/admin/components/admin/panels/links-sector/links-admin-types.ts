@@ -1,9 +1,5 @@
 export interface LinksAdminPolicy {
   tier: string;
-  can_found_nucleus: boolean;
-  can_join_nucleus: boolean | null;
-  nucleus_min_members: number | null;
-  nucleus_max_members: number | null;
   publish_quota: number | null;
   participation_quota: number | null;
   promote_score?: number | null;
@@ -44,7 +40,8 @@ export interface LinksAdminState {
     viewed: number;
     clicked: number | null;
   }[];
-  nuclei: { id: string; name: string; status: string; founder: string; serial_id: string | null; members: number }[];
+  /** Groups with at least two captains, largest first. */
+  groups: { id: string; anchor: string; serial_id: string | null; members: number }[];
   audit: { event_type: string; created_at: string; payload: unknown }[];
   rank: {
     reviews: {

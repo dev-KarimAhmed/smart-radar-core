@@ -6,7 +6,6 @@ const ERRORS: Record<string, string> = {
   screening_unreadable: 'رد الفحص ما اتفهمش. راجع الإعلان بنفسك.',
   capacity_required: 'حدد عدد مرات الظهور قبل الموافقة.',
   campaign_not_found: 'الإعلان مش موجود.',
-  nucleus_not_found: 'النواة مش موجودة.',
   shield_active: 'درع الأمان لسه شغال، ما ينفعش خفض الرتبة دلوقتي.',
   already_decided: 'التوصية دي اتقرر فيها قبل كده.',
   request_not_found: 'الطلب مش موجود.',
@@ -21,6 +20,7 @@ const ERRORS: Record<string, string> = {
   value_out_of_range: 'في رقم مش مقبول. راجع القيم (مثلًا صفر في خانة لازم تكون 1 أو أكتر، أو أقل أكبر من أقصى).',
 };
 
+// NUCLEUS_* and CAMPAIGN_SCOPE_DECIDED stay for events recorded before the groups replaced the nucleus.
 const EVENTS: Record<string, string> = {
   CAMPAIGN_SUBMITTED: 'إعلان جديد للمراجعة',
   CAMPAIGN_REVIEWED: 'قرار على إعلان',

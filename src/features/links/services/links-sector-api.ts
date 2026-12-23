@@ -1,24 +1,5 @@
-// Nuclei, campaigns and the rider's sector ads. Every rule is enforced by the server functions.
+// Campaigns and the rider's sector ads. Every rule is enforced by the server functions.
 import { callLinksRpc, type LinksRpcResult } from './links-api';
-
-export interface LinksNucleusMember {
-  membership_id: string;
-  status: 'REQUESTED' | 'ACTIVE';
-  name: string;
-  serial_id: string | null;
-}
-
-export interface LinksMyNuclei extends LinksRpcResult {
-  founded?: { id: string; name: string; status: LinksNucleusStatus; members: LinksNucleusMember[] } | null;
-  memberships?: { nucleus_id: string; name: string; status: 'REQUESTED' | 'ACTIVE' }[];
-}
-
-export type LinksNucleusStatus = 'PENDING' | 'ACTIVE' | 'FROZEN';
-
-export interface LinksJoinableNuclei extends LinksRpcResult {
-  can_found?: boolean;
-  nuclei?: { id: string; name: string; founder: string }[];
-}
 
 export type LinksCampaignStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'PAUSED';
 
@@ -46,8 +27,6 @@ export interface LinksMyCampaigns extends LinksRpcResult {
     joined: boolean;
     views_through_me: number;
   }[];
-  scope_requests?: { campaign_id: string; title: string; publisher: string }[];
-  nuclei?: { id: string; name: string; mine: boolean }[];
 }
 
 export interface LinksSectorAd {
@@ -65,16 +44,7 @@ export interface LinksCampaignDraft {
   linkUrl: string;
   startsAt: string;
   endsAt: string;
-  nucleusIds: string[];
 }
-
-export const getMyLinksNuclei = () => callLinksRpc<LinksMyNuclei>('links_get_my_nuclei');
-export const listJoinableNuclei = () => callLinksRpc<LinksJoinableNuclei>('links_list_joinable_nuclei');
-export const foundNucleus = (name: string) => callLinksRpc('links_found_nucleus', { p_name: name });
-export const requestJoinNucleus = (id: string) => callLinksRpc('links_request_join_nucleus', { p_nucleus_id: id });
-export const decideNucleusRequest = (id: string, approve: boolean) =>
-  callLinksRpc('links_decide_nucleus_request', { p_membership_id: id, p_approve: approve });
-export const leaveNucleus = (id: string) => callLinksRpc('links_leave_nucleus', { p_nucleus_id: id });
 
 export const getMyLinksCampaigns = () => callLinksRpc<LinksMyCampaigns>('links_get_my_campaigns');
 export const submitLinksCampaign = (draft: LinksCampaignDraft) =>
@@ -85,10 +55,7 @@ export const submitLinksCampaign = (draft: LinksCampaignDraft) =>
     p_link_url: draft.linkUrl,
     p_starts_at: draft.startsAt,
     p_ends_at: draft.endsAt,
-    p_nucleus_ids: draft.nucleusIds,
   });
-export const decideCampaignScope = (campaignId: string, approve: boolean) =>
-  callLinksRpc('links_decide_campaign_scope', { p_campaign_id: campaignId, p_approve: approve });
 export const setCampaignParticipation = (campaignId: string, join: boolean) =>
   callLinksRpc('links_set_participation', { p_campaign_id: campaignId, p_join: join });
 

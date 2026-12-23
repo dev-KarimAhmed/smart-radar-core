@@ -63,17 +63,16 @@ export function LinksCampaignReview({ campaign, screening, busy, send }: Campaig
   );
 }
 
-export function LinksNucleiList({ nuclei, busy, send }: { nuclei: LinksAdminState['nuclei']; busy: boolean; send: LinksAdminSend }) {
+export function LinksGroupsList({ groups }: { groups: LinksAdminState['groups'] }) {
   return (
     <div className={styles.card}>
-      <p className={styles.title}>الأنوية</p>
-      {nuclei.length === 0 && <p className={styles.hint}>لسه مفيش أنوية.</p>}
-      {nuclei.map((nucleus) => (
-        <div key={nucleus.id} className={styles.row}>
-          <span className={styles.name}>{nucleus.name} · {nucleus.founder} · أعضاء {nucleus.members}</span>
-          <button type="button" disabled={busy} className={styles.ghostBtn} onClick={() => void send({ action: 'nucleus', nucleusId: nucleus.id, frozen: nucleus.status !== 'FROZEN' })}>
-            {nucleus.status === 'FROZEN' ? 'إلغاء الإيقاف' : 'إيقاف النواة'}
-          </button>
+      <p className={styles.title}>مجموعات الكباتن</p>
+      <p className={styles.hint}>للعلم بس: الكباتن هم اللي بيوافقوا على الدخول، ومفيش حد أقصى للأعضاء.</p>
+      {groups.length === 0 && <p className={styles.hint}>لسه مفيش مجموعات فيها أكتر من كابتن.</p>}
+      {groups.map((group) => (
+        <div key={group.id} className={styles.row}>
+          <span className={styles.name}>مجموعة {group.anchor} {group.serial_id || ''}</span>
+          <span className={styles.badge}>كباتن {group.members}</span>
         </div>
       ))}
     </div>

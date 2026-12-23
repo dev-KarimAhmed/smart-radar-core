@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import type { LinksInviteKind } from '../services/links-invite-storage';
 import type { LinksNetworkState } from '../hooks/use-links-network';
 import { LinksCampaignsPanel } from './links-campaigns-panel';
-import { LinksNucleusPanel } from './links-nucleus-panel';
+import { LinksGroupPanel } from './links-group-panel';
 
 const styles = {
   dialogContent: 'bg-[#090e1a] border border-teal-500/25 text-white w-[calc(100vw-1.5rem)] max-w-lg grid-cols-[minmax(0,1fr)] max-h-[85dvh] overflow-y-auto rounded-2xl p-4 sm:p-6',
@@ -51,7 +51,7 @@ interface LinksNetworkDialogProps {
 
 const KINDS: LinksInviteKind[] = ['RIDER', 'CAPTAIN'];
 
-type Tab = 'links' | 'nucleus' | 'ads';
+type Tab = 'links' | 'group' | 'ads';
 
 export function LinksNetworkDialog({ open, onOpenChange, isArabic, state }: LinksNetworkDialogProps) {
   const [copiedKind, setCopiedKind] = useState<LinksInviteKind | null>(null);
@@ -59,7 +59,7 @@ export function LinksNetworkDialog({ open, onOpenChange, isArabic, state }: Link
   const { loading, network, links, error, renewLink } = state;
   const tabs: { id: Tab; label: string }[] = [
     { id: 'links', label: isArabic ? 'الروابط' : 'Links' },
-    { id: 'nucleus', label: isArabic ? 'النواة' : 'Nucleus' },
+    { id: 'group', label: isArabic ? 'مجموعتي' : 'My group' },
     { id: 'ads', label: isArabic ? 'الإعلانات' : 'Ads' },
   ];
 
@@ -76,12 +76,12 @@ export function LinksNetworkDialog({ open, onOpenChange, isArabic, state }: Link
   const kindHint = (kind: LinksInviteKind) =>
     kind === 'RIDER'
       ? (isArabic ? 'الراكب بيتسجل من الرابط ده. هيبقى من جمهورك لما يضيفك للمفضلة بنفسه.' : 'Riders sign up with this link. They join your audience only when they favorite you.')
-      : (isArabic ? 'الكابتن اللي يتسجل من الرابط ده يدخل حلقتك. ما بتاخدش أي صلاحية على حسابه.' : 'Captains who sign up with this link join your group. You get no control over their account.');
+      : (isArabic ? 'الكابتن اللي يتسجل من الرابط ده توصله دعوة لمجموعتك، ويدخلها لو وافق. ما بتاخدش أي صلاحية على حسابه.' : 'Captains who sign up with this link are invited to your group and join if they agree. You get no control over their account.');
 
   const stats = [
     { value: network?.audience_size ?? 0, label: isArabic ? 'جمهورك (فضّلوك)' : 'Audience (favorited you)' },
     { value: network?.invited_riders ?? 0, label: isArabic ? 'ركاب دعيتهم' : 'Riders invited' },
-    { value: network?.invited_captains ?? 0, label: isArabic ? 'كباتن في حلقتك' : 'Captains in your group' },
+    { value: network?.invited_captains ?? 0, label: isArabic ? 'كباتن دعيتهم' : 'Captains invited' },
   ];
   const members = network?.group_members ?? [];
 
@@ -103,8 +103,8 @@ export function LinksNetworkDialog({ open, onOpenChange, isArabic, state }: Link
           ))}
         </div>
 
-        {tab === 'nucleus' ? (
-          <LinksNucleusPanel isArabic={isArabic} />
+        {tab === 'group' ? (
+          <LinksGroupPanel isArabic={isArabic} />
         ) : tab === 'ads' ? (
           <LinksCampaignsPanel isArabic={isArabic} />
         ) : loading ? (
@@ -142,7 +142,7 @@ export function LinksNetworkDialog({ open, onOpenChange, isArabic, state }: Link
             ))}
 
             <div>
-              <p className={styles.sectionTitle}>{isArabic ? 'كباتن حلقتك' : 'Captains in your group'}</p>
+              <p className={styles.sectionTitle}>{isArabic ? 'كباتن سجلوا من رابطك' : 'Captains who joined through your link'}</p>
               <div className={styles.memberList}>
                 {members.length === 0 ? (
                   <p className={styles.emptyText}>{isArabic ? 'لسه مفيش كباتن دخلوا من رابطك.' : 'No captains joined through your link yet.'}</p>

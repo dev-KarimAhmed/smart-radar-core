@@ -18,6 +18,7 @@ import {
 import { LegalDeclarationCard } from './legal/legal-declaration-card';
 import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 import { buildSafeFallbackSerial } from '@/shared/lib/atomic-serial';
+import { isLinksSectorEnabled } from '@/features/links/contract';
 import { fetchCaptainLegalConsentRecords } from '@/features/referral/contract';
 import {
   isCaptainPeerLinkingUiEnabled,
@@ -91,10 +92,11 @@ export function HistoryLegalDeclarations({ isArabic = true }: HistoryLegalDeclar
       const localItems = buildLocalItems();
       setDeclarations(localItems);
 
-      // Strictly FLAG OFF by default: 0 extra Supabase reads & 0 UI change until Stage B activation
-      if (!isCaptain || !isCaptainPeerLinkingUiEnabled()) return;
+      // Group agreements exist only where the groups are open: the links sector switch or the build flag.
+      if (!isCaptain) return;
 
-      void fetchCaptainLegalConsentRecords()
+      void Promise.resolve(isCaptainPeerLinkingUiEnabled() || isLinksSectorEnabled())
+        .then((open) => (open ? fetchCaptainLegalConsentRecords() : []))
         .then((cloudRows) => {
           if (cancelled || cloudRows.length === 0) return;
           const mapped = mapCaptainConsentRecordsToLegalDeclarations(cloudRows, isArabic);

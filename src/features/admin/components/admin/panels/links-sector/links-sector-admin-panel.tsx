@@ -1,6 +1,6 @@
 'use client';
 
-import { LinksCampaignReview, LinksNucleiList } from './links-admin-reviews';
+import { LinksCampaignReview, LinksGroupsList } from './links-admin-reviews';
 import { LinksConfigCard, LinksPolicyRow } from './links-admin-settings';
 import { linksAdminError, linksAdminEvent } from './links-admin-labels';
 import { linksAdminStyles } from './links-admin-styles';
@@ -23,7 +23,7 @@ export function LinksSectorAdminPanel() {
       <LinksConfigCard key={JSON.stringify(state.config)} config={state.config} busy={busy} send={send} />
 
       <div className={styles.card}>
-        <p className={styles.title}>الرتب: النواة والحصتين</p>
+        <p className={styles.title}>الرتب: حصة النشر وحصة المشاركة</p>
         {state.policies.map((policy) => (
           <LinksPolicyRow key={JSON.stringify(policy)} policy={policy} busy={busy} send={send} />
         ))}
@@ -45,7 +45,7 @@ export function LinksSectorAdminPanel() {
 
       {state.rank && <LinksRankCard state={state} busy={busy} send={send} />}
 
-      <LinksNucleiList nuclei={state.nuclei} busy={busy} send={send} />
+      <LinksGroupsList groups={state.groups ?? []} />
 
       <div className={styles.card}>
         <p className={styles.title}>سجل القرارات</p>

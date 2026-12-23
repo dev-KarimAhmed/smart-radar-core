@@ -11,8 +11,10 @@ assert.equal(call({ action: 'config', dailyCap: -1 }), null, 'negative numbers a
 assert.equal(call({ action: 'config', dailyCap: 'ten' }), null);
 assert.equal(call({ action: 'policy', tier: 'IRON' }), null);
 assert.equal(call({ action: 'campaign', status: 'APPROVED', campaignId: 'x' }), null);
-assert.equal(call({ action: 'nucleus', nucleusId: actor }), null, 'frozen must be explicit');
-assert.equal(call({ action: 'nucleus', nucleusId: actor, frozen: true })?.fn, 'links_admin_set_nucleus_frozen');
+assert.deepEqual(call({ action: 'policy', tier: 'GOLD', publishQuota: '3', participationQuota: '' }), {
+  fn: 'links_admin_set_rank_quotas', args: { p_actor: actor, p_tier: 'GOLD', p_publish_quota: 3, p_participation_quota: null },
+});
+assert.equal(call({ action: 'nucleus', nucleusId: actor, frozen: true }), null, 'the nucleus is gone');
 assert.equal(call({ action: 'drop' }), null);
 assert.equal(call(null), null);
 console.log('links-admin-actions tests passed');
