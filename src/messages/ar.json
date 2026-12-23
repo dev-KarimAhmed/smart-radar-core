@@ -4948,6 +4948,7 @@
     "invalidRateDesc": "قيمة الساعة لازم تكون رقم من 0 إلى 100000."
   },
   "adminGroupLinkRewards": {
+    "freeMinutesNote": "دقايق من الشهر المجاني من غير مكافأة: {minutes}",
     "title": "احسب المستحق لهذا الكابتن",
     "defaultRateHint": "بالقيمة الافتراضية لمنطقة الكابتن",
     "customRateHint": "قيمة مخصصة (الافتراضي {rate})",

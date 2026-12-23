@@ -77,7 +77,7 @@ async function fetchZoneTables(db: Db): Promise<ZoneHourRateTables> {
 
 /** Sums radar_minute_consumption minutes per captain inside each captain's [joined_at, disabled_at) window. */
 export async function sumConsumedMinutes(
-  db: Db, windows: Map<string, { from: number; until: number }>, monthTotals?: Map<string, number>,
+  db: Db, windows: Map<string, { from: number; until: number }>, monthTotals?: Map<string, number>, freeTotals?: Map<string, number>,
 ): Promise<Map<string, number>> {
   const totals = new Map<string, number>();
   // Same UTC month as the group counters.
@@ -86,9 +86,9 @@ export async function sumConsumedMinutes(
   const ids = Array.from(windows.keys());
   for (let i = 0; i < ids.length; i += ID_CHUNK) {
     const chunk = ids.slice(i, i + ID_CHUNK);
-    const rows = await fetchPaged<{ profile_id: string; created_at: string; metadata: { minutesConsumed?: unknown } | null }>(
+    const rows = await fetchPaged<{ profile_id: string; created_at: string; metadata: { minutesConsumed?: unknown; freeMonth?: unknown } | null }>(
       (from, to) => db.from('wallet_transactions').select('profile_id, created_at, metadata')
-        .eq('transaction_type', 'radar_minute_consumption').in('profile_id', chunk)
+        .in('transaction_type', ['radar_minute_consumption', 'radar_minute_free']).in('profile_id', chunk)
         .order('id', { ascending: true }).range(from, to),
     );
     for (const row of rows) {
@@ -98,6 +98,7 @@ export async function sumConsumedMinutes(
       const minutes = Number(row.metadata?.minutesConsumed);
       if (!Number.isFinite(minutes) || minutes <= 0) continue;
       totals.set(row.profile_id, (totals.get(row.profile_id) || 0) + minutes);
+      if (row.metadata?.freeMonth === true) freeTotals?.set(row.profile_id, (freeTotals.get(row.profile_id) || 0) + minutes);
       if (at >= monthStart) monthTotals?.set(row.profile_id, (monthTotals.get(row.profile_id) || 0) + minutes);
     }
   }
@@ -131,7 +132,8 @@ export async function handleGetGroupLinkRewards(req: Request, db: Db = supabaseA
       captainGroup.set(m.user_id, m.group_id);
     }
     const monthByCaptain = new Map<string, number>();
-    const minutesByCaptain = await sumConsumedMinutes(db, windows, monthByCaptain);
+    const freeByCaptain = new Map<string, number>();
+    const minutesByCaptain = await sumConsumedMinutes(db, windows, monthByCaptain, freeByCaptain);
 
     const captainDefaults: Record<string, GroupLinkCaptainDefault> = {};
     const profileById = new Map(captains.map((p) => [p.id, p]));
@@ -148,7 +150,7 @@ export async function handleGetGroupLinkRewards(req: Request, db: Db = supabaseA
       const zoneDefault = resolveZoneHourRate(profileById.get(link.leader_captain_id), zones);
       const custom = link.reward_hour_rate == null ? null : Number(link.reward_hour_rate);
       groups[link.id] = {
-        groupId: link.id, consumedMinutes: 0, monthMinutes: 0, contributingCaptains: 0,
+        groupId: link.id, consumedMinutes: 0, monthMinutes: 0, freeMinutes: 0, contributingCaptains: 0,
         defaultHourRate: zoneDefault.hourRate, customHourRate: Number.isFinite(custom) ? custom : null,
         currencyAr: zoneDefault.currencyAr, currencyEn: zoneDefault.currencyEn,
       };
@@ -158,6 +160,7 @@ export async function handleGetGroupLinkRewards(req: Request, db: Db = supabaseA
       if (!row) continue;
       row.consumedMinutes += minutes;
       row.monthMinutes = (row.monthMinutes ?? 0) + (monthByCaptain.get(captainId) || 0);
+      row.freeMinutes = (row.freeMinutes ?? 0) + (freeByCaptain.get(captainId) || 0);
       row.contributingCaptains += 1;
     }
 
