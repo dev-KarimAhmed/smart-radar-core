@@ -18,6 +18,7 @@ const ERRORS: Record<string, string> = {
   general_admin_only: 'الإجراء ده للمشرف العام بس.',
   failed_to_load: 'حصل خطأ في القراءة.',
   action_failed: 'حصل خطأ في التنفيذ.',
+  value_out_of_range: 'في رقم مش مقبول. راجع القيم (مثلًا صفر في خانة لازم تكون 1 أو أكتر، أو أقل أكبر من أقصى).',
 };
 
 const EVENTS: Record<string, string> = {

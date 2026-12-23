@@ -29,7 +29,7 @@ export function LinksCampaignReview({ campaign, screening, busy, send }: Campaig
         <span className={styles.name}>{campaign.title}</span>
         <span className={styles.badge}>{STATUS[campaign.status] ?? campaign.status}</span>
       </div>
-      <p className={styles.hint}>{campaign.publisher} {campaign.serial_id || ''} · وصل {campaign.sent} · ظهر {campaign.viewed}</p>
+      <p className={styles.hint}>{campaign.publisher} {campaign.serial_id || ''} · وصل {campaign.sent} · ظهر {campaign.viewed} · ضغطات {campaign.clicked ?? '-'}</p>
       <p className={styles.hint}>{campaign.body}</p>
       {campaign.link_url && <p className={styles.hint} dir="ltr">{campaign.link_url}</p>}
       {screening && (

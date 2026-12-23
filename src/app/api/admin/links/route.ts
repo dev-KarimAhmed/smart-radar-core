@@ -30,7 +30,17 @@ export async function GET(req: Request) {
   }
   // Null until migration 20261224090000 is applied; the rest of the panel keeps working.
   const rank = await supabaseAdmin.rpc('links_admin_get_rank_state');
-  return NextResponse.json({ ...data, rank: rank.error ? null : rank.data }, { headers: { 'Cache-Control': 'no-store' } });
+  const campaigns = await withClicks(data?.campaigns ?? []);
+  return NextResponse.json({ ...data, campaigns, rank: rank.error ? null : rank.data }, { headers: { 'Cache-Control': 'no-store' } });
+}
+
+// The state function returns sent and viewed only; clicks are counted here (at most 100 campaigns).
+function withClicks<T extends { id: string }>(campaigns: T[]) {
+  return Promise.all(campaigns.map(async (campaign) => {
+    const { count, error } = await supabaseAdmin.from('links_deliveries')
+      .select('id', { count: 'exact', head: true }).eq('campaign_id', campaign.id).not('clicked_at', 'is', null);
+    return { ...campaign, clicked: error ? null : count ?? 0 };
+  }));
 }
 
 export async function POST(req: Request) {
@@ -43,7 +53,9 @@ export async function POST(req: Request) {
   const { data, error } = await supabaseAdmin.rpc(call.fn, call.args);
   if (error) {
     console.error('[admin/links POST]', call.fn, error.message);
-    return NextResponse.json({ success: false, error: 'action_failed' }, { status: 400 });
+    // 23514 = a CHECK constraint refused the number (e.g. zero where one or more is required).
+    const code = error.code === '23514' ? 'value_out_of_range' : 'action_failed';
+    return NextResponse.json({ success: false, error: code }, { status: 400 });
   }
   return NextResponse.json(data);
 }

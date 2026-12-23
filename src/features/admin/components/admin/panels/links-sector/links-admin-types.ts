@@ -42,6 +42,7 @@ export interface LinksAdminState {
     serial_id: string | null;
     sent: number;
     viewed: number;
+    clicked: number | null;
   }[];
   nuclei: { id: string; name: string; status: string; founder: string; serial_id: string | null; members: number }[];
   audit: { event_type: string; created_at: string; payload: unknown }[];

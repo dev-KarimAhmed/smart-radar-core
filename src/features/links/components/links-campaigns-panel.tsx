@@ -47,6 +47,14 @@ export function LinksCampaignsPanel({ isArabic }: { isArabic: boolean }) {
         </div>
       ))}
 
+      {!(data.publish_left != null && data.publish_left > 0) && (
+        <p className={styles.hint}>
+          {data.publish_left === 0
+            ? t('خلصت حصة النشر للفترة دي، وهتقدر تنشر تاني لما الفترة الجديدة تبدأ.', 'You used up your publishing quota. You can publish again when the next period starts.')
+            : t('النشر لسه مقفول لرتبتك.', 'Publishing is not open for your rank yet.')}
+        </p>
+      )}
+
       {data.publish_left != null && data.publish_left > 0 && (
         <LinksCampaignForm isArabic={isArabic} busy={busy} nuclei={data.nuclei ?? []} onSubmit={(draft) => run(() => submitLinksCampaign(draft))} />
       )}
