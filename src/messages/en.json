@@ -4969,6 +4969,7 @@
     "invalidRateDesc": "Hourly value must be a number from 0 to 100000."
   },
   "adminGroupLinkRewards": {
+    "freeMinutesNote": "Free-month minutes, not rewarded: {minutes}",
     "title": "Calculate what this captain is owed",
     "defaultRateHint": "Using the captain's zone default",
     "customRateHint": "Custom rate (default {rate})",

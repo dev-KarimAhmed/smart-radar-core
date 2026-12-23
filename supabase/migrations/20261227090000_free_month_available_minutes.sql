@@ -1,4 +1,6 @@
 -- Record the available minutes of captains in their free month, without deducting anything.
+-- Free rows keep type = radar_minute_consumption (the captain app stays quiet on them) but use
+-- transaction_type = radar_minute_free, so code that pays rewards never counts them by accident.
 -- Counting starts when this is applied: earlier free-month time was never stored.
 -- Body taken from the live function (2026-12-23); only the free-month branch changes.
 
@@ -121,7 +123,7 @@ begin
         profile_id, type, transaction_type, amount, status, description_ar, metadata
       )
       values (
-        v_caller, 'radar_minute_consumption', 'radar_minute_consumption', 0, 'COMPLETED',
+        v_caller, 'radar_minute_consumption', 'radar_minute_free', 0, 'COMPLETED',
         format('%s دقيقة متاح خلال الشهر المجاني (من غير خصم).', v_whole_minutes),
         jsonb_build_object('minutesConsumed', v_whole_minutes, 'fromBonus', 0, 'fromPaid', 0,
           'cashCost', 0, 'freeMonth', true, 'onActiveTrip', v_on_active_trip)

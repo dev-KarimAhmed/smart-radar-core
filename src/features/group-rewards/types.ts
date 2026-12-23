@@ -12,6 +12,8 @@ export interface GroupLinkRewardRow extends GroupLinkRewardCurrency {
   consumedMinutes: number;
   /** The part of consumedMinutes recorded in the current UTC month. */
   monthMinutes?: number;
+  /** The part of consumedMinutes recorded during a captain's free month: shown, never rewarded. */
+  freeMinutes?: number;
   /** Number of referred captains that consumed at least one minute. */
   contributingCaptains: number;
   /** Zone default per hour (district -> governorate -> country radar_hour_price). */
