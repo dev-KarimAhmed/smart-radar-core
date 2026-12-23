@@ -32,6 +32,8 @@ export interface GroupLinkRewardCardView {
 
 export interface UseAdminGroupLinkRewardsResult {
   loading: boolean;
+  /** Available-time minutes per group link; undefined until the figures arrive. */
+  minutesByGroup: Record<string, { total: number; month: number }> | undefined;
   reload: () => Promise<void>;
   getCardView: (groupId: string) => GroupLinkRewardCardView;
   getCaptainDefault: (captainId: string) => GroupLinkCaptainDefault | null;
@@ -129,6 +131,11 @@ export function useAdminGroupLinkRewards(isArabic: boolean): UseAdminGroupLinkRe
     };
   }, [drafts, isArabic, loaded, persistRate, rows, savingId, schemaReady, unitLabels]);
 
+  const minutesByGroup = useMemo(
+    () => (loaded ? Object.fromEntries(Object.values(rows).map((r) => [r.groupId, { total: Math.floor(r.consumedMinutes), month: Math.floor(r.monthMinutes ?? 0) }])) : undefined),
+    [loaded, rows],
+  );
+
   const getCaptainDefault = useCallback((captainId: string) => captainDefaults[captainId] || null, [captainDefaults]);
   const getCaptainDefaultInfo = useCallback((captainId: string) => {
     const def = captainDefaults[captainId];
@@ -148,5 +155,5 @@ export function useAdminGroupLinkRewards(isArabic: boolean): UseAdminGroupLinkRe
     await reload();
   }, [reload, t, toast]);
 
-  return { loading, reload, getCardView, getCaptainDefault, getCaptainDefaultInfo, parseRate: parseRewardHourRate, saveRateForNewLink };
+  return { loading, minutesByGroup, reload, getCardView, getCaptainDefault, getCaptainDefaultInfo, parseRate: parseRewardHourRate, saveRateForNewLink };
 }

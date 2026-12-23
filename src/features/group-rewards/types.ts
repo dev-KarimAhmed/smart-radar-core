@@ -10,6 +10,8 @@ export interface GroupLinkRewardRow extends GroupLinkRewardCurrency {
   groupId: string;
   /** Credit minutes consumed by referred captains (leader excluded) since they joined, until the link was disabled. */
   consumedMinutes: number;
+  /** The part of consumedMinutes recorded in the current UTC month. */
+  monthMinutes?: number;
   /** Number of referred captains that consumed at least one minute. */
   contributingCaptains: number;
   /** Zone default per hour (district -> governorate -> country radar_hour_price). */

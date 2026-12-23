@@ -1,5 +1,6 @@
 # سجل التغييرات
 
+- fix(wa-groups): admin group minutes are the captains' available time; free-month minutes recorded without deduction (SQL not applied)
 - feat(links): clicks in the admin view, clearer refusal of bad numbers, note when the publishing quota is used up
 - fix(links): admin settings and rank formula saves failed on Supabase (UPDATE without WHERE)
 - feat(links): advertising activity log in the captain records, and the weekly digest behind the flag
