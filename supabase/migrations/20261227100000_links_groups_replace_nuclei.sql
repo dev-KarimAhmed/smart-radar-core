@@ -198,6 +198,29 @@ SELECT i.invitee_id, i.inviter_id, 'PENDING_CONSENT'
    AND NOT EXISTS (SELECT 1 FROM public.captain_group_memberships m WHERE m.captain_id = i.invitee_id)
 ON CONFLICT DO NOTHING;
 
+-- A captain who is no longer in a group stops carrying its ads, so the seat is free for the others,
+-- and their unanswered ad invitations for it close. Checked at commit, because switching groups ends
+-- the old membership just before it writes the new one.
+CREATE OR REPLACE FUNCTION public.links_close_group_leftovers()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp
+AS $fn$
+BEGIN
+  UPDATE public.captain_group_ad_participations gp SET status = 'OPTED_OUT', updated_at = now()
+   WHERE gp.captain_id = NEW.captain_id AND gp.status = 'OPTED_IN'
+     AND NOT EXISTS (SELECT 1 FROM public.links_group_rings r
+                      WHERE r.captain_id = NEW.captain_id AND r.anchor_id = gp.group_anchor_captain_id);
+  UPDATE public.captain_group_ad_invitations i SET status = 'EXPIRED', responded_at = now()
+   WHERE i.recipient_captain_id = NEW.captain_id AND i.status = 'PENDING'
+     AND NOT EXISTS (SELECT 1 FROM public.links_group_rings r
+                      WHERE r.captain_id = NEW.captain_id AND r.anchor_id = i.target_group_anchor_id);
+  RETURN NULL;
+END;
+$fn$;
+REVOKE ALL ON FUNCTION public.links_close_group_leftovers() FROM PUBLIC, anon, authenticated;
+DROP TRIGGER IF EXISTS links_close_group_leftovers ON public.captain_group_memberships;
+CREATE CONSTRAINT TRIGGER links_close_group_leftovers AFTER UPDATE ON public.captain_group_memberships
+  DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.links_close_group_leftovers();
+
 -- What the group screen needs besides the client's functions. Only ads the caller already has
 -- to do with: their own, offered to or by them, or running in one of their groups.
 CREATE OR REPLACE FUNCTION public.links_get_my_group_extras()

@@ -104,6 +104,17 @@ set role authenticated;
 select as_user(12); select ok(jsonb_array_length(links_get_group_ads()->'items') = 0, 'hourly cap respected');
 reset role; delete from ad_campaign_exposure_events;
 
+-- joining a group keeps the ads of the captain's own group
+set role authenticated;
+select as_user(5); select set_captain_group_wallet_ad_participation(uid(1), uid(301), true) \g /dev/null
+select ok(err(set_captain_group_wallet_ad_participation(uid(1), uid(301), true)) = 'not_active_group_member', 'an outsider cannot add an ad to the group');
+select as_user(7); select accept_captain_group_invitation('C-5') \g /dev/null
+select as_user(5); select ok(yes(set_captain_group_wallet_ad_participation(uid(5), uid(301), true)), 'a leader adds their own ad');
+select ok(yes(request_captain_blue_group_join_v2('C-1', 'GREEN')), 'the leader asks to move into another group');
+select as_user(1); select ok(yes(review_captain_blue_group_join((get_captain_blue_group_join_requests()->'incoming_requests'->0->>'request_id')::uuid, true)), 'and is approved');
+reset role;
+select ok(exists (select 1 from captain_group_ad_participations where captain_id = uid(5) and group_anchor_captain_id = uid(5) and status = 'OPTED_IN'), 'their own group ads are kept');
+
 -- a block or leaving ends it at once
 insert into user_blocks(blocker_id, blocked_id) values (uid(1), uid(2));
 select ok(not links_same_ring(uid(1), uid(2)), 'a block ends colleague status'); delete from user_blocks;
@@ -115,6 +126,7 @@ select as_user(2); select ok(yes(leave_captain_advertising_group()), 'captain 2 
 select as_user(12); select ok(jsonb_array_length(links_get_group_ads()->'items') = 0, 'and their rider stops seeing group ads');
 reset role;
 select ok(not links_same_ring(uid(1), uid(2)), 'no longer a colleague');
+select ok(not exists (select 1 from captain_group_ad_participations where captain_id = uid(2) and status = 'OPTED_IN'), 'the seat they used is free again');
 select ok((select count(*) from links_direct_invitations where invitee_id = uid(2)) = 1, 'the original invitation stays');
 
 update app_flags set enabled = false where flag = 'links_sector_v1';

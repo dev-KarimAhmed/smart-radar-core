@@ -47,7 +47,7 @@ export function LinksGroupJoinRequests({ group, consent, isArabic, busy, run }: 
         <p className={styles.title}>{t('ادخل مجموعة كابتن تعرفه', 'Join the group of a captain you know')}</p>
         <p className={styles.hint}>{consent}</p>
         {group.isMember && <p className={styles.hint}>{t('لو اتقبلت هتنتقل من مجموعتك الحالية، والكباتن اللي تحتك هيبقوا مستقلين.', 'If approved you move out of your current group, and captains under you become independent.')}</p>}
-        <input className={styles.input} value={memberRef} maxLength={40} dir="ltr" onChange={(e) => setMemberRef(e.target.value)} placeholder={t('الرقم التعريفي للكابتن، مثلاً C-1234', 'Captain serial, e.g. C-1234')} />
+        <input className={styles.input} value={memberRef} maxLength={40} dir="auto" onChange={(e) => setMemberRef(e.target.value)} placeholder={t('الرقم التعريفي للكابتن', 'Captain serial number')} />
         <select className={styles.input} aria-label={t('المجموعة', 'Group')} value={layer} onChange={(e) => setLayer(e.target.value as LinksGroupLayer)}>
           <option value="GREEN">{t('المجموعة بتاعته', 'Their own group')}</option>
           <option value="WHITE">{t('المجموعة اللي هو داخل فيها', 'The group they joined')}</option>
