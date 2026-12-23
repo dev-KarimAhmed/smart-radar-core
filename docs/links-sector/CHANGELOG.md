@@ -1,5 +1,7 @@
 # سجل التغييرات
 
+- feat(links): advertising activity log in the captain records, and the weekly digest behind the flag
+- fix(links): keep a pending invite until sign-up succeeds
 - 5edc3c44 feat(links): advertiser portal on the real campaigns path behind the flag
 - 3c8f8cf4 feat(links): rank recommendations in shadow mode and advisory AI screening
 - 0a4f1d6a docs(links): name the two calls that stay open with the flag off

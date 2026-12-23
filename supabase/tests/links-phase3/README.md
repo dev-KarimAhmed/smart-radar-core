@@ -19,3 +19,5 @@ Nuclei (`20261222100000_links_phase5_nuclei.sql`): on a fresh database apply `00
 Distribution (`20261223090000_links_phase6_distribution.sql`): on the same database as the nuclei run, apply it, then `40_distribution.test.sql` (40 checks).
 
 معادلة الرتب (`20261224090000`): على قاعدة جديدة بعد الهجرات 3 و5 و6 و7، شغل `50_rank.test.sql` (14 فحص).
+
+سجل النشاط الإعلاني (`20261225090000`): على قاعدة اختبار التوزيع بعد تطبيقها، شغل `60_activity.test.sql` (4 فحوص).

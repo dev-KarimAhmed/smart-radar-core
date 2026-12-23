@@ -6,6 +6,7 @@ import {
   partitionCaptainsForLoadBalancing,
   type WeeklyCaptainStats,
 } from '@/features/captain/services/weekly-report-digest';
+import { sendSectorDigest } from './send-sector-digest';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +24,11 @@ export async function GET(req: NextRequest) {
         { success: false, error: 'unauthorized_cron_access' },
         { status: 401 }
       );
+    }
+
+    const sector = await sendSectorDigest();
+    if (sector) {
+      return NextResponse.json({ success: true, message: 'Weekly digest sent', sent: sector.sent });
     }
 
     // 1. Fetch active captains

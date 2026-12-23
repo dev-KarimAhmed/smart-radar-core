@@ -99,3 +99,19 @@ export async function getLinksSectorAds(): Promise<LinksSectorAd[]> {
 
 export const recordLinksExposure = (deliveryId: string, stage: 'DELIVERED' | 'VIEWED' | 'CLICKED') =>
   callLinksRpc('links_record_exposure', { p_delivery_id: deliveryId, p_stage: stage });
+
+export interface LinksActivityItem {
+  kind: 'PUBLISHED' | 'CARRIED';
+  title: string;
+  status: LinksCampaignStatus;
+  at: string;
+  ended_at: string | null;
+  views: number;
+  clicks: number;
+}
+
+export interface LinksMyActivity extends LinksRpcResult {
+  items?: LinksActivityItem[];
+}
+
+export const getMyLinksActivity = () => callLinksRpc<LinksMyActivity>('links_get_my_activity');
