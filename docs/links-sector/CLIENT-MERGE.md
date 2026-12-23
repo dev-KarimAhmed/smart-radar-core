@@ -23,6 +23,6 @@
 4. الكود.
 5. اختياري: ملف نسب الأسعار.
 
-الرجوع: `update public.app_flags set enabled = false where flag = 'links_sector_v1';` بيقفل شاشات المجموعة وإعلاناتها. ده ما بيرجعش قواعد الدعوات والتقييم والمفضلة، ودي ليها أوامر رجوع في آخر كل ملف.
+الرجوع: `update public.app_flags set enabled = false where flag = 'links_sector_v1';` بيقفل شاشات المجموعة وإعلاناتها. ده ما بيرجعش قواعد الدعوات والتقييم والمفضلة، ومعظم ملفاتها فيها أوامر رجوع في آخرها.
 
 الاختبارات: `supabase/tests/links-groups/README.md`.
