@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { db, auth } from '@/lib/firebase';
+import { db } from '@/lib/firebase';
 import {
   collection,
   query,
@@ -189,11 +189,12 @@ export const useSovereignDashboard = () => {
     });
 
     try {
-      const idToken = await auth.currentUser?.getIdToken();
+      const { getSupabaseAuthHeaders } = await import('@/shared/services/supabase-auth-headers');
+      const authHeaders = await getSupabaseAuthHeaders({ 'Content-Type': 'application/json' });
       const response = await fetch('/api/clear-delegate-dues', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ delegateId, idToken })
+        headers: authHeaders,
+        body: JSON.stringify({ delegateId })
       });
       const data = await response.json();
 

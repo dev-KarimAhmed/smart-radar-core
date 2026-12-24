@@ -9,6 +9,15 @@
     "switchToArabic": "العربية",
     "switchToEnglish": "English"
   },
+  "adminAccessGate": {
+    "checking": "Verifying admin access...",
+    "deniedTitle": "Access restricted",
+    "deniedBody": "This account is not an admin account. Sign out, then sign in with an approved admin account.",
+    "errorTitle": "Could not verify access",
+    "errorBody": "There was a problem reaching the server. Please try again.",
+    "retry": "Try again",
+    "signOut": "Sign out"
+  },
   "roles": {
     "rider": "Rider",
     "driver": "Driver",

@@ -93,17 +93,14 @@ export type AdminSectorId = typeof ADMIN_SECTORS[number]['id'];
 
 export const ALL_SECTOR_IDS: AdminSectorId[] = ADMIN_SECTORS.map((s) => s.id);
 
+// Never decided by phone or user_metadata: the account owner can edit both themselves.
 export function isGeneralAdmin(admin: any): boolean {
   if (!admin) return false;
   if (
     admin.id === '70b4a26f-10ac-4888-8df6-c3a5ad824b8a' ||
-    admin.phone === '+201551981922' ||
-    admin.phone === '+201551981977' ||
-    admin.phone === '201551981977' ||
     admin.id === 'dev-admin-001' ||
     admin.admin_rank === 'GENERAL_ADMIN' ||
-    admin.adminRank === 'GENERAL_ADMIN' ||
-    admin.user_metadata?.admin_rank === 'GENERAL_ADMIN'
+    admin.adminRank === 'GENERAL_ADMIN'
   ) {
     return true;
   }

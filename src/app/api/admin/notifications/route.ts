@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { verifyAdminCaller } from '@/lib/admin-auth-verifier';
+import { hasAdminPermission, verifyAdminCaller } from '@/lib/admin-auth-verifier';
 import {
   type AdminNotificationItem,
   type AdminNotificationsSummary,
@@ -16,7 +16,9 @@ export async function GET(req: Request) {
   }
 
   try {
-    const { summary, notifications } = await fetchAdminNotifications(admin.id);
+    const { summary, notifications } = await fetchAdminNotifications(admin.id, {
+      includeReceipts: hasAdminPermission(admin, 'wallet.receipts'),
+    });
     return NextResponse.json({
       success: true,
       summary,
@@ -36,6 +38,13 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
+    const isReceiptAction = body?.action === 'APPROVE_RECEIPT' || body?.action === 'REJECT_RECEIPT';
+    if (isReceiptAction && !hasAdminPermission(admin, 'wallet.receipts')) {
+      return NextResponse.json(
+        { success: false, error: 'غير مصرح: لا تملك صلاحية اعتماد أو رفض الإيصالات' },
+        { status: 403 }
+      );
+    }
     return await handleAdminNotificationAction(admin.id, body);
   } catch (error: any) {
     console.error('[Admin Notifications POST Error]:', error);

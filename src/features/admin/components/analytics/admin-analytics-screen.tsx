@@ -3,11 +3,10 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, ArrowLeft, BarChart3, Languages, RefreshCw, ShieldAlert } from 'lucide-react';
-import { useAuth } from '@/features/auth/contract';
 import { useDashboardLanguage } from '@/hooks/use-dashboard-language';
 import { useAdminViewPermissions } from '@/features/admin/hooks/use-admin-view-permissions';
 import { useAdminAnalytics } from '@/features/admin/hooks/use-admin-analytics';
-import { RouteLoading } from '@/shared/components/layout/route-loading';
+import { AdminAccessGate } from '@/features/admin/components/route/admin-access-gate';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { AnalyticsFilterBar } from './parts/analytics-filter-bar';
@@ -35,32 +34,21 @@ const EMPTY_SUMMARY = {
 };
 
 export function AdminAnalyticsScreen() {
-  const { loading: authLoading, user } = useAuth();
-  const { isArabic, direction, toggleLanguage } = useDashboardLanguage();
-  const { isGeneral, permissionsLoaded } = useAdminViewPermissions();
-
-  const isAdmin = Boolean(
-    user?.role === 'admin' ||
-      (user as any)?.role === 'ADMIN' ||
-      user?.adminRank === 'GENERAL_ADMIN' ||
-      user?.adminRank === 'ASSISTANT_ADMIN' ||
-      user?.uid === '70b4a26f-10ac-4888-8df6-c3a5ad824b8a' ||
-      user?.uid === 'demo-admin-001',
+  return (
+    <AdminAccessGate>
+      <AdminAnalyticsContent />
+    </AdminAccessGate>
   );
+}
 
-  const canViewAnalytics = isAdmin && permissionsLoaded && isGeneral;
-  const analytics = useAdminAnalytics(canViewAnalytics);
+function AdminAnalyticsContent() {
+  const { isArabic, direction, toggleLanguage } = useDashboardLanguage();
+  const { isGeneral } = useAdminViewPermissions();
+
+  const analytics = useAdminAnalytics(isGeneral);
   const BackArrow = isArabic ? ArrowRight : ArrowLeft;
 
-  if (authLoading || (isAdmin && !permissionsLoaded)) {
-    return (
-      <main className="min-h-screen bg-[#070B14] flex items-center justify-center" dir={direction}>
-        <RouteLoading label={isArabic ? 'جاري التحقق من صلاحيات المدير العام...' : 'Verifying General Admin access...'} />
-      </main>
-    );
-  }
-
-  if (!isAdmin || !isGeneral) {
+  if (!isGeneral) {
     return (
       <main className="min-h-screen bg-[#070B14] flex items-center justify-center p-4" dir={direction}>
         <div className="max-w-md w-full rounded-3xl border border-rose-500/30 bg-[#0B0F19] p-6 text-center space-y-4 shadow-2xl">

@@ -9,6 +9,15 @@
     "switchToArabic": "العربية",
     "switchToEnglish": "English"
   },
+  "adminAccessGate": {
+    "checking": "جاري التحقق من صلاحيات الإدارة...",
+    "deniedTitle": "غير مصرح بالدخول",
+    "deniedBody": "هذا الحساب ليس حساب مشرف. سجّل الخروج ثم ادخل بحساب إدارة معتمد.",
+    "errorTitle": "تعذر التحقق من الصلاحيات",
+    "errorBody": "حدثت مشكلة في الاتصال بالخادم. حاول مرة أخرى.",
+    "retry": "إعادة المحاولة",
+    "signOut": "تسجيل الخروج"
+  },
   "roles": {
     "rider": "مستخدم",
     "driver": "سائق",
