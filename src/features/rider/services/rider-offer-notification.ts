@@ -5,12 +5,12 @@ export function notifyNewCaptainOffer(
   offer: Offer,
   offerId: string,
   language: AppLanguage,
+  currencyLabel: string,
   toast: (opts: any) => void
 ) {
   if (typeof window === 'undefined') return;
   const captainName = offer.driverName || (language === 'ar' ? 'كابتن معلن' : 'Captain');
-  const currencyLabel = language === 'ar' ? 'ج.م' : 'EGP';
-  const price = offer.price ? `${offer.price} ${currencyLabel}` : '';
+  const price = offer.price ? `${offer.price} ${currencyLabel}`.trim() : '';
   const eta = offer.pickup_eta_minutes
     ? language === 'ar'
       ? ` (وصول خلال ${offer.pickup_eta_minutes} د)`

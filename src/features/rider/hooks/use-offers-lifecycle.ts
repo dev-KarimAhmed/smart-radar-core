@@ -34,6 +34,7 @@ export function useOffersLifecycle(
   state: RiderMachineState,
   dispatch: React.Dispatch<RiderMachineAction>,
   language: AppLanguage,
+  currencyLabel: string,
   pricingPreference?: 'APP' | 'TAXI' | 'FREE' | null,
 ) {
   const { toast } = useToast();
@@ -108,7 +109,7 @@ export function useOffersLifecycle(
         if (offerId && !firstSeenAtRef.current.has(offerId)) {
           firstSeenAtRef.current.set(offerId, nowTs);
           hasNewOffer = true;
-          notifyNewCaptainOffer(offer, offerId, language, toast);
+          notifyNewCaptainOffer(offer, offerId, language, currencyLabel, toast);
         }
       }
 
@@ -130,7 +131,7 @@ export function useOffersLifecycle(
         void refreshOffers(isActive);
       }
     }
-  }, [dispatch, language, pricingPreference, state.requestCancelledAt, state.requestId, state.screen, toast]);
+  }, [currencyLabel, dispatch, language, pricingPreference, state.requestCancelledAt, state.requestId, state.screen, toast]);
 
   const {
     acceptingOfferId,

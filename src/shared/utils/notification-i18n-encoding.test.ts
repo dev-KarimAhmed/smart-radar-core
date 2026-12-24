@@ -119,6 +119,17 @@ test('resolveDynamicNotification translates New Captain Offer', () => {
   assert.equal(parsedAr.description, 'وصلك عرض بقيمة 2.14 ج.م من الكابتن dulamah faiz fa aljabali (وصول خلال 1 د)');
 });
 
+test('New Captain Offer keeps the offer currency and never invents one', () => {
+  const offer = (price: string) => ({
+    title: 'عرض كابتن معلن جديد 🚗',
+    description: `وصلك عرض بقيمة ${price} من الكابتن المعلن سامر (وصول خلال 1 د)`,
+  });
+
+  assert.match(parseNotificationContent(offer('1.86 د.أ'), true).description, /1\.86 د\.أ من/);
+  assert.match(parseNotificationContent(offer('1.86 د.أ'), false).description, /1\.86 JOD from/);
+  assert.match(parseNotificationContent(offer('1.86'), true).description, /1\.86 من/);
+});
+
 test('resolveDynamicNotification translates English Management Notice to Arabic', () => {
   const item = {
     title: 'Message from management',
