@@ -1,14 +1,14 @@
 import { NextResponse } from 'next/server';
 import * as XLSX from 'xlsx';
 import { supabaseAdmin } from '@/lib/supabase-admin';
-import { verifyAdminCaller } from '@/lib/admin-auth-verifier';
+import { verifyGeneralAdminCaller } from '@/lib/admin-auth-verifier';
 
 export const dynamic = 'force-dynamic';
 
 type CardType = 'COMMERCIAL' | 'CRAFTS';
 
 export async function GET(req: Request) {
-  const admin = await verifyAdminCaller(req);
+  const admin = await verifyGeneralAdminCaller(req);
   if (!admin) {
     return NextResponse.json(
       { success: false, error: 'Unauthorized: Admin privileges required' },

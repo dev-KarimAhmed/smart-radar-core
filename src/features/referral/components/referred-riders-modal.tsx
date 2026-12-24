@@ -1,6 +1,5 @@
 'use client';
  
-import React from 'react';
 import { useTranslations } from 'next-intl';
 import {
   Dialog,
@@ -9,8 +8,9 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { Users, Sparkles, UserCheck, Heart } from 'lucide-react';
+import { Users, Sparkles, UserCheck } from 'lucide-react';
 import type { ReferredRiderInfo } from '../services/captain-referral';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 interface ReferredRidersModalProps {
   open: boolean;
@@ -25,7 +25,6 @@ export function ReferredRidersModal({
   onOpenChange,
   riders,
   loading,
-  isArabic = true,
 }: ReferredRidersModalProps) {
   const t = useTranslations('referral.driverCard');
 
@@ -41,6 +40,7 @@ export function ReferredRidersModal({
               <Users className="h-4 w-4" />
             </div>
             <span>{t('modalTitle')}</span>
+            <CqmHelpButton topic="captainReferredRidersHelp" size="xs" />
           </DialogTitle>
           <DialogDescription className="text-xs text-slate-400 leading-relaxed font-sans">
             {t('modalSubtitle')}
@@ -82,11 +82,6 @@ export function ReferredRidersModal({
                   <div className="min-w-0 text-start">
                     <h5 className="font-bold text-white text-xs truncate flex items-center gap-1.5">
                       <span>{rider.rider_name || t('defaultRiderName')}</span>
-                      {(rider.referred_role === 'CAPTAIN' || rider.referred_role === 'DRIVER') && (
-                        <span className="shrink-0 rounded-full border border-teal-400/35 bg-teal-500/15 px-1.5 py-0.5 text-[9px] font-black text-[#14F5D5]">
-                          {isArabic ? 'كابتن' : 'Captain'}
-                        </span>
-                      )}
                     </h5>
                     {rider.rider_serial && (
                       <span className="text-[10px] font-mono text-teal-400/80 bg-teal-950/40 border border-teal-500/20 px-1.5 py-0.5 rounded mt-0.5 inline-block">

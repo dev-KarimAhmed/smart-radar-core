@@ -34,19 +34,59 @@ export interface DriverTierSafetyShieldRecord {
   objectionPeriodActive: boolean;
 }
 
+export type RankGeographicScope =
+  | 'basic'
+  | 'district_and_adjacent'
+  | 'governorate_and_adjacent'
+  | 'nationwide';
+
+export type RankGroupParticipationMode =
+  | 'shared_groups_and_audiences'
+  | 'centrally_organized_groups';
+
+export type RankSlideDurationMode = 'UNIFIED';
+
 export interface RankTierCapability {
   rank: CaptainRankTier;
+  rankWeight: number;
   nameAr: string;
   nameEn: string;
+  /** Pillar 1: Self-publishing seats cap (strictly separated from advertiser-campaign participation share). */
+  selfPublishSeatsCap: number;
+  /** Pillar 1: Advertiser-campaign participation capacity bounds (Admin Config-governed). */
   adCapacityMin: number;
   adCapacityMax: number;
   isFlexibleCapacity?: boolean;
+  /** Pillar 2: Geographic scope, radar perimeter, dispatch priority, and UNIFIED slide display time. */
   dispatchPrioritySeconds: number;
   radarRangeKm: number;
-  geographicScope: 'basic' | 'district_and_adjacent' | 'governorate_and_adjacent' | 'nationwide';
+  geographicScope: RankGeographicScope;
+  slideDurationMode: RankSlideDurationMode;
+  /** Pillar 3: Group advertising participation governance (no random ad stuffing outside central curation). */
+  groupParticipationMode: RankGroupParticipationMode;
   cabinScreensEnabled?: boolean;
-  governorateNucleusEnabled?: boolean;
-  independentNucleusEnabled?: boolean;
+  /** Hard governance boundary: rank never auto-creates financial entitlements. */
+  createsAutomaticFinancialEntitlement: false;
+}
+
+export interface TierGovernanceConfig {
+  minEvaluationRatingsThreshold: number;
+  minEvaluatedTripsThreshold: number;
+  safetyShieldDurationDays: number;
+  upwardWeights: {
+    favorites: number;
+    activity: number;
+    rating: number;
+  };
+  downwardWeights: {
+    negativeRating: number;
+    inactivity: number;
+    favoriteRemoval: number;
+  };
+  upwardTargetFavorites: Record<CaptainRankTier, number>;
+  upwardScoreThresholds: Record<Exclude<CaptainRankTier, 'BRONZE'>, number>;
+  downwardBreachScore: number;
+  promotionMaxDownwardScore: number;
 }
 
 export type TierGovernanceDecision = 'MAINTAIN' | 'PROMOTE' | 'SHIELD_PROTECTED' | 'DEMOTE' | 'INSUFFICIENT_DATA';

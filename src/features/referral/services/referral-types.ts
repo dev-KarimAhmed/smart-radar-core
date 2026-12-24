@@ -26,11 +26,16 @@ export interface ReferredRiderInfo {
 
 export interface ClaimReferralResult {
   success: boolean;
-  status?: 'newly_linked' | 'already_linked_to_this_captain';
+  status?: 'newly_linked' | 'already_linked_to_this_captain' | 'pending_group_consent';
   error?:
     | 'captain_not_found'
     | 'cannot_refer_self'
     | 'already_linked_to_other_captain'
+    | 'invite_link_already_used'
+    | 'captain_peer_cycle_blocked'
+    | 'user_block_active'
+    | 'account_restricted'
+    | 'captain_account_restricted'
     | 'authentication_required'
     | 'missing_referral_ref'
     | 'role_not_eligible'

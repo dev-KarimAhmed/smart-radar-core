@@ -64,7 +64,14 @@ export function useRiderViewController({
   const { pin, geography, search, mapPicker, clipboard, selectionHandlers } = destination;
 
   const tripCompletion = useTripCompletion(state, dispatch, user?.uid);
-  const offers = useOffersLifecycle(state, dispatch, language, tripCompletion.pricingPreference);
+  const { riderProfile, systemMessages, currencyLabel } = useRiderProfileSummary(
+    user,
+    language,
+    countryConfig,
+    geolocation.locationStatus,
+    geolocation.liveCurrencyCode,
+  );
+  const offers = useOffersLifecycle(state, dispatch, language, currencyLabel, tripCompletion.pricingPreference);
   const effectiveCountryId = activeCountryId ?? (isJordanCoordinates(geolocation.riderLocation) ? 1 : undefined);
   const fareAndRoute = useServerFareAndRoute({
     activeCountryId: effectiveCountryId,
@@ -141,14 +148,6 @@ export function useRiderViewController({
     resetRideDraftState,
     locationStatus: geolocation.locationStatus,
   });
-
-  const { riderProfile, systemMessages, currencyLabel } = useRiderProfileSummary(
-    user,
-    language,
-    countryConfig,
-    geolocation.locationStatus,
-    geolocation.liveCurrencyCode,
-  );
 
   const prevStandbyDismissedRef = React.useRef(isStandbyDismissed);
   React.useEffect(() => {

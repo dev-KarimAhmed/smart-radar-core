@@ -136,16 +136,16 @@ export function matchDynamicTripNotification(
     const offerMatch = d.match(/وصلك عرض بقيمة\s*([\d.]+)\s*([^\s]+)?\s*من الكابتن(?:\s*المعلن)?\s*(.*?)(?:\s*\(وصول خلال\s*(\d+)\s*د\))?$/);
     if (offerMatch) {
       const fare = offerMatch[1];
-      const curAr = offerMatch[2] || 'ج.م';
+      const curAr = offerMatch[2] || '';
       const capName = offerMatch[3]?.trim() || 'كابتن';
       const eta = offerMatch[4] || '5';
-      const curEn = normalizeCurrency(curAr, 'en');
+      const curEn = curAr && normalizeCurrency(curAr, 'en');
 
       return {
         titleAr: 'عرض كابتن جديد 🚗',
-        descriptionAr: `وصلك عرض بقيمة ${fare} ${curAr} من الكابتن ${capName} (وصول خلال ${eta} د)`,
+        descriptionAr: `وصلك عرض بقيمة ${fare}${curAr && ` ${curAr}`} من الكابتن ${capName} (وصول خلال ${eta} د)`,
         titleEn: 'New Captain Offer 🚗',
-        descriptionEn: `You received an offer of ${fare} ${curEn} from Captain ${capName} (arrival in ${eta} min)`,
+        descriptionEn: `You received an offer of ${fare}${curEn && ` ${curEn}`} from Captain ${capName} (arrival in ${eta} min)`,
         matched: true,
       };
     }

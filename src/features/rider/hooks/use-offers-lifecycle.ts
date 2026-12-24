@@ -3,7 +3,6 @@ import { useTranslations } from 'next-intl';
 import { useToast } from '@/hooks/use-toast';
 import type { AppLanguage } from '@/lib/i18n/simple-copy';
 import { supabase } from '@/lib/supabase-client';
-import type { Offer } from '@/core/types';
 import {
   fetchRideOffers,
   subscribeToRideOffers,
@@ -35,6 +34,7 @@ export function useOffersLifecycle(
   state: RiderMachineState,
   dispatch: React.Dispatch<RiderMachineAction>,
   language: AppLanguage,
+  currencyLabel: string,
   pricingPreference?: 'APP' | 'TAXI' | 'FREE' | null,
 ) {
   const { toast } = useToast();
@@ -52,6 +52,9 @@ export function useOffersLifecycle(
 
   const firstSeenAtRef = React.useRef<Map<string, number>>(new Map());
   const favoriteIdsRef = React.useRef<string[]>([]);
+  const inFlightOffersRef = React.useRef(false);
+  const queuedOffersRefreshRef = React.useRef(false);
+  const offersRealtimeHealthyRef = React.useRef(true);
 
   React.useEffect(() => {
     let active = true;
@@ -78,6 +81,11 @@ export function useOffersLifecycle(
 
   const refreshOffers = React.useCallback(async (isActive?: () => boolean) => {
     if (!state.requestId || state.screen !== 'RECEIVING_OFFERS' || state.requestCancelledAt) return;
+    if (inFlightOffersRef.current) {
+      queuedOffersRefreshRef.current = true;
+      return;
+    }
+    inFlightOffersRef.current = true;
 
     try {
       const offers = await fetchRideOffers(supabase, state.requestId);
@@ -101,7 +109,7 @@ export function useOffersLifecycle(
         if (offerId && !firstSeenAtRef.current.has(offerId)) {
           firstSeenAtRef.current.set(offerId, nowTs);
           hasNewOffer = true;
-          notifyNewCaptainOffer(offer, offerId, language, toast);
+          notifyNewCaptainOffer(offer, offerId, language, currencyLabel, toast);
         }
       }
 
@@ -116,8 +124,14 @@ export function useOffersLifecycle(
       if (process.env.NODE_ENV !== 'production') console.warn('[Rider Offers]', error);
       setPreferredCaptainIds([]);
       dispatch({ type: 'RECEIVE_OFFERS', offers: [] });
+    } finally {
+      inFlightOffersRef.current = false;
+      if (queuedOffersRefreshRef.current && (!isActive || isActive())) {
+        queuedOffersRefreshRef.current = false;
+        void refreshOffers(isActive);
+      }
     }
-  }, [dispatch, language, pricingPreference, state.requestCancelledAt, state.requestId, state.screen, toast]);
+  }, [currencyLabel, dispatch, language, pricingPreference, state.requestCancelledAt, state.requestId, state.screen, toast]);
 
   const {
     acceptingOfferId,
@@ -136,12 +150,26 @@ export function useOffersLifecycle(
     let isMounted = true;
     if (!state.requestId || state.screen !== 'RECEIVING_OFFERS' || state.requestCancelledAt) return;
 
+    offersRealtimeHealthyRef.current = true;
+    let pollTimer: number | null = null;
+    let debounceTimer: number | null = null;
+
     const runRefresh = async () => {
       await refreshOffers(() => isMounted);
     };
     void runRefresh();
 
-    const intervalId = window.setInterval(() => void runRefresh(), 2_500);
+    const scheduleNextPoll = () => {
+      const delayMs = offersRealtimeHealthyRef.current ? 6_000 : 2_500;
+      pollTimer = window.setTimeout(() => {
+        if (isMounted && (typeof document === 'undefined' || document.visibilityState === 'visible')) {
+          void runRefresh();
+        }
+        if (isMounted) scheduleNextPoll();
+      }, delayMs);
+    };
+    scheduleNextPoll();
+
     const onVisible = () => { if (document.visibilityState === 'visible') void runRefresh(); };
     const onFocus = () => void runRefresh();
     document.addEventListener('visibilitychange', onVisible);
@@ -150,15 +178,24 @@ export function useOffersLifecycle(
     const unsubscribe = subscribeToRideOffers(
       supabase,
       state.requestId,
-      () => void refreshOffers(() => isMounted),
       () => {
+        offersRealtimeHealthyRef.current = true;
+        if (debounceTimer !== null) return;
+        debounceTimer = window.setTimeout(() => {
+          debounceTimer = null;
+          void refreshOffers(() => isMounted);
+        }, 300);
+      },
+      () => {
+        offersRealtimeHealthyRef.current = false;
         if (process.env.NODE_ENV !== 'production') console.warn('[Rider Offers Realtime] subscription unavailable');
       },
     );
 
     return () => {
       isMounted = false;
-      window.clearInterval(intervalId);
+      if (pollTimer !== null) window.clearTimeout(pollTimer);
+      if (debounceTimer !== null) window.clearTimeout(debounceTimer);
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('focus', onFocus);
       unsubscribe();

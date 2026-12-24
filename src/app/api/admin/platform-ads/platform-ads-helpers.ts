@@ -1,4 +1,4 @@
-import { verifyAdminCaller } from '@/lib/admin-auth-verifier';
+import { verifyGeneralAdminCaller } from '@/lib/admin-auth-verifier';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import {
   AD_MAX_IMAGE_BYTES,
@@ -17,7 +17,7 @@ import {
 export const ADS_BUCKET = 'platform-ads';
 
 export async function requirePlatformAdsAdmin(req: Request) {
-  return verifyAdminCaller(req);
+  return verifyGeneralAdminCaller(req);
 }
 
 function isValidVideoMagicBytes(bytes: Uint8Array, mime: string): boolean {

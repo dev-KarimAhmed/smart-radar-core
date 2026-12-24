@@ -71,7 +71,7 @@ export async function POST(req: Request) {
       case 'update_language':
         return await handleUpdateLanguage(body, effectiveUserId);
       case 'update_tier':
-        return await handleUpdateTier(body, effectiveUserId);
+        return await handleUpdateTier(body, effectiveUserId, admin.id);
       case 'force_clear_trip':
         return await handleForceClearTrip(effectiveUserId);
       case 'topup_minutes':

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
+  CLIENT_RANK_INCREASE,
   MARKET_FLOOR_FACTOR,
   rankIncreaseFactorForTier,
   warnFactorForTier,
@@ -10,7 +11,7 @@ import {
 
 /**
  * These numbers are a product decision, restated verbatim:
- *   برونزي 1-5% · فضي 0% · ذهبي 1-10% · بلاتيني 1-20%
+ *   برونزي 0% · فضي 1-5% · ذهبي 1-10% · بلاتيني 1-20% · ماسي 1-25%
  * and a warning above 15% unless the captain's own rank already allows more.
  *
  * They are duplicated in public.offer_band_for_rank. This test is what keeps the copy in
@@ -21,8 +22,8 @@ const EXPECTED: Array<[CaptainTier, number, number]> = [
   ['DIAMOND', 0.25, 0.25],
   ['PLATINUM', 0.2, 0.2],
   ['GOLD', 0.1, 0.15],
-  ['BRONZE', 0.05, 0.15],
-  ['SILVER', 0.0, 0.15],
+  ['SILVER', 0.05, 0.15],
+  ['BRONZE', 0.0, 0.15],
 ];
 
 test('each rank grants exactly its stated increase', () => {
@@ -42,13 +43,17 @@ test('DIAMOND and PLATINUM are the ranks whose own allowance clears the general 
   assert.deepEqual(clearsLine, ['DIAMOND', 'PLATINUM']);
 });
 
-test('SILVER is granted less than BRONZE — deliberate, not a typo', () => {
+test('BRONZE is granted less than SILVER, following the single rank order', () => {
   // Pinned so the inversion cannot be "tidied up" without this failing and forcing the
   // question back to the product owner.
   assert.ok(
-    rankIncreaseFactorForTier('SILVER') < rankIncreaseFactorForTier('BRONZE'),
-    'SILVER grants less than BRONZE by design',
+    rankIncreaseFactorForTier('BRONZE') < rankIncreaseFactorForTier('SILVER'),
+    'BRONZE grants less than SILVER',
   );
+});
+
+test('the client rank percentages stay ready behind their own switch', () => {
+  assert.deepEqual(CLIENT_RANK_INCREASE, { DIAMOND: 0.25, PLATINUM: 0.2, GOLD: 0.15, SILVER: 0.1, BRONZE: 0 });
 });
 
 test('an unrecognised rank grants nothing rather than guessing', () => {

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Bell, ChevronDown, FileCheck2, ShieldAlert } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -17,6 +17,14 @@ import {
 } from './legal/legal-declarations-styles';
 import { LegalDeclarationCard } from './legal/legal-declaration-card';
 import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
+import { buildSafeFallbackSerial } from '@/shared/lib/atomic-serial';
+import { isLinksSectorEnabled } from '@/features/links/contract';
+import { fetchCaptainLegalConsentRecords } from '@/features/referral/contract';
+import {
+  isCaptainPeerLinkingUiEnabled,
+  mapCaptainConsentRecordsToLegalDeclarations,
+  mergeLegalDeclarationsWithCloudConsents,
+} from '../../services/captain-consent-log-adapter';
 
 export * from './legal/legal-declarations-styles';
 export * from './legal/legal-declarations-helpers';
@@ -28,26 +36,42 @@ export function HistoryLegalDeclarations({ isArabic = true }: HistoryLegalDeclar
   const [declarations, setDeclarations] = useState<LegalDeclarationRecord[]>([]);
   const [isExpanded, setIsExpanded] = useState(false);
 
-  const handleToggleExpand = () => {
-    const next = !isExpanded;
-    setIsExpanded(next);
-    if (next && hasLegalUnread) {
-      for (const n of legalNotifications) {
-        if (!n.read) void markAsRead(n.id);
+  const handleToggleExpand = useCallback(() => {
+    setIsExpanded((prev) => {
+      const next = !prev;
+      if (next && hasLegalUnread) {
+        for (const n of legalNotifications) {
+          if (!n.read) void markAsRead(n.id);
+        }
       }
-    }
-  };
+      return next;
+    });
+  }, [hasLegalUnread, legalNotifications, markAsRead]);
+
+  const handleHeaderKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handleToggleExpand();
+      }
+    },
+    [handleToggleExpand],
+  );
+
+  const userRole = ((user as any)?.role || '').toLowerCase();
+  const isCaptain = userRole === 'driver' || userRole === 'captain';
 
   useEffect(() => {
     if (!user?.uid) return;
+    let cancelled = false;
 
-    const loadRecords = () => {
+    const buildLocalItems = (): LegalDeclarationRecord[] => {
       let items = getStoredLegalDeclarations(user.uid);
       // If user has no local declaration yet, synthesize initial registration declaration
       if (items.length === 0) {
         const userCreatedAt = (user as any)?.created_at;
         const initialDate = userCreatedAt ? new Date(userCreatedAt) : new Date();
-        const fallbackSerial = user.serial_id || `U-${user.uid.slice(0, 6).toUpperCase()}`;
+        const fallbackSerial = user.serial_id || buildSafeFallbackSerial((user as any)?.role, user.uid);
         const defaultItem: LegalDeclarationRecord = {
           id: `DEC-${initialDate.getFullYear()}${String(initialDate.getMonth() + 1).padStart(2, '0')}-1001`,
           userId: user.uid,
@@ -61,7 +85,26 @@ export function HistoryLegalDeclarations({ isArabic = true }: HistoryLegalDeclar
         };
         items = [defaultItem];
       }
-      setDeclarations(items);
+      return items;
+    };
+
+    const loadRecords = () => {
+      const localItems = buildLocalItems();
+      setDeclarations(localItems);
+
+      // Group agreements exist only where the groups are open: the links sector switch or the build flag.
+      if (!isCaptain) return;
+
+      void Promise.resolve(isCaptainPeerLinkingUiEnabled() || isLinksSectorEnabled())
+        .then((open) => (open ? fetchCaptainLegalConsentRecords() : []))
+        .then((cloudRows) => {
+          if (cancelled || cloudRows.length === 0) return;
+          const mapped = mapCaptainConsentRecordsToLegalDeclarations(cloudRows, isArabic);
+          setDeclarations(mergeLegalDeclarationsWithCloudConsents(localItems, mapped));
+        })
+        .catch(() => {
+          // Offline-first resilience: preserve local declarations silently
+        });
     };
 
     loadRecords();
@@ -71,13 +114,11 @@ export function HistoryLegalDeclarations({ isArabic = true }: HistoryLegalDeclar
     window.addEventListener('radar-legal-declaration-recorded', handleNewRecord);
     window.addEventListener('radar_navigate_to_legal_record', handleExpandLegal);
     return () => {
+      cancelled = true;
       window.removeEventListener('radar-legal-declaration-recorded', handleNewRecord);
       window.removeEventListener('radar_navigate_to_legal_record', handleExpandLegal);
     };
-  }, [user?.uid, user?.serial_id, (user as any)?.created_at, isArabic]);
-
-  const userRole = ((user as any)?.role || '').toLowerCase();
-  const isCaptain = userRole === 'driver' || userRole === 'captain';
+  }, [user?.uid, user?.serial_id, (user as any)?.role, (user as any)?.created_at, isArabic, isCaptain]);
 
   return (
     <Card className={styles.card} dir={isArabic ? 'rtl' : 'ltr'}>
@@ -87,12 +128,7 @@ export function HistoryLegalDeclarations({ isArabic = true }: HistoryLegalDeclar
           role="button"
           tabIndex={0}
           onClick={handleToggleExpand}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              handleToggleExpand();
-            }
-          }}
+          onKeyDown={handleHeaderKeyDown}
           className={styles.headerButton}
         >
           <div className={styles.headerRow}>

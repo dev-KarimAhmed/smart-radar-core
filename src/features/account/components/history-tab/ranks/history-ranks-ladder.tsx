@@ -1,7 +1,6 @@
-import React from 'react';
 import { Zap, CheckCircle2, Lock, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { CAPTAIN_RANK_RULES, type CaptainRankName } from '@/features/captain/services/captain-rank';
+import type { CaptainRankName } from '@/features/captain/services/captain-rank';
 import { RANK_DETAILS, RANK_HIERARCHY } from './history-ranks-types';
 
 interface HistoryRanksLadderProps {
@@ -15,9 +14,6 @@ export function HistoryRanksLadder({
   currentRank,
   currentRankIndex,
 }: HistoryRanksLadderProps) {
-  const nextRank = currentRankIndex < RANK_HIERARCHY.length - 1 ? RANK_HIERARCHY[currentRankIndex + 1] : null;
-  const nextRankRules = nextRank ? CAPTAIN_RANK_RULES[nextRank] : null;
-
   return (
     <div className="space-y-3">
       {/* 2. Rank Progression Ladder */}
@@ -30,7 +26,6 @@ export function HistoryRanksLadder({
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
           {RANK_HIERARCHY.map((rankKey, idx) => {
             const meta = RANK_DETAILS[rankKey];
-            const rules = CAPTAIN_RANK_RULES[rankKey];
             const isPassed = idx <= currentRankIndex;
             const isCurrent = rankKey === currentRank;
 
@@ -76,8 +71,8 @@ export function HistoryRanksLadder({
           <ShieldCheck className="h-4 w-4 text-teal-400 shrink-0 mt-0.5" />
           <span>
             {isArabic
-              ? 'الاشتراك مالي موحد وثابت لجميع الرتب؛ لا يشتري الدفع رتبة أعلى، بل تتوسع الميزات تلقائياً وفق معادلة الصعود الهجينة (المفضلة 40%، النشاط 35%، التقييم 25%) مع درع أمان 7 أيام يمنع الهبوط الآلي الفوري.'
-              : 'Single unified subscription across all tiers. Payment never buys higher rank; capabilities expand automatically via the Sovereign Dual-Key formula with a 7-day safety shield against instant demotion.'}
+              ? 'الاشتراك موحد لجميع الرتب ولا يمنح الدفع رتبة أعلى أو حقوقاً مالية تلقائية؛ تُحتسب الرتبة مركزياً على الخادم وفق سلم الرتب الموحّد (برونزي ← فضي ← ذهبي ← بلاتيني ← ماسي) بوقت عرض موحّد للشرائح دون تفاوت، وتُضبط السعات حصراً من إعدادات المنصة المعتمدة.'
+              : 'Unified subscription across all tiers; payment never buys higher rank or automatic financial entitlements. Ranks are server-authoritative on the unified 5-tier ladder with unified slide display time and Admin Config-governed capacities.'}
           </span>
         </div>
       </div>

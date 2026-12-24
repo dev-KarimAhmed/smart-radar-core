@@ -9,6 +9,7 @@ import { getLandingPageUrl } from '@/lib/constants';
 import type { CaptainScreen } from '../../state/captain-state-machine';
 import { MarketStatusIndicator } from '../market-status-indicator';
 import { CaptainReferralCopyButton } from './captain-referral-copy-button';
+import { LinksNetworkButton } from '@/features/links/components/contract';
 import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 import { BrandLogo } from '@/shared/components/brand-logo';
 import { ThemeToggleButton } from '@/shared/components/theme/theme-toggle-button';
@@ -124,6 +125,7 @@ export function CaptainHeader({
         <div className={styles.actionsWrap}>
           <CqmHelpButton topic="captainHeader" />
           <ThemeToggleButton />
+          <LinksNetworkButton isArabic={isRtl} />
           <CaptainReferralCopyButton user={user} isArabic={isRtl} />
           <button
             type="button"

@@ -1,10 +1,12 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { useTranslations } from 'next-intl';
 import { Copy, Check, Link2, X } from 'lucide-react';
 import type { User } from '@/core/types';
 import { cn } from '@/lib/utils';
 import { buildCaptainReferralLink } from '@/features/referral/services/captain-referral';
+import { resolveInviteCaptainIdentifier } from '@/shared/lib/atomic-serial';
 
 interface CaptainReferralCopyButtonProps {
   user?: User | null;
@@ -19,15 +21,18 @@ export function CaptainReferralCopyButton({
   className,
   iconClassName = 'h-4 w-4 shrink-0',
 }: CaptainReferralCopyButtonProps) {
+  const t = useTranslations('referral.copyButton');
   const [copied, setCopied] = useState(false);
   const [showSnackbar, setShowSnackbar] = useState(false);
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const captainIdentifier = user?.serial_id || user?.uid || 'CAPTAIN';
-  const referralLink =
-    typeof window !== 'undefined'
+  const referralLink = useMemo(() => {
+    const captainIdentifier = resolveInviteCaptainIdentifier(user?.serial_id, user?.uid);
+    if (!captainIdentifier) return '';
+    return typeof window !== 'undefined'
       ? buildCaptainReferralLink(captainIdentifier)
       : `/register/rider?ref=${captainIdentifier}`;
+  }, [user?.serial_id, user?.uid]);
 
   useEffect(() => {
     return () => {
@@ -35,7 +40,8 @@ export function CaptainReferralCopyButton({
     };
   }, []);
 
-  const handleCopy = async () => {
+  const handleCopy = useCallback(async () => {
+    if (!referralLink) return;
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard) {
         await navigator.clipboard.writeText(referralLink);
@@ -59,14 +65,19 @@ export function CaptainReferralCopyButton({
     } catch {
       // fallback
     }
-  };
+  }, [referralLink]);
 
-  const buttonTitle = isArabic ? 'نسخ رابط إحالة الركاب' : 'Copy Passenger Referral Link';
+  const handleCloseSnackbar = useCallback(() => {
+    setShowSnackbar(false);
+  }, []);
+
+  const buttonTitle = t('buttonTitle');
 
   return (
     <>
       <button
         type="button"
+        disabled={!referralLink}
         onClick={handleCopy}
         aria-label={buttonTitle}
         title={buttonTitle}
@@ -99,20 +110,18 @@ export function CaptainReferralCopyButton({
             <div className="flex-1 min-w-0">
               <p className="text-xs sm:text-sm font-black text-[#14F5D5] flex items-center gap-1.5">
                 <Check className="h-3.5 w-3.5 text-emerald-400 stroke-[3]" />
-                <span>{isArabic ? 'تم نسخ رابط إحالة الركاب بنجاح!' : 'Passenger Referral Link Copied!'}</span>
+                <span>{t('copiedTitle')}</span>
               </p>
               <p className="mt-1 text-[11px] sm:text-xs font-medium text-slate-300 leading-relaxed">
-                {isArabic
-                  ? 'شاركه مع الركاب لربطهم بك كمفضلين تلقائياً، واكسب النقاط لترقية رتبتك إلى الماسي وزيادة أرباحك وعروضك.'
-                  : 'Share it with riders to link them as your favorites automatically, earn points to boost your rank to Diamond, and maximize your earnings.'}
+                {t('copiedDesc')}
               </p>
             </div>
 
             <button
               type="button"
-              onClick={() => setShowSnackbar(false)}
+              onClick={handleCloseSnackbar}
               className="p-1 text-slate-400 hover:text-white transition-colors rounded-lg cursor-pointer shrink-0"
-              aria-label={isArabic ? 'إغلاق' : 'Close'}
+              aria-label={t('closeLabel')}
             >
               <X className="h-4 w-4" />
             </button>

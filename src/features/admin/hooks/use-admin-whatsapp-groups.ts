@@ -14,6 +14,8 @@ import { AdminWhatsAppGroupsApiError, defaultAdminWhatsAppGroupsGateway, type Ad
 export interface UseAdminWhatsAppGroupsDeps {
   gateway?: Pick<AdminWhatsAppGroupsGateway, 'fetchGroups' | 'toggleStatus'>;
   copyText?: (text: string) => Promise<void>;
+  /** Spec 4.2: group minutes are the captains' available time, not completed-trip time. */
+  minutesByGroup?: Record<string, { total: number; month: number }>;
 }
 const defaultCopyText = (text: string): Promise<void> =>
   typeof navigator !== 'undefined' && navigator.clipboard?.writeText ? navigator.clipboard.writeText(text) : Promise.reject(new Error('CLIPBOARD_UNAVAILABLE'));
@@ -102,9 +104,20 @@ export function useAdminWhatsAppGroups(deps?: UseAdminWhatsAppGroupsDeps): UseAd
 
   useEffect(() => { void loadData(); }, [loadData]);
 
+  const minutesByGroup = deps?.minutesByGroup;
+  // Totals, sorting and activity filters all read this one figure.
+  const timedGroups = useMemo(
+    () => groups.map((g) => ({
+      ...g,
+      totalQualifiedSeconds: (minutesByGroup?.[g.id]?.total ?? 0) * 60,
+      currentMonthQualifiedSeconds: (minutesByGroup?.[g.id]?.month ?? 0) * 60,
+    })),
+    [groups, minutesByGroup],
+  );
+
   const zoneView = useMemo(
-    () => filterAndSortWhatsAppGroupZones(groups, { searchTerm, statusFilter, governorateFilter, districtFilter, activityFilter, sortMode }, t('zoneUnassigned')),
-    [activityFilter, districtFilter, governorateFilter, groups, searchTerm, sortMode, statusFilter, t],
+    () => filterAndSortWhatsAppGroupZones(timedGroups, { searchTerm, statusFilter, governorateFilter, districtFilter, activityFilter, sortMode }, t('zoneUnassigned')),
+    [activityFilter, districtFilter, governorateFilter, timedGroups, searchTerm, sortMode, statusFilter, t],
   );
 
   const filteredCards = useMemo<AdminWhatsAppGroupCardItem[]>(
@@ -126,7 +139,7 @@ export function useAdminWhatsAppGroups(deps?: UseAdminWhatsAppGroupsDeps): UseAd
     for (const g of groups) if (!g.ownerUnlinkedAt) counts[g.leaderCaptainId] = (counts[g.leaderCaptainId] || 0) + 1;
     return counts;
   }, [groups]);
-  const totalQualifiedSecondsOverall = useMemo(() => serverSummary?.totalQualifiedSeconds ?? groups.reduce((acc, g) => acc + Math.max(0, g.totalQualifiedSeconds), 0), [groups, serverSummary]);
+  const totalQualifiedSecondsOverall = useMemo(() => timedGroups.reduce((acc, g) => acc + g.totalQualifiedSeconds, 0), [timedGroups]);
   const totalMembersOverall = useMemo(() => serverSummary?.totalActiveMembers ?? groups.reduce((acc, g) => acc + Math.max(0, g.activeMembersCount), 0), [groups, serverSummary]);
   const hasActiveFilters = Boolean(searchTerm.trim() || statusFilter !== 'ALL' || governorateFilter !== 'ALL' || districtFilter !== 'ALL' || activityFilter !== 'ALL');
   const canResetFilters = hasActiveFilters || sortMode !== 'least_captain_ops';

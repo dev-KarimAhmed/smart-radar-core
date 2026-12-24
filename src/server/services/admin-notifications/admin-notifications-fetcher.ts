@@ -2,17 +2,22 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import { encodeNotificationPayload } from '@/shared/utils/notification-i18n';
 import { AdminNotificationItem, AdminNotificationsSummary } from './admin-notifications-types';
 
-export async function fetchAdminNotifications(adminId: string): Promise<{
+export async function fetchAdminNotifications(
+  adminId: string,
+  { includeReceipts }: { includeReceipts: boolean },
+): Promise<{
   summary: AdminNotificationsSummary;
   notifications: AdminNotificationItem[];
 }> {
   // 1. Fetch pending receipts
-  const { data: rawReceipts } = await supabaseAdmin
-    .from('wallet_transactions')
-    .select('*')
-    .eq('status', 'PENDING')
-    .order('created_at', { ascending: false })
-    .limit(50);
+  const { data: rawReceipts } = includeReceipts
+    ? await supabaseAdmin
+        .from('wallet_transactions')
+        .select('*')
+        .eq('status', 'PENDING')
+        .order('created_at', { ascending: false })
+        .limit(50)
+    : { data: [] };
 
   const pendingReceipts = rawReceipts || [];
   const receiptProfileIds = Array.from(new Set(pendingReceipts.map((r) => r.profile_id).filter(Boolean)));

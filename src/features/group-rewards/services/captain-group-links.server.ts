@@ -100,10 +100,11 @@ export async function handleGetMyGroupLinks(req: Request, db: Db = supabaseAdmin
 /**
  * The captain unlinks themself from one of their own group links: the link stops accepting new
  * joins (join RPCs require owner_unlinked_at IS NULL), while everyone who already joined stays a
- * member and keeps counting for this captain.
+ * member and keeps counting for this captain. A link an admin already disabled is refused:
+ * stamping owner_unlinked_at on it would lift the admin's cut-off and resume the reward count.
  */
-export async function handleUnlinkMyGroupLink(req: Request, db: Db = supabaseAdmin) {
-  const caller = await getVerifiedUser(req, { allowSuspended: true });
+export async function handleUnlinkMyGroupLink(req: Request, db: Db = supabaseAdmin, verifyCaller: typeof getVerifiedUser = getVerifiedUser) {
+  const caller = await verifyCaller(req, { allowSuspended: true });
   if (!caller) return NextResponse.json({ success: false, error: 'authentication_required' }, { status: 401, headers: NO_STORE });
   try {
     const body = (await req.json().catch(() => null)) as { id?: unknown; action?: unknown } | null;
@@ -112,17 +113,21 @@ export async function handleUnlinkMyGroupLink(req: Request, db: Db = supabaseAdm
       return NextResponse.json({ success: false, error: 'invalid_request' }, { status: 400, headers: NO_STORE });
     }
     const { data: link, error: linkErr } = await db.from('whatsapp_group_links')
-      .select('id, leader_captain_id, owner_unlinked_at').eq('id', id).maybeSingle();
+      .select('id, leader_captain_id, status, owner_unlinked_at').eq('id', id).maybeSingle();
     if (linkErr) throw linkErr;
     if (!link || link.leader_captain_id !== caller.id) {
       return NextResponse.json({ success: false, error: 'group_not_found' }, { status: 404, headers: NO_STORE });
     }
     if (link.owner_unlinked_at) return NextResponse.json({ success: true, alreadyUnlinked: true }, { headers: NO_STORE });
+    const alreadyDisabled = () => NextResponse.json({ success: false, error: 'link_already_disabled' }, { status: 409, headers: NO_STORE });
+    if (String(link.status || '').toUpperCase() !== 'ACTIVE') return alreadyDisabled();
     const now = new Date().toISOString();
-    const { error } = await db.from('whatsapp_group_links')
+    const { data: updated, error } = await db.from('whatsapp_group_links')
       .update({ status: 'INACTIVE', owner_unlinked_at: now, updated_at: now })
-      .eq('id', id).eq('leader_captain_id', caller.id).is('owner_unlinked_at', null);
+      .eq('id', id).eq('leader_captain_id', caller.id).eq('status', 'ACTIVE').is('owner_unlinked_at', null)
+      .select('id').maybeSingle();
     if (error) throw error;
+    if (!updated) return alreadyDisabled();
     console.info('[My Group Links] captain_self_unlink:', { captainId: caller.id, groupId: id });
     return NextResponse.json({ success: true, unlinkedAt: now }, { headers: NO_STORE });
   } catch (err: unknown) {

@@ -18,6 +18,63 @@ export type {
   ReferredRiderInfo,
 } from './services/referral-types';
 
+export {
+  acceptCaptainGroupInvitation,
+  leaveCaptainAdvertisingGroup,
+  fetchCaptainLegalConsentRecords,
+  fetchCaptainPeerInvitations,
+  syncCaptainPeerQualificationStage,
+} from './services/captain-peer-linking';
+
+export type {
+  AcceptCaptainGroupConsentResult,
+  LeaveCaptainGroupResult,
+  CaptainLegalConsentRecord,
+  CaptainPeerInvitationRow,
+  SyncCaptainQualificationResult,
+} from './services/captain-peer-linking';
+
+export {
+  fetchTwoLayerCaptainGroup,
+  requestCaptainBlueGroupJoin,
+  cancelCaptainBlueGroupJoin,
+  fetchCaptainBlueGroupJoinRequests,
+  reviewCaptainBlueGroupJoin,
+  fetchCaptainGroupAdvertisingAudienceCount,
+  fetchCaptainGroupWalletSummary,
+  setCaptainGroupAdParticipation,
+} from './services/captain-group-spread';
+
+export type {
+  TwoLayerCaptainGroupMemberRow,
+  TwoLayerCaptainGroupResponse,
+  BlueJoinRequestResult,
+  BlueJoinCancelResult,
+  BlueJoinPendingItem,
+  BlueJoinRequestsListResult,
+  BlueJoinReviewResponse,
+  CaptainGroupAdvertisingAudienceCountResult,
+  CaptainGroupWalletSummaryResult,
+  CaptainGroupAdParticipationResult,
+} from './services/captain-group-spread';
+
+export {
+  sendCaptainGroupAdInvitation,
+  respondCaptainGroupAdInvitation,
+  cancelCaptainGroupAdInvitation,
+  fetchCaptainGroupAdInboxAndActiveAds,
+} from './services/captain-group-ad-invitations';
+
+export type {
+  SendGroupAdInvitationResult,
+  RespondGroupAdInvitationResult,
+  CancelGroupAdInvitationResult,
+  IncomingGroupAdInvitationItem,
+  OutgoingGroupAdInvitationItem,
+  ActiveGroupWalletAdItem,
+  GroupAdInboxAndActiveAdsResult,
+} from './services/captain-group-ad-invitations';
+
 import {
   claimCaptainReferral,
   claimServerPendingReferral,

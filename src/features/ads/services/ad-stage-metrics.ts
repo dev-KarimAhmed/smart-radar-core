@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase-client';
 
 const AD_BATCH_WRITE_LIMIT = 50;
+const AD_EVENT_BUFFER_MAX = AD_BATCH_WRITE_LIMIT * 4;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type AdEventType = 'impression' | 'swipe' | 'click';
@@ -19,12 +20,30 @@ const supabaseAnonKey = runtimeEnv.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const adEventBuffer: AdMetricEvent[] = [];
 let isAdEventFlushInFlight = false;
 
+// flush_ad_campaign_metrics is callable by signed-in users only (anon EXECUTE revoked in
+// 20261216121000_links_phase1_hardening.sql). The exit flush runs synchronously on pagehide, so it
+// cannot await getSession(); it reads the access token kept here instead.
+let latestAccessToken: string | null = null;
+let isTokenListenerAttached = false;
+
+function ensureAccessTokenListener(): void {
+  if (isTokenListenerAttached || typeof window === 'undefined') return;
+  isTokenListenerAttached = true;
+  void supabase.auth.getSession().then(({ data }) => {
+    latestAccessToken = data.session?.access_token ?? null;
+  }).catch(() => {});
+  supabase.auth.onAuthStateChange((_event, session) => {
+    latestAccessToken = session?.access_token ?? null;
+  });
+}
+
 export function shouldTrackAd(ad: any): boolean {
   return !!ad?.id && !ad.isPlaceholder && uuidPattern.test(String(ad.id));
 }
 
 export function enqueueAdEvent(ad: any, eventType: AdEventType): void {
   if (!shouldTrackAd(ad)) return;
+  ensureAccessTokenListener();
 
   adEventBuffer.push({
     ad_id: String(ad.id),
@@ -51,6 +70,10 @@ export async function flushAdEventBuffer(): Promise<void> {
     if (error) throw error;
   } catch (error) {
     adEventBuffer.unshift(...batch);
+    // A signed-out viewer is refused every time; keep the queue bounded instead of growing forever.
+    if (adEventBuffer.length > AD_EVENT_BUFFER_MAX) {
+      adEventBuffer.splice(0, adEventBuffer.length - AD_EVENT_BUFFER_MAX);
+    }
     if (process.env.NODE_ENV !== 'production') {
       console.warn('[AdStage] ad metrics stayed queued:', error);
     }
@@ -64,7 +87,8 @@ export function flushAdEventBufferOnExit(): void {
 
   const batch = adEventBuffer.splice(0, adEventBuffer.length);
 
-  if (!supabaseUrl || !supabaseAnonKey) {
+  // No signed-in session: the server would refuse the call, so the events stay queued.
+  if (!supabaseUrl || !supabaseAnonKey || !latestAccessToken) {
     adEventBuffer.unshift(...batch);
     return;
   }
@@ -75,7 +99,7 @@ export function flushAdEventBufferOnExit(): void {
       keepalive: true,
       headers: {
         apikey: supabaseAnonKey,
-        authorization: `Bearer ${supabaseAnonKey}`,
+        authorization: `Bearer ${latestAccessToken}`,
         'content-type': 'application/json',
       },
       body: JSON.stringify({ p_events: batch }),

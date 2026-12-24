@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/features/auth/contract';
 import LoginPage from '@/features/auth/components/login-page';
 import { useLocale, useTranslations } from "next-intl";
-import { storePendingCaptainReferral, clearPendingCaptainReferral, removeReferralParamFromUrl } from '@/features/referral/services/captain-referral';
+import { storePendingCaptainReferral, clearPendingCaptainReferral, removeReferralParamFromUrl } from '@/features/referral/contract';
 import { capturePendingWhatsAppGroupFromUrl } from '@/features/whatsapp-groups/contract';
 
 const styles = {

@@ -15,6 +15,8 @@ export interface GroupLinkRewardCardView {
   schemaReady: boolean;
   usageDuration: string;
   consumedMinutesText: string;
+  /** Free-month minutes left out of the reward; empty when there are none. */
+  freeMinutesText: string;
   contributingCaptains: number;
   hoursText: string;
   rateInput: string;
@@ -32,6 +34,8 @@ export interface GroupLinkRewardCardView {
 
 export interface UseAdminGroupLinkRewardsResult {
   loading: boolean;
+  /** Available-time minutes per group link; undefined until the figures arrive. */
+  minutesByGroup: Record<string, { total: number; month: number }> | undefined;
   reload: () => Promise<void>;
   getCardView: (groupId: string) => GroupLinkRewardCardView;
   getCaptainDefault: (captainId: string) => GroupLinkCaptainDefault | null;
@@ -108,26 +112,34 @@ export function useAdminGroupLinkRewards(isArabic: boolean): UseAdminGroupLinkRe
     const parsedDraft = draft === undefined ? savedRate : parseRewardHourRate(draft);
     const effectiveRate = parsedDraft ?? savedRate;
     const minutes = Math.floor(row.consumedMinutes);
+    const free = Math.floor(row.freeMinutes ?? 0);
+    const billable = Math.max(0, minutes - free);
     return {
       ready: loaded,
       schemaReady,
       usageDuration: loaded ? formatOperationalDuration(minutes * 60, unitLabels) : '…',
-      consumedMinutesText: formatRewardNumber(minutes, 0),
+      consumedMinutesText: formatRewardNumber(billable, 0),
+      freeMinutesText: free > 0 ? formatRewardNumber(free, 0) : '',
       contributingCaptains: row.contributingCaptains,
-      hoursText: formatRewardNumber(consumedMinutesToHours(minutes), 2),
+      hoursText: formatRewardNumber(consumedMinutesToHours(billable), 2),
       rateInput,
       defaultRateText: formatRewardNumber(row.defaultHourRate),
       isCustomRate: row.customHourRate !== null,
       isDirty: draft !== undefined && parsedDraft !== null && parsedDraft !== savedRate,
       isInvalid: draft !== undefined && parsedDraft === null,
       isSaving: savingId === groupId,
-      dueText: formatRewardNumber(computeRewardDue(minutes, effectiveRate)),
+      dueText: formatRewardNumber(computeRewardDue(billable, effectiveRate)),
       currency: (isArabic ? row.currencyAr : row.currencyEn) || row.currencyAr || row.currencyEn,
       onRateChange: (value: string) => setDrafts((prev) => ({ ...prev, [groupId]: value })),
       onSave: () => { if (parsedDraft !== null) void persistRate(groupId, parsedDraft); },
       onResetToDefault: () => { void persistRate(groupId, null); },
     };
   }, [drafts, isArabic, loaded, persistRate, rows, savingId, schemaReady, unitLabels]);
+
+  const minutesByGroup = useMemo(
+    () => (loaded ? Object.fromEntries(Object.values(rows).map((r) => [r.groupId, { total: Math.floor(r.consumedMinutes), month: Math.floor(r.monthMinutes ?? 0) }])) : undefined),
+    [loaded, rows],
+  );
 
   const getCaptainDefault = useCallback((captainId: string) => captainDefaults[captainId] || null, [captainDefaults]);
   const getCaptainDefaultInfo = useCallback((captainId: string) => {
@@ -148,5 +160,5 @@ export function useAdminGroupLinkRewards(isArabic: boolean): UseAdminGroupLinkRe
     await reload();
   }, [reload, t, toast]);
 
-  return { loading, reload, getCardView, getCaptainDefault, getCaptainDefaultInfo, parseRate: parseRewardHourRate, saveRateForNewLink };
+  return { loading, minutesByGroup, reload, getCardView, getCaptainDefault, getCaptainDefaultInfo, parseRate: parseRewardHourRate, saveRateForNewLink };
 }

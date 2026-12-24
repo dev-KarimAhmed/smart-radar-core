@@ -3,6 +3,7 @@
 import React from 'react';
 import { Clock, Minus, Plus } from 'lucide-react';
 import type { MarketAverageTariff } from '../../hooks/use-price-per-km-setup';
+import { CLIENT_OFFER_RULES_ENABLED } from '../../services/offer-band';
 import { tariffModalStyles as styles } from './tariff-modal-styles';
 
 interface TariffComparisonGridProps {
@@ -82,7 +83,7 @@ export function TariffComparisonGrid({
         <div className={styles.silverWarningLine}>{t('tariffSilverReduceWarning')}</div>
       ) : null}
 
-      {isBelowMarket ? (
+      {isBelowMarket && !CLIENT_OFFER_RULES_ENABLED ? (
         <div
           role="alert"
           className="mb-3 flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs font-bold text-amber-200 text-start leading-relaxed"

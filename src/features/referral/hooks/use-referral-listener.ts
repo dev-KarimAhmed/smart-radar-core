@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
@@ -52,14 +52,21 @@ export function useReferralListener(isArabic = true) {
     if (typeof window === 'undefined') return;
 
     const handleClaimOutcome = (res: Awaited<ReturnType<typeof claimCaptainReferral>>) => {
-      if (res.success && res.captain_name && res.status !== 'already_linked_to_this_captain') {
-        window.sessionStorage.setItem('radar_just_linked_captain_name', res.captain_name);
+      const captainDisplayName =
+        res.captain_name?.trim() || (isArabic ? 'كابتنك المعلن المعتمد' : 'Your Captain');
+
+      if (res.success && res.status === 'pending_group_consent') {
+        window.sessionStorage.removeItem('radar_just_linked_captain_name');
+        toast({
+          title: t('pendingGroupConsentTitle'),
+          description: t('pendingGroupConsentDesc', { captainName: captainDisplayName }),
+        });
+      } else if (res.success && res.captain_name && res.status !== 'already_linked_to_this_captain') {
+        window.sessionStorage.removeItem('radar_just_linked_captain_name');
         window.dispatchEvent(new CustomEvent('radar_favorites_updated'));
         toast({
           title: t('linkedSuccessTitle'),
-          description: t('linkedSuccessDesc', {
-            captainName: res.captain_name.trim() || (isArabic ? 'كابتنك المعلن المعتمد' : 'Your Captain'),
-          }),
+          description: t('linkedSuccessDesc', { captainName: captainDisplayName }),
         });
       } else if (!res.success && res.error === 'already_linked_to_other_captain') {
         setConflictModalInfo({
@@ -67,58 +74,93 @@ export function useReferralListener(isArabic = true) {
           existingCaptainName: res.existing_captain_name || t('anotherCaptain'),
           existingCaptainSerial: res.existing_captain_serial || '',
         });
+      } else if (!res.success && res.error === 'invite_link_already_used') {
+        toast({ title: t('inviteAlreadyUsedTitle'), description: t('inviteAlreadyUsedDesc') });
+      } else if (!res.success && res.error === 'cannot_refer_self') {
+        toast({ title: t('selfReferralTitle'), description: t('selfReferralDesc') });
+      } else if (!res.success && res.error === 'captain_not_found') {
+        toast({ title: t('invalidReferralTitle'), description: t('invalidReferralDesc') });
+      } else if (!res.success && res.error === 'captain_peer_cycle_blocked') {
+        toast({ title: t('cycleBlockedTitle'), description: t('cycleBlockedDesc') });
+      } else if (
+        !res.success &&
+        (res.error === 'user_block_active' ||
+          res.error === 'account_restricted' ||
+          res.error === 'captain_account_restricted')
+      ) {
+        toast({ title: t('blockedOrRestrictedTitle'), description: t('blockedOrRestrictedDesc') });
       }
     };
 
-    // Server-side pending referral (stored at registration). Survives email confirmation in a new
-    // tab or on another device. Checked once per account per browser session.
-    try {
-      const serverCheckKey = `radar_server_referral_checked_${user.uid}`;
-      if (!window.sessionStorage.getItem(serverCheckKey)) {
-        window.sessionStorage.setItem(serverCheckKey, '1');
-        void claimServerPendingReferral().then((res) => {
-          if (res.error !== 'no_pending_referral') handleClaimOutcome(res);
-        });
-      }
-    } catch {
-      // ignore
-    }
+    let cancelled = false;
 
-    try {
-      const newlyRegisteredRef = window.sessionStorage.getItem('radar_newly_registered_referral');
-      if (newlyRegisteredRef && newlyRegisteredRef.trim()) {
-        window.sessionStorage.removeItem('radar_newly_registered_referral');
+    const runReferralClaimSequence = async () => {
+      try {
+        const serverCheckKey = `radar_server_referral_checked_${user.uid}`;
+        if (!window.sessionStorage.getItem(serverCheckKey)) {
+          window.sessionStorage.setItem(serverCheckKey, '1');
+          const serverRes = await claimServerPendingReferral();
+          if (cancelled) return;
+          if (serverRes.error !== 'no_pending_referral') {
+            clearPendingCaptainReferral();
+            removeReferralParamFromUrl();
+            window.sessionStorage.removeItem('radar_newly_registered_referral');
+            handleClaimOutcome(serverRes);
+            return;
+          }
+        }
+      } catch {
+        // ignore
+      }
+
+      if (cancelled) return;
+
+      try {
+        const newlyRegisteredRef = window.sessionStorage.getItem('radar_newly_registered_referral');
+        if (newlyRegisteredRef && newlyRegisteredRef.trim()) {
+          window.sessionStorage.removeItem('radar_newly_registered_referral');
+          clearPendingCaptainReferral();
+          removeReferralParamFromUrl();
+          const res = await claimCaptainReferral(newlyRegisteredRef.trim());
+          if (!cancelled) handleClaimOutcome(res);
+          return;
+        }
+      } catch {
+        // ignore
+      }
+
+      if (cancelled) return;
+
+      const urlRef = (() => {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          return (params.get('ref') || params.get('captain') || '').trim();
+        } catch {
+          return '';
+        }
+      })();
+
+      if (urlRef) {
         clearPendingCaptainReferral();
         removeReferralParamFromUrl();
-        void claimCaptainReferral(newlyRegisteredRef.trim()).then(handleClaimOutcome);
+        const res = await claimCaptainReferral(urlRef);
+        if (!cancelled) handleClaimOutcome(res);
         return;
       }
-    } catch {
-      // ignore
-    }
 
-    const urlRef = (() => {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        return (params.get('ref') || params.get('captain') || '').trim();
-      } catch {
-        return '';
+      const pending = getPendingCaptainReferral();
+      if (pending) {
+        clearPendingCaptainReferral();
+        removeReferralParamFromUrl();
       }
-    })();
+    };
 
-    if (urlRef) {
-      clearPendingCaptainReferral();
-      removeReferralParamFromUrl();
-      void claimCaptainReferral(urlRef).then(handleClaimOutcome);
-      return;
-    }
+    void runReferralClaimSequence();
 
-    const pending = getPendingCaptainReferral();
-    if (pending) {
-      clearPendingCaptainReferral();
-      removeReferralParamFromUrl();
-    }
-  }, [isEligibleReferralUser, user?.uid, user?.name, isArabic, t, toast]);
+    return () => {
+      cancelled = true;
+    };
+  }, [isEligibleReferralUser, user?.uid, isArabic, t, toast]);
 
   // 3. Welcome toast when user (rider or captain) registers through referral link
   useEffect(() => {
@@ -141,12 +183,14 @@ export function useReferralListener(isArabic = true) {
     }
   }, [isEligibleReferralUser, user?.uid, isArabic, t, toast]);
 
+  const closeConflictModal = useCallback(() => {
+    clearPendingCaptainReferral();
+    removeReferralParamFromUrl();
+    setConflictModalInfo((prev) => ({ ...prev, open: false }));
+  }, []);
+
   return {
     conflictModalInfo,
-    closeConflictModal: () => {
-      clearPendingCaptainReferral();
-      removeReferralParamFromUrl();
-      setConflictModalInfo((prev) => ({ ...prev, open: false }));
-    },
+    closeConflictModal,
   };
 }

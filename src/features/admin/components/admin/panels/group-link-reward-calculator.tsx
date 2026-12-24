@@ -48,6 +48,7 @@ export function GroupLinkRewardCalculator({ view }: GroupLinkRewardCalculatorPro
         <span>×</span>
         <span>{view.rateInput || '0'}</span>
       </div>
+      {view.freeMinutesText ? <p className={styles.warn}>{t('freeMinutesNote', { minutes: view.freeMinutesText })}</p> : null}
       <div className={styles.rateRow}>
         <span className={styles.rateLabel}>{t('rateLabel')}</span>
         <Input

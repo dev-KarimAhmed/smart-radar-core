@@ -87,7 +87,7 @@ export async function setFavoriteCaptain(
     try {
       const { error: upsertErr } = await supabase
         .from('rider_favorite_captains')
-        .upsert({ rider_id: riderId, captain_id: captainId }, { onConflict: 'rider_id,captain_id' });
+        .upsert({ rider_id: riderId, captain_id: captainId }, { onConflict: 'rider_id,captain_id', ignoreDuplicates: true });
       syncedRemote = !upsertErr;
     } catch (serverError) {
       if (process.env.NODE_ENV !== 'production') console.warn('[Favorites] Early server sync notice:', serverError);
@@ -106,7 +106,6 @@ export async function setFavoriteCaptain(
           captainMeta?.rank === 'DIAMOND' || captainMeta?.rank === 'GOLD' || captainMeta?.rank === 'BRONZE' || captainMeta?.rank === 'SILVER'
             ? captainMeta.rank
             : 'PLATINUM';
-        let serialId = captainMeta?.serialId || ('C-' + captainId.slice(0, 4).toUpperCase());
         let vehicleInfo = captainMeta?.vehicle || 'مركبة معتمدة';
 
         try {
@@ -126,8 +125,6 @@ export async function setFavoriteCaptain(
           else if (safeProf?.full_name) captainName = String(safeProf.full_name);
 
           if (safeProf?.phone) captainPhone = String(safeProf.phone);
-          if (safeCard?.serial_id) serialId = String(safeCard.serial_id);
-          else if (safeProf?.serial_id) serialId = String(safeProf.serial_id);
 
           const vehicleModel = safeCard?.vehicle_model || safeCard?.vehicle_brand;
           const plateNumber = safeCard?.plate_number;
@@ -176,7 +173,7 @@ export async function setFavoriteCaptain(
       if (isFavorite) {
         await supabase
           .from('rider_favorite_captains')
-          .upsert({ rider_id: riderId, captain_id: captainId }, { onConflict: 'rider_id,captain_id' });
+          .upsert({ rider_id: riderId, captain_id: captainId }, { onConflict: 'rider_id,captain_id', ignoreDuplicates: true });
       } else {
         await supabase
           .from('rider_favorite_captains')

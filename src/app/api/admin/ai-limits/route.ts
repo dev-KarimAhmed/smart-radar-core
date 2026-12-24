@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { verifyAdminCaller } from '@/lib/admin-auth-verifier';
+import { verifyAssistantContentAdmin } from '@/lib/admin-auth-verifier';
 import {
   getAiDailyLimits,
   saveAiDailyLimits,
@@ -8,7 +8,7 @@ import {
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request) {
-  const caller = await verifyAdminCaller(req);
+  const caller = await verifyAssistantContentAdmin(req);
   if (!caller) {
     return NextResponse.json({ success: false, error: 'غير مصرح لك بالوصول.' }, { status: 401 });
   }
@@ -22,7 +22,7 @@ export async function GET(req: Request) {
 }
 
 export async function PUT(req: Request) {
-  const caller = await verifyAdminCaller(req);
+  const caller = await verifyAssistantContentAdmin(req);
   if (!caller) {
     return NextResponse.json({ success: false, error: 'غير مصرح لك بالوصول.' }, { status: 401 });
   }

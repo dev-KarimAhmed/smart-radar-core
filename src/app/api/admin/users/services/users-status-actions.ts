@@ -5,6 +5,7 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { insertDualNotification } from './users-shared';
+import { isValidRankV2Tier } from '@/shared/server/rank-route-utils';
 
 export { handleUpdateStatus } from './users-status-update';
 
@@ -28,40 +29,33 @@ export async function handleUpdateLanguage(body: any, userId: string) {
   });
 }
 
-export async function handleUpdateTier(body: any, userId: string) {
+export async function handleUpdateTier(body: any, userId: string, adminActorId?: string) {
   const tier = String(body.tier).toUpperCase();
-  if (!['DIAMOND', 'PLATINUM', 'GOLD', 'BRONZE', 'SILVER'].includes(tier)) {
+  if (!isValidRankV2Tier(tier)) {
     return NextResponse.json({ success: false, error: 'الرتبة غير صحيحة' }, { status: 400 });
   }
 
-  const { data: currProfile } = await supabaseAdmin
-    .from('profiles')
-    .select('role')
-    .eq('id', userId)
-    .single();
+  const reason = typeof body.reason === 'string' && body.reason.trim().length > 0
+    ? body.reason.trim().slice(0, 160)
+    : 'ADMIN_MANUAL_OVERRIDE';
 
-  const originalRole = currProfile?.role || 'CAPTAIN';
+  const { data: rpcResult, error: rpcErr } = await supabaseAdmin.rpc('admin_set_captain_tier_atomic', {
+    p_target_user_id: userId,
+    p_new_tier: tier,
+    p_reason: reason,
+    p_admin_actor_id: adminActorId || null,
+  });
 
-  const { error: err1 } = await supabaseAdmin
-    .from('profiles')
-    .update({
-      role: 'RIDER',
-      tier,
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', userId);
-
-  if (err1) throw err1;
-
-  const { error: err2 } = await supabaseAdmin
-    .from('profiles')
-    .update({
-      role: originalRole,
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', userId);
-
-  if (err2) throw err2;
+  if (rpcErr || !rpcResult) {
+    console.error('[Admin API] admin_set_captain_tier_atomic failed:', rpcErr);
+    return NextResponse.json(
+      {
+        success: false,
+        error: 'تعذر تحديث الرتبة ذرياً؛ تأكد من تطبيق الهجرة #18 (20261222050000).',
+      },
+      { status: 503 },
+    );
+  }
 
   try {
     await supabaseAdmin.auth.admin.updateUserById(userId, {
@@ -72,6 +66,7 @@ export async function handleUpdateTier(body: any, userId: string) {
   }
 
   const tierNames: Record<string, string> = {
+    DIAMOND: 'الماسية 💠',
     PLATINUM: 'البلاتينية 💎',
     GOLD: 'الذهبية 🥇',
     BRONZE: 'البرونزية 🥉',
@@ -81,14 +76,14 @@ export async function handleUpdateTier(body: any, userId: string) {
   await insertDualNotification({
     id: `notif_tier_${userId}_${Date.now()}`,
     user_id: userId,
-    title: `ترقية سيادية: أصبحت رتبتك ${tierNames[tier] || tier} 🏆`,
-    description: `تهانينا يا كابتن معلن! قامت الإدارة بترقية رتبتك إلى (${tierNames[tier] || tier})، مما يمنحك مميزات تسعير وعروض أفضل على الرادار.`,
+    title: `تحديث الرتبة التشغيلية: ${tierNames[tier] || tier} 🏆`,
+    description: `تم تحديث رتبتك التشغيلية من قبل الإدارة إلى (${tierNames[tier] || tier}) وتوثيق القرار في سجل التدقيق المعتمد.`,
     type: 'admin_message',
     is_read: false,
     created_at: new Date().toISOString(),
   });
 
-  return NextResponse.json({ success: true, message: `تم تحديث الرتبة إلى ${tier}` });
+  return NextResponse.json({ success: true, message: `تم تحديث الرتبة ذرياً إلى ${tier}`, audit: rpcResult });
 }
 
 export async function handleForceClearTrip(userId: string) {

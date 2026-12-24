@@ -29,7 +29,7 @@ test('prioritizeRiderOffers: favorite captains float before non-favorites', () =
   assert.equal(sorted[0].id, 'offer-2', 'Favorite captain should float before higher-ranked non-favorite');
 });
 
-test('prioritizeRiderOffers: captain rank sorting (Diamond > Platinum > Gold > Bronze > Silver)', () => {
+test('prioritizeRiderOffers: captain rank sorting (Diamond > Platinum > Gold > Silver > Bronze)', () => {
   const offers = [
     { id: 'silver', driverRank: 'SILVER', finalFare: 10 },
     { id: 'gold', driverRank: 'GOLD', finalFare: 10 },
@@ -39,7 +39,7 @@ test('prioritizeRiderOffers: captain rank sorting (Diamond > Platinum > Gold > B
   ];
 
   const sorted = prioritizeRiderOffers(offers, [], null);
-  assert.deepEqual(sorted.map((o) => o.id), ['diamond', 'platinum', 'gold', 'bronze', 'silver']);
+  assert.deepEqual(sorted.map((o) => o.id), ['diamond', 'platinum', 'gold', 'silver', 'bronze']);
 });
 
 test('prioritizeRiderOffers: higher rating score floats before lower rating when rank is equal', () => {

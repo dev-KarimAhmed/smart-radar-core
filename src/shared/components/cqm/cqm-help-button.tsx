@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useCallback, useMemo, useState, type MouseEvent } from 'react';
 import { HelpCircle } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
@@ -32,18 +32,26 @@ export function CqmHelpButton({ topic, className, size = 'sm' }: CqmHelpButtonPr
 
   const title = t(`${topic}.title`);
   const summary = t(`${topic}.summary`);
-  const rawItems = t.raw(`${topic}.items`) as CqmHelpItem[] | undefined;
-  const items = Array.isArray(rawItems) ? rawItems : [];
+  const items = useMemo(() => {
+    const rawItems = t.raw(`${topic}.items`) as CqmHelpItem[] | undefined;
+    return Array.isArray(rawItems) ? rawItems : [];
+  }, [t, topic]);
+
+  const handleOpen = useCallback((e: MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setOpen(true);
+  }, []);
+
+  const handleStopPropagation = useCallback((e: MouseEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+  }, []);
 
   return (
     <>
       <button
         type="button"
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          setOpen(true);
-        }}
+        onClick={handleOpen}
         aria-label={isArabic ? `مساعدة: ${title}` : `Help: ${title}`}
         title={isArabic ? 'شرح ومساعدة' : 'Contextual help'}
         className={cn(
@@ -58,7 +66,7 @@ export function CqmHelpButton({ topic, className, size = 'sm' }: CqmHelpButtonPr
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           dir={dir}
-          onClick={(e) => e.stopPropagation()}
+          onClick={handleStopPropagation}
           className="max-w-md w-[94vw] rounded-3xl border border-teal-500/30 bg-[#0B0F19] text-white p-5 sm:p-6 shadow-2xl max-h-[85vh] overflow-y-auto"
         >
           <DialogHeader className="text-start space-y-2 pe-6">

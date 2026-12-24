@@ -74,7 +74,7 @@ export async function readCallerRole(userId: string, accessToken: string): Promi
 
   try {
     const response = await fetch(
-      `${config.url}/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=role&limit=1`,
+      `${config.url}/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=role,status&limit=1`,
       {
         headers: {
           apikey: config.anonKey,
@@ -86,7 +86,9 @@ export async function readCallerRole(userId: string, accessToken: string): Promi
     );
     if (!response.ok) return null;
 
-    const [row] = (await response.json()) as Array<{ role?: unknown }>;
+    const [row] = (await response.json()) as Array<{ role?: unknown; status?: unknown }>;
+    const status = String(row?.status || 'ACTIVE').toUpperCase();
+    if (status === 'BANNED' || status === 'SUSPENDED') return null;
     return typeof row?.role === 'string' ? row.role.toUpperCase() : null;
   } catch (error) {
     console.error('[supabase-identity] role lookup failed:', error);

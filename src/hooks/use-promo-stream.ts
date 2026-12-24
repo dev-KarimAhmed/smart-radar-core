@@ -14,7 +14,7 @@ function mapCampaignRow(row: Record<string, any>, tAuto: any): SovereignAd {
     content: {
       title: row.title_ar || row.title || row.content?.title || '',
       description: row.description_ar || row.description || row.content?.description || '',
-      posterUrl: row.image_url || row.poster_url || row.content?.posterUrl || '',
+      posterUrl: row.image_url || row.poster_url || row.media_url || row.content?.posterUrl || '',
     },
     action: {
       buttonText: row.cta_ar || row.button_text || row.action?.buttonText || tAuto('showDetails'),
@@ -23,8 +23,8 @@ function mapCampaignRow(row: Record<string, any>, tAuto: any): SovereignAd {
     forDriver: readAdAudience(row) === 'captain',
     targetDistrict: row.district_id ? String(row.district_id) : row.targetDistrict,
     targetGovernorate: row.governorate_id ? String(row.governorate_id) : row.targetGovernorate,
-    phone: row.phone || '',
-    whatsapp: row.whatsapp || '',
+    phone: row.phone || row.phone_link || '',
+    whatsapp: row.whatsapp || row.whatsapp_link || '',
   } as SovereignAd;
 }
 

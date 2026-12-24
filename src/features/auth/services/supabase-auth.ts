@@ -1,3 +1,4 @@
+import { clearPendingLinksInvite, getPendingLinksInvite } from '@/features/links/contract';
 import {
   buildRiderSignUpMetadata,
   buildUserFromSupabaseAuth,
@@ -75,6 +76,7 @@ export async function signUpRiderWithPhone(input: RiderSupabaseSignUpInput) {
       districtId: input.districtId,
       captainProfile: input.captainProfile || null,
       ref: input.referralRef?.trim() || undefined,
+      invite: getPendingLinksInvite() || undefined,
       lang: input.lang || (typeof window !== 'undefined' ? (window.localStorage.getItem('radar_dashboard_language') === 'en' ? 'en' : 'ar') : 'ar'),
     }),
   });
@@ -88,6 +90,8 @@ export async function signUpRiderWithPhone(input: RiderSupabaseSignUpInput) {
   if (!response.ok || !resData?.success) {
     throw new Error(resData?.error || 'فشل إنشاء الحساب. حاول مرة أخرى.');
   }
+  // The server now holds the invite for the new account; the next sign-up on this device starts clean.
+  clearPendingLinksInvite();
 
   return {
     user: {
