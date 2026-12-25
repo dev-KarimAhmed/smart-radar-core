@@ -37,14 +37,20 @@ export function AdLayersCarousel({
   const [activeIndex, setActiveIndex] = useState(0);
   const total = adsToUse.length;
   const safeIndex = total > 0 ? activeIndex % total : 0;
+  const activeAd = total > 0 ? adsToUse[safeIndex] : null;
+  const isActiveVideo = Boolean(
+    activeAd?.content?.media?.type === 'video' && activeAd?.content?.media?.url
+      ? activeAd.content.media.url
+      : activeAd?.videoUrl,
+  );
 
   useEffect(() => {
-    if (total <= 1 || isPaused || isTakeoverOpen) return;
+    if (total <= 1 || isPaused || isTakeoverOpen || isActiveVideo) return;
     const timer = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % total);
     }, 4000);
     return () => window.clearInterval(timer);
-  }, [total, isPaused, isTakeoverOpen]);
+  }, [total, isPaused, isTakeoverOpen, isActiveVideo]);
 
   const handleScroll = useCallback(
     (direction: 'left' | 'right') => {
@@ -65,9 +71,8 @@ export function AdLayersCarousel({
     [total, adStageDirection, adsToUse],
   );
 
-  if (total === 0) return null;
+  if (total === 0 || !activeAd) return null;
 
-  const activeAd = adsToUse[safeIndex];
   const backAd1 = total > 1 ? adsToUse[(safeIndex + 1) % total] : null;
   const backAd2 = total > 2 ? adsToUse[(safeIndex + 2) % total] : null;
 
@@ -98,6 +103,8 @@ export function AdLayersCarousel({
               ad={backAd2}
               badgeText={getBadgeText(backAd2)}
               showHeart={false}
+              autoPlayVideo={false}
+              isTakeoverOpen
               className={cardClassName}
             />
           </div>
@@ -112,6 +119,8 @@ export function AdLayersCarousel({
               ad={backAd1}
               badgeText={getBadgeText(backAd1)}
               showHeart={false}
+              autoPlayVideo={false}
+              isTakeoverOpen
               className={cardClassName}
             />
           </div>
@@ -134,6 +143,11 @@ export function AdLayersCarousel({
               badgeText={getBadgeText(activeAd)}
               showHeart={!activeAd.isPlaceholder}
               isTakeoverOpen={isTakeoverOpen}
+              onVideoEnded={() => {
+                if (!isPaused && !isTakeoverOpen && total > 1) {
+                  setActiveIndex((prev) => (prev + 1) % total);
+                }
+              }}
               className={cardClassName}
             />
           </motion.div>

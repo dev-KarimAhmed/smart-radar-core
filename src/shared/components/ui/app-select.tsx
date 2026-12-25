@@ -27,6 +27,7 @@ export function AppSelect({
   placeholder,
   disabled,
   className,
+  contentClassName,
 }: {
   value: string;
   onValueChange: (value: string) => void;
@@ -34,6 +35,7 @@ export function AppSelect({
   placeholder?: string;
   disabled?: boolean;
   className?: string;
+  contentClassName?: string;
 }) {
   const { isArabic } = useDashboardLanguage();
   const dir = isArabic ? 'rtl' : 'ltr';
@@ -43,7 +45,7 @@ export function AppSelect({
       <SelectTrigger className={cn(styles.trigger, className)}>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
-      <SelectContent className={styles.content}>
+      <SelectContent className={cn(styles.content, contentClassName)}>
         {options.map((option) => (
           <SelectItem key={option.value} value={option.value} className={styles.item}>
             {option.label}

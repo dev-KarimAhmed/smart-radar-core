@@ -29,6 +29,7 @@ import { CaptainMainContent } from './view/captain-main-content';
 import { CaptainModals } from './view/captain-modals';
 import { CaptainAdPackageModal } from './ads-seats/captain-ad-package-modal';
 import { CaptainPackageActivatedModal } from './ads-seats/captain-package-activated-modal';
+import { CorideCaptainLauncher } from '@/features/coride-sync/components/CorideCaptainFlowModal';
 
 const styles = {
   root: 'min-h-screen w-full max-w-full overflow-x-hidden bg-[#0B0F19] p-2.5 pb-24 text-white sm:p-3 sm:pb-12 md:p-5',
@@ -243,7 +244,6 @@ export function DriverViewTab() {
         historyUnreadCount={tripUnreadCount}
         hasHistoryUnread={hasTripUnread}
         onSelectTab={(tab) => dispatch({ type: screen === tab ? 'OPEN_RADAR' : (`OPEN_${tab}` as any) })}
-      />
-    </div>
+      /><CorideCaptainLauncher currentTariff={currentTariff} currency={currency} canOperate={vc.operatingEligibility.isEligible} onOpenPriceSetup={() => vc.setIsManualPriceSetupOpen(true)} /></div>
   );
 }

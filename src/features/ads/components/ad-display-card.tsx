@@ -63,6 +63,7 @@ type AdDisplayCardProps = {
   showHeart?: boolean;
   isTakeoverOpen?: boolean;
   autoPlayVideo?: boolean;
+  onVideoEnded?: () => void;
 };
 
 export function AdDisplayCard({
@@ -76,8 +77,10 @@ export function AdDisplayCard({
   showHeart = true,
   isTakeoverOpen = false,
   autoPlayVideo = true,
+  onVideoEnded,
 }: AdDisplayCardProps) {
   const { direction, language } = useDashboardLanguage();
+  const [videoAspectRatio, setVideoAspectRatio] = React.useState<string>('9 / 16');
   const copy = AD_CARD_COPY[language];
   const title = getAdTitle(ad, copy.fallbackTitle, language);
   const description = getAdDescription(ad, copy.fallbackDescription, language);
@@ -110,7 +113,7 @@ export function AdDisplayCard({
           }
           : undefined
       }
-      style={isSectorAd ? { aspectRatio: '904 / 1280' } : undefined}
+      style={isSectorAd ? { aspectRatio: videoUrl ? videoAspectRatio : '904 / 1280' } : undefined}
       className={cn(
         styles.style87_1,
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14F5D5]/70',
@@ -124,11 +127,7 @@ export function AdDisplayCard({
       {/* For sector ads: full bleed poster or video filling 100% of the frame */}
       {isSectorAd ? (
         videoUrl ? (
-          <SectorVideoPlayer
-            videoUrl={videoUrl}
-            isTakeoverOpen={isTakeoverOpen}
-            autoPlayOnView={autoPlayVideo}
-          />
+          <SectorVideoPlayer videoUrl={videoUrl} isTakeoverOpen={isTakeoverOpen} autoPlayOnView={autoPlayVideo} onEnded={onVideoEnded} onAspectRatio={setVideoAspectRatio} />
         ) : (
           <img
             src={image}

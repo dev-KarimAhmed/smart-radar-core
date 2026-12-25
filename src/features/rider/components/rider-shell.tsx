@@ -45,6 +45,10 @@ const NotificationsScreen = dynamic(
   () => import('@/features/account/components/notifications-tab').then((module) => module.NotificationsTab),
   { loading: function Loading() { return <RouteLoading label="Loading..." />; } },
 );
+const CorideRiderLauncher = dynamic(
+  () => import('@/features/coride-sync/components/CorideRiderFlowModal').then((module) => module.CorideRiderLauncher),
+  { ssr: false },
+);
 
 export function RiderShell() {
   const tAuto = useTranslations('auto');
@@ -204,6 +208,7 @@ export function RiderShell() {
         isArabic={isArabic}
         role="rider"
       />
+      <CorideRiderLauncher />
     </div>
   );
 }

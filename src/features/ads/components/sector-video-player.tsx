@@ -7,6 +7,8 @@ interface SectorVideoPlayerProps {
   videoUrl: string;
   isTakeoverOpen?: boolean;
   autoPlayOnView?: boolean;
+  onEnded?: () => void;
+  onAspectRatio?: (ratio: string) => void;
 }
 
 let currentlyPlayingVideo: HTMLVideoElement | null = null;
@@ -21,7 +23,7 @@ function claimSingleVideoPlayback(el: HTMLVideoElement) {
   currentlyPlayingVideo = el;
 }
 
-export function SectorVideoPlayer({ videoUrl, isTakeoverOpen = false, autoPlayOnView = true }: SectorVideoPlayerProps) {
+export function SectorVideoPlayer({ videoUrl, isTakeoverOpen = false, autoPlayOnView = true, onEnded, onAspectRatio }: SectorVideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const userPausedRef = useRef(false);
   const isInViewRef = useRef(false);
@@ -78,18 +80,34 @@ export function SectorVideoPlayer({ videoUrl, isTakeoverOpen = false, autoPlayOn
           return;
         }
 
-        if (entry.intersectionRatio >= 0.98) {
+        if (entry.intersectionRatio >= 0.85) {
           isInViewRef.current = true;
           if (autoPlayOnViewRef.current && !userPausedRef.current && !isTakeoverOpenRef.current) {
             playVideoSafely(el);
           }
         }
       },
-      { threshold: [0, 0.05, 0.98, 1] },
+      { threshold: [0, 0.05, 0.85, 1] },
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+    const settleTimer = window.setTimeout(() => {
+      if (el.paused && autoPlayOnViewRef.current && !userPausedRef.current && !isTakeoverOpenRef.current) {
+        const rect = el.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0 && rect.top < window.innerHeight && rect.bottom > 0) {
+          isInViewRef.current = true;
+          playVideoSafely(el);
+        }
+      }
+    }, 480);
+
+    return () => {
+      window.clearTimeout(settleTimer);
+      observer.disconnect();
+      el.pause();
+      el.muted = true;
+      if (currentlyPlayingVideo === el) currentlyPlayingVideo = null;
+    };
   }, [videoUrl]);
 
   const handleTogglePlay = (e: React.MouseEvent) => {
@@ -135,8 +153,15 @@ export function SectorVideoPlayer({ videoUrl, isTakeoverOpen = false, autoPlayOn
         ref={videoRef}
         src={`${videoUrl}#t=0.1`}
         playsInline
-        loop
+        loop={!onEnded}
         preload="auto"
+        onEnded={onEnded}
+        onLoadedMetadata={(e) => {
+          const v = e.currentTarget;
+          if (v.videoWidth > 0 && v.videoHeight > 0 && onAspectRatio) {
+            onAspectRatio(`${v.videoWidth} / ${v.videoHeight}`);
+          }
+        }}
         onPlay={(e) => {
           claimSingleVideoPlayback(e.currentTarget);
           setIsPlaying(true);
@@ -145,7 +170,7 @@ export function SectorVideoPlayer({ videoUrl, isTakeoverOpen = false, autoPlayOn
           if (currentlyPlayingVideo === e.currentTarget) currentlyPlayingVideo = null;
           setIsPlaying(false);
         }}
-        className="h-full w-full object-cover p-0 transition-transform duration-500 group-hover:scale-[1.02]"
+        className="h-full w-full bg-[#0B0F19] object-cover p-0"
       />
 
       {!isPlaying && (

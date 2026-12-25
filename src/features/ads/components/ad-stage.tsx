@@ -19,8 +19,6 @@ import { useAdCampaigns } from '@/hooks/use-ad-campaigns';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/lib/supabase-client';
 import { recordRiderActivity } from '@/features/referral/services/captain-referral';
-import { CAPTAIN_SECTOR_ADS } from '../config/captain-sector-ads';
-import { RIDER_SECTOR_ADS } from '../config/rider-sector-ads';
 
 function getBadgeText(ad: any, copy: AdStageCopy) {
   if (ad.adType === 'RIDER_BENEFIT') return copy.riderBadge;
@@ -63,14 +61,8 @@ export function AdStage({
       : 'JO';
   const adsToUse = useMemo(() => {
     const now = new Date();
-    if (audience === 'captain') {
-      const audienceAds = filterAdsByAudience(serverAds, 'captain');
-      const filteredServerAds = filterAdsByLocalContext(liveDistrict, liveGovernorate, audienceAds, userCountryCode, now);
-      return filteredServerAds.length > 0 ? [...filteredServerAds, ...CAPTAIN_SECTOR_ADS] : CAPTAIN_SECTOR_ADS;
-    }
     const audienceAds = filterAdsByAudience(serverAds, audience);
-    const filteredAds = filterAdsByLocalContext(liveDistrict, liveGovernorate, audienceAds, userCountryCode, now);
-    return filteredAds.length > 0 ? [...filteredAds, ...RIDER_SECTOR_ADS] : RIDER_SECTOR_ADS;
+    return filterAdsByLocalContext(liveDistrict, liveGovernorate, audienceAds, userCountryCode, now);
   }, [audience, liveDistrict, liveGovernorate, serverAds, userCountryCode]);
 
   const repeatCount = useMemo(() => {
@@ -187,46 +179,56 @@ export function AdStage({
       )}
       dir={direction}
     >
-      <AdStageControls
-        layoutMode={layoutMode}
-        onChangeLayout={handleLayoutChange}
-        isPaused={isPaused}
-        onTogglePause={togglePause}
-        isArabic={isArabic}
-        hasMultipleAds={adsToUse.length > 1}
-      />
-
-      {layoutMode === 'river' ? (
-        <AdRiverCarousel
-          adsToUse={adsToUse}
-          displayAds={displayAds}
-          repeatCount={repeatCount}
-          cardClassName={cardClassName}
-          heartedAdIds={heartedAdIds}
-          toggleHeart={toggleHeart}
-          openTakeover={openTakeover}
-          getBadgeText={(ad) => getBadgeText(ad, copy)}
-          showNavigationShell={adsToUse.length > 1}
-          copy={copy}
-          adStageDirection={adStageDirection}
-          isFullScreen={isFullScreen}
-          isTakeoverOpen={Boolean(takeoverAd)}
-          isPaused={isPaused}
-        />
+      {adsToUse.length === 0 ? (
+        <div className="flex flex-col items-center justify-center px-6 py-8 text-center">
+          <p className="text-xs sm:text-sm font-bold text-slate-400">
+            {isArabic ? 'لا توجد إعلانات نشطة حالياً' : 'No active ads at the moment'}
+          </p>
+        </div>
       ) : (
-        <AdLayersCarousel
-          adsToUse={adsToUse}
-          cardClassName={cardClassName}
-          heartedAdIds={heartedAdIds}
-          toggleHeart={toggleHeart}
-          openTakeover={openTakeover}
-          getBadgeText={(ad) => getBadgeText(ad, copy)}
-          copy={copy}
-          adStageDirection={adStageDirection}
-          isFullScreen={isFullScreen}
-          isTakeoverOpen={Boolean(takeoverAd)}
-          isPaused={isPaused}
-        />
+        <>
+          <AdStageControls
+            layoutMode={layoutMode}
+            onChangeLayout={handleLayoutChange}
+            isPaused={isPaused}
+            onTogglePause={togglePause}
+            isArabic={isArabic}
+            hasMultipleAds={adsToUse.length > 1}
+          />
+
+          {layoutMode === 'river' ? (
+            <AdRiverCarousel
+              adsToUse={adsToUse}
+              displayAds={displayAds}
+              repeatCount={repeatCount}
+              cardClassName={cardClassName}
+              heartedAdIds={heartedAdIds}
+              toggleHeart={toggleHeart}
+              openTakeover={openTakeover}
+              getBadgeText={(ad) => getBadgeText(ad, copy)}
+              showNavigationShell={adsToUse.length > 1}
+              copy={copy}
+              adStageDirection={adStageDirection}
+              isFullScreen={isFullScreen}
+              isTakeoverOpen={Boolean(takeoverAd)}
+              isPaused={isPaused}
+            />
+          ) : (
+            <AdLayersCarousel
+              adsToUse={adsToUse}
+              cardClassName={cardClassName}
+              heartedAdIds={heartedAdIds}
+              toggleHeart={toggleHeart}
+              openTakeover={openTakeover}
+              getBadgeText={(ad) => getBadgeText(ad, copy)}
+              copy={copy}
+              adStageDirection={adStageDirection}
+              isFullScreen={isFullScreen}
+              isTakeoverOpen={Boolean(takeoverAd)}
+              isPaused={isPaused}
+            />
+          )}
+        </>
       )}
 
       <AnimatePresence>
