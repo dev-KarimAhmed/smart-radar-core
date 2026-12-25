@@ -3,8 +3,8 @@
 import React from 'react';
 import {
   Car,
+  Clock,
   FileText,
-  ExternalLink,
 } from 'lucide-react';
 import {
   Dialog,
@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
-import type { CaptainUser } from '@/features/admin/types/driver-management';
+import { getCaptainCurrency, type CaptainUser } from '@/features/admin/types/driver-management';
 
 interface DriverInspectModalProps {
   captain: CaptainUser | null;
@@ -27,6 +27,16 @@ interface DriverInspectModalProps {
   direction: 'rtl' | 'ltr';
   t: (key: string, values?: Record<string, any>) => string;
 }
+
+const styles = {
+  style82_1: 'grid grid-cols-2 gap-3 border border-[#14B8A6]/20 bg-black/40 p-3.5 rounded-2xl text-xs',
+  style82_2: 'text-slate-500 text-[10px] font-bold flex items-center gap-1',
+  style82_3: 'h-3 w-3 text-[#14B8A6]',
+  style82_4: 'font-mono text-base font-black text-[#14B8A6] block mt-0.5',
+  style82_5: 'text-[10px] text-slate-400 block',
+  style82_6: 'text-slate-500 block text-[10px] font-bold',
+  style82_7: 'font-mono text-base font-black text-amber-400 block mt-0.5',
+} as const;
 
 export function DriverInspectModal({
   captain,
@@ -80,6 +90,30 @@ export function DriverInspectModal({
             </div>
           </div>
 
+          {/* Minutes: same total the captain sees in their wallet */}
+          <div className={styles.style82_1}>
+            <div>
+              <span className={styles.style82_2}>
+                <Clock className={styles.style82_3} />
+                {t('remainingRadarMinutes')}
+              </span>
+              <span className={styles.style82_4}>
+                {captain.wallet.total_minutes} {t('minuteUnit')}
+              </span>
+              {captain.wallet.cash_equivalent_minutes ? (
+                <span className={styles.style82_5}>
+                  {t('minutesFromCash', { minutes: captain.wallet.cash_equivalent_minutes })}
+                </span>
+              ) : null}
+            </div>
+            <div>
+              <span className={styles.style82_6}>{t('currentCashBalance')}</span>
+              <span className={styles.style82_7}>
+                {captain.wallet.balance.toFixed(2)} {getCaptainCurrency(captain, isArabic)}
+              </span>
+            </div>
+          </div>
+
           {/* Vehicle Specs */}
           <div className="border border-white/10 bg-[#161F30]/40 p-4 rounded-2xl space-y-3">
             <div className="flex items-center justify-between">
@@ -121,21 +155,9 @@ export function DriverInspectModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div className="border border-white/10 bg-[#0B0F19] p-3 rounded-xl flex items-center justify-between">
-                <div>
-                  <p className="font-bold text-white">{t('driverLicense')}</p>
-                  <p className="text-[10px] text-slate-500">
-                    {captain.documents.driving_license_url ? t('docUploaded') : t('docNotUploaded')}
-                  </p>
-                </div>
-                {captain.documents.driving_license_url ? (
-                  <a
-                    href={captain.documents.driving_license_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#14B8A6] hover:underline"
-                  >
-                    {t('docPreview')} <ExternalLink className="h-3 w-3" />
-                  </a>
+                <p className="font-bold text-white">{t('driverLicense')}</p>
+                {captain.license_number ? (
+                  <span className="font-mono font-bold text-white select-all" dir="ltr">{captain.license_number}</span>
                 ) : (
                   <span className="text-[10px] text-slate-600">{t('docUnavailable')}</span>
                 )}

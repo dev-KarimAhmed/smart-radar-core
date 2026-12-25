@@ -32,6 +32,10 @@ interface DriverTopupModalProps {
   t: (key: string, values?: Record<string, any>) => string;
 }
 
+const styles = {
+  style74_1: 'text-[10px] text-slate-400 block',
+} as const;
+
 export function DriverTopupModal({
   captain,
   onClose,
@@ -70,6 +74,11 @@ export function DriverTopupModal({
               <span className="text-slate-500 text-[10px] block">{t('remainingRadarMinutes')}</span>
               <span className="text-base font-black text-[#14B8A6]">{captain.wallet.total_minutes} {t('minuteUnit')}</span>
               <span className="text-[10px] text-slate-400 block">≈ {((captain.wallet.total_minutes || 0) / 60).toFixed(1)} {isArabic ? 'س' : 'h'}</span>
+              {captain.wallet.cash_equivalent_minutes ? (
+                <span className={styles.style74_1}>
+                  {t('minutesFromCash', { minutes: captain.wallet.cash_equivalent_minutes })}
+                </span>
+              ) : null}
             </div>
             <div>
               <span className="text-slate-500 text-[10px] block">{t('currentCashBalance')}</span>

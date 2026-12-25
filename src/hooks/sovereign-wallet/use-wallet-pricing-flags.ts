@@ -1,6 +1,12 @@
 import { useState, useEffect } from 'react';
 import type { User } from '@/core/types';
 import { supabase } from '@/lib/supabase-client';
+import {
+  parseHourlyRatesMatrix,
+  resolvePricingCountryId,
+  resolveRadarHourPrice,
+} from '@/shared/services/captain-minutes';
+import { isUuid } from './wallet-types';
 
 export function useRadarHourPrice(user: User | null): number {
   const [radarHourPrice, setRadarHourPrice] = useState(1);
@@ -9,34 +15,35 @@ export function useRadarHourPrice(user: User | null): number {
     let active = true;
     async function resolveHourlyRate() {
       try {
-        const isEgypt = user?.countryId === 2 || (typeof user?.phone === 'string' && user.phone.startsWith('+20'));
-        const countryId = user?.countryId || (isEgypt ? 2 : 1);
-        const { data } = await supabase
-          .from('countries')
-          .select('radar_hour_price')
-          .eq('id', countryId)
-          .maybeSingle();
+        // The saved profile is what the admin sees; sign-up data can be older or missing.
+        const { data: profile } = isUuid(user?.uid || '')
+          ? await supabase
+              .from('profiles')
+              .select('country_id, governorate_id, district_id')
+              .eq('id', user!.uid)
+              .maybeSingle()
+          : { data: null };
+        const countryId = profile?.country_id ?? user?.countryId;
 
-        let price = Number(data?.radar_hour_price) || (isEgypt ? 300 : 1);
+        const [{ data: country }, { data: flagRow }] = await Promise.all([
+          supabase
+            .from('countries')
+            .select('radar_hour_price')
+            .eq('id', resolvePricingCountryId(countryId, user?.phone))
+            .maybeSingle(),
+          supabase.from('app_flags').select('note').eq('flag', 'hourly_rates_matrix').maybeSingle(),
+        ]);
 
-        const { data: flagRow } = await supabase
-          .from('app_flags')
-          .select('note')
-          .eq('flag', 'hourly_rates_matrix')
-          .maybeSingle();
+        const price = resolveRadarHourPrice({
+          countryId,
+          phone: user?.phone,
+          governorateId: profile ? profile.governorate_id : user?.governorate,
+          districtId: profile ? profile.district_id : user?.district,
+          countryPrice: country?.radar_hour_price,
+          matrix: parseHourlyRatesMatrix(flagRow?.note),
+        });
 
-        if (flagRow?.note) {
-          try {
-            const matrix = JSON.parse(flagRow.note);
-            if (user?.district && matrix.districts?.[String(user.district)]) {
-              price = Number(matrix.districts[String(user.district)]);
-            } else if (user?.governorate && matrix.governorates?.[String(user.governorate)]) {
-              price = Number(matrix.governorates[String(user.governorate)]);
-            }
-          } catch {}
-        }
-
-        if (active) setRadarHourPrice(price > 0 ? price : 1);
+        if (active) setRadarHourPrice(price);
       } catch {
         if (active) setRadarHourPrice(1);
       }
@@ -46,7 +53,7 @@ export function useRadarHourPrice(user: User | null): number {
     return () => {
       active = false;
     };
-  }, [user?.countryId, user?.district, user?.governorate]);
+  }, [user?.uid, user?.phone, user?.countryId, user?.district, user?.governorate]);
 
   return radarHourPrice;
 }

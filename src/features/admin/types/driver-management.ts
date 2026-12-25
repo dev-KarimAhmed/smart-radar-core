@@ -32,6 +32,7 @@ export interface CaptainUser {
     side_id: string;
   };
   verification_status: 'APPROVED' | 'PENDING' | 'REJECTED';
+  license_number: string | null;
   documents: {
     identity_url: string | null;
     driving_license_url: string | null;
@@ -42,6 +43,8 @@ export interface CaptainUser {
     balance: number;
     paid_minutes_remaining: number;
     bonus_minutes_remaining: number;
+    /** Minutes the cash balance is worth; already inside total_minutes. */
+    cash_equivalent_minutes?: number;
     total_minutes: number;
     active_package_name: string | null;
     time_bundle_expires_at: string | null;
