@@ -66,6 +66,7 @@ describe('drivers-management types & currency calculations', () => {
         side_id: '',
       },
       verification_status: 'APPROVED',
+      license_number: 'AB123456',
       documents: {
         identity_url: 'https://storage.example.com/id.jpg',
         driving_license_url: 'https://storage.example.com/license.jpg',

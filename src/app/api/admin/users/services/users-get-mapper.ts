@@ -116,6 +116,7 @@ export function mapEnrichedUser({
       side_id: cap.side_id || '',
     },
     verification_status: (cap.verification_status || 'PENDING').toUpperCase(),
+    license_number: cap.license_number?.trim() || null,
     documents: {
       identity_url: cap.identity_url || cap.national_id_url || null,
       driving_license_url: cap.driving_license_url || null,

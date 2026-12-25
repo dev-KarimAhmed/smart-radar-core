@@ -32,6 +32,7 @@ export interface CaptainUser {
     side_id: string;
   };
   verification_status: 'APPROVED' | 'PENDING' | 'REJECTED';
+  license_number: string | null;
   documents: {
     identity_url: string | null;
     driving_license_url: string | null;
