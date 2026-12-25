@@ -15,6 +15,7 @@ import {
   useRadarHourPrice,
   useSelfTopupFlag,
 } from './sovereign-wallet/use-wallet-pricing-flags';
+import { computeCaptainMinutes } from '@/shared/services/captain-minutes';
 import { useWalletSubscription } from './sovereign-wallet/use-wallet-subscription';
 import { useWalletMutations } from './sovereign-wallet/use-wallet-mutations';
 
@@ -82,9 +83,13 @@ export function useSovereignWallet(user: User | null) {
   const balanceJD = serverWallet?.balance ?? 0;
   const rawPaidMinutesRemaining = serverWallet?.paidMinutesRemaining ?? 0;
   const bonusMinutesRemaining = serverWallet?.bonusMinutesRemaining ?? 0;
-  const cashEquivalentMinutes = radarHourPrice > 0 ? Math.floor((balanceJD * 60) / radarHourPrice) : 0;
+  const { cashEquivalentMinutes, totalMinutes: totalUsableMinutes } = computeCaptainMinutes({
+    paidMinutes: rawPaidMinutesRemaining,
+    bonusMinutes: bonusMinutesRemaining,
+    balance: balanceJD,
+    hourPrice: radarHourPrice,
+  });
   const paidMinutesRemaining = rawPaidMinutesRemaining + cashEquivalentMinutes;
-  const totalUsableMinutes = paidMinutesRemaining + bonusMinutesRemaining;
   const subscriptionHours = Number((totalUsableMinutes / 60).toFixed(3));
   const activePackageName = serverWallet?.activePackageName || '';
   const timeBundleExpiresAt = serverWallet?.timeBundleExpiresAt || null;

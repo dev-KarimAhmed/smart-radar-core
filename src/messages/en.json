@@ -4519,6 +4519,7 @@
     "approveCaptainFull": "Fully Approve Captain",
     "cancelBtn": "Cancel",
     "remainingRadarMinutes": "Remaining Radar Minutes:",
+    "minutesFromCash": "{minutes} of them from the cash balance",
     "currentCashBalance": "Current Cash Balance:",
     "quickMinutesPackLabel": "Select a quick minutes pack:",
     "orEnterMinutesManually": "Or enter minutes manually:",

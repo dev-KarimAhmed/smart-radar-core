@@ -2,6 +2,8 @@
  * User Enrichment and Mapping for Admin Users API GET Handler.
  */
 
+import { computeCaptainMinutes, resolveRadarHourPrice, type HourlyRatesMatrix } from '@/shared/services/captain-minutes';
+
 export interface EnrichedUserParams {
   p: any;
   walletMap: Map<string, any>;
@@ -13,6 +15,7 @@ export interface EnrichedUserParams {
   activeRequestsMap: Map<string, string>;
   consecutiveCancellationsMap: Map<string, number>;
   referralMap: Map<string, any>;
+  ratesMatrix?: HourlyRatesMatrix | null;
 }
 
 export function mapEnrichedUser({
@@ -26,6 +29,7 @@ export function mapEnrichedUser({
   activeRequestsMap,
   consecutiveCancellationsMap,
   referralMap,
+  ratesMatrix,
 }: EnrichedUserParams) {
   const w = walletMap.get(p.id) || {};
   const cap = captainProfilesMap.get(p.id) || {};
@@ -55,6 +59,20 @@ export function mapEnrichedUser({
   const daysInactive = referralItem
     ? Math.max(0, Math.floor((Date.now() - new Date(referralItem.last_interacted_at || referralItem.created_at).getTime()) / (1000 * 60 * 60 * 24)))
     : 0;
+
+  const minutes = computeCaptainMinutes({
+    paidMinutes: w.paid_minutes_remaining,
+    bonusMinutes: w.bonus_minutes_remaining,
+    balance: w.balance,
+    hourPrice: resolveRadarHourPrice({
+      countryId: p.country_id,
+      phone: p.phone,
+      governorateId: p.governorate_id,
+      districtId: p.district_id,
+      countryPrice: country?.radar_hour_price,
+      matrix: ratesMatrix,
+    }),
+  });
 
   return {
     id: p.id,
@@ -108,7 +126,8 @@ export function mapEnrichedUser({
       balance: Number(w.balance ?? 0),
       paid_minutes_remaining: Number(w.paid_minutes_remaining ?? 0),
       bonus_minutes_remaining: Number(w.bonus_minutes_remaining ?? 0),
-      total_minutes: Number(w.paid_minutes_remaining ?? 0) + Number(w.bonus_minutes_remaining ?? 0),
+      cash_equivalent_minutes: minutes.cashEquivalentMinutes,
+      total_minutes: minutes.totalMinutes,
       active_package_name: w.active_package_name || null,
       time_bundle_expires_at: w.time_bundle_expires_at || null,
       currency_code: currencyCode,

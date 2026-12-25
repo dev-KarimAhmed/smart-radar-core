@@ -4519,6 +4519,7 @@
     "approveCaptainFull": "اعتماد السائق كلياً",
     "cancelBtn": "إلغاء",
     "remainingRadarMinutes": "دقائق الرصيد المتبقية:",
+    "minutesFromCash": "منها {minutes} دقيقة من الرصيد النقدي",
     "currentCashBalance": "الرصيد النقدي الحالي:",
     "quickMinutesPackLabel": "اختر باقة دقائق سريعة:",
     "orEnterMinutesManually": "أو أدخل عدد الدقائق يدوياً:",

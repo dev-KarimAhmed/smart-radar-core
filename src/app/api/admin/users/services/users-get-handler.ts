@@ -8,6 +8,7 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import { hasAdminPermission, hasAdminSectorAccess } from '@/lib/admin-auth-verifier';
 import { mapEnrichedUser } from './users-get-mapper';
 import { buildFilteredProfilesQuery, fetchGeoLookups } from './users-query-builder';
+import { parseHourlyRatesMatrix } from '@/shared/services/captain-minutes';
 import { applyAdminGeoToUserFilters } from './users-geo-guard';
 
 export async function handleUsersGet(req: Request, admin: any) {
@@ -78,10 +79,12 @@ export async function handleUsersGet(req: Request, admin: any) {
 
     const profileIds = profiles.map(p => p.id);
 
-    const { data: wallets } = await supabaseAdmin
-      .from('wallet_accounts')
-      .select('*')
-      .in('profile_id', profileIds);
+    const [{ data: wallets, error: walletsError }, { data: ratesFlag }] = await Promise.all([
+      supabaseAdmin.from('wallet_accounts').select('*').in('profile_id', profileIds),
+      supabaseAdmin.from('app_flags').select('note').eq('flag', 'hourly_rates_matrix').maybeSingle(),
+    ]);
+    if (walletsError) throw walletsError;
+    const ratesMatrix = parseHourlyRatesMatrix(ratesFlag?.note);
 
     const walletMap = new Map((wallets || []).map(w => [w.profile_id, w]));
 
@@ -221,6 +224,7 @@ export async function handleUsersGet(req: Request, admin: any) {
         activeRequestsMap,
         consecutiveCancellationsMap,
         referralMap,
+        ratesMatrix,
       })
     );
 

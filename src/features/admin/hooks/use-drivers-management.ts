@@ -106,6 +106,13 @@ export function useDriversManagement() {
     setCaptains,
   });
 
+  // Open dialogs follow the latest list, so a top-up or new consumption shows without reopening.
+  const latest = (cap: CaptainUser | null) => (cap ? captains.find((c) => c.id === cap.id) ?? cap : null);
+  const openWithFreshData = (open: (cap: CaptainUser | null) => void) => (cap: CaptainUser | null) => {
+    open(cap);
+    if (cap) void fetchCaptains(true);
+  };
+
   const bulk = useDriversBulk({
     isArabic,
     captains,
@@ -132,6 +139,10 @@ export function useDriversManagement() {
     handleApplyFilters,
     handleResetAllFilters: handleResetAll,
     ...actions,
+    inspectCaptain: latest(actions.inspectCaptain),
+    setInspectCaptain: openWithFreshData(actions.setInspectCaptain),
+    topupCaptain: latest(actions.topupCaptain),
+    setTopupCaptain: openWithFreshData(actions.setTopupCaptain),
     ...bulk,
     ...welcome,
   };

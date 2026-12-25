@@ -14,7 +14,7 @@ export async function fetchGeoLookups() {
   const [govRes, distRes, countriesRes] = await Promise.all([
     supabaseAdmin.from('governorates').select('id, name_ar, country_id').order('id', { ascending: true }),
     supabaseAdmin.from('districts').select('id, name_ar, governorate_id').order('id', { ascending: true }),
-    supabaseAdmin.from('countries').select('id, currency_ar, currency_en, name_ar, country_code').order('id', { ascending: true }),
+    supabaseAdmin.from('countries').select('id, currency_ar, currency_en, name_ar, country_code, radar_hour_price').order('id', { ascending: true }),
   ]);
 
   return {
