@@ -13,8 +13,11 @@ import {
   Plus,
 } from 'lucide-react';
 import type { CaptainAdItem } from '../../services/captain-ads-service';
+import { CAPTAIN_ADS_CONFIG } from '../../config/captain-ads-config';
 import { styles } from './captain-ads-styles';
-import { TIER_CAPABILITIES, normalizeTierRank } from '@/core/logic/driver-tier';
+import { normalizeTierRank } from '@/core/logic/driver-tier';
+import { RANK_V2_APPROVED_TIER_MATRIX } from '@/core/logic/driver-tier/rank-v2-tier-matrix';
+import { AD_SPREAD_LEGAL_DISCLOSURES } from '@/features/link-growth/contract';
 
 interface CaptainAdsManagerModalProps {
   mounted: boolean;
@@ -47,11 +50,17 @@ export function CaptainAdsManagerModal({
   onOpenAddForSeat,
   onImageError,
 }: CaptainAdsManagerModalProps) {
-  if (!mounted || !isOpen) return null;
+  const maxSelfAds = CAPTAIN_ADS_CONFIG.MAX_ADS_LIMIT;
+  const { rankTier, shareCapLabel } = React.useMemo(() => {
+    const tier = normalizeTierRank(captainRank);
+    const tierSpec = RANK_V2_APPROVED_TIER_MATRIX[tier];
+    const label = isArabic
+      ? `${tierSpec.activeAdWalletCapacity} إعلاناً (محفظة تشغيلية · ${tierSpec.geographicScopeLabel.ar})`
+      : `${tierSpec.activeAdWalletCapacity} ads (Operational Wallet · ${tierSpec.geographicScopeLabel.en})`;
+    return { rankTier: tier, shareCapLabel: label };
+  }, [captainRank, isArabic]);
 
-  const rankTier = normalizeTierRank(captainRank);
-  const capability = TIER_CAPABILITIES[rankTier];
-  const maxCapStr = capability.isFlexibleCapacity ? (isArabic ? 'مرنة' : 'Flex') : `${capability.adCapacityMax}`;
+  if (!mounted || !isOpen) return null;
 
   return createPortal(
     <div className={styles.modalOverlay} role="dialog" aria-modal="true" dir={isArabic ? 'rtl' : 'ltr'}>
@@ -68,8 +77,8 @@ export function CaptainAdsManagerModal({
               </h3>
               <p className="text-xs text-slate-400 font-sans mt-0.5 leading-relaxed">
                 {isArabic
-                  ? 'سعة المحفظة الإعلانية: 4 إعلانات نشطة'
-                  : 'Ad vault capacity: 4 active ads'}
+                  ? `مقاعد النشر الذاتي: ${maxSelfAds} إعلانات · حصة المشاركة في حملات المعلنين (${rankTier}): ${shareCapLabel}`
+                  : `Self-publishing seats: ${maxSelfAds} ads · Advertiser campaign share (${rankTier}): ${shareCapLabel}`}
               </p>
             </div>
           </div>
@@ -77,7 +86,7 @@ export function CaptainAdsManagerModal({
           <div className="flex items-center gap-2 shrink-0">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#00ffcc]/30 bg-[#00ffcc]/10 px-3 py-1 text-xs font-bold text-[#00ffcc]">
               <Sparkles className="h-3.5 w-3.5" />
-              <span>{ads.length} / 4</span>
+              <span>{ads.length} / {maxSelfAds}</span>
             </span>
             <button
               type="button"
@@ -165,13 +174,13 @@ export function CaptainAdsManagerModal({
               </div>
             ))}
 
-            {ads.length < 3 && (
+            {ads.length < maxSelfAds && (
               <div className={styles.seatCardVacant}>
                 <div className={styles.vacantIconBox}>
                   <Plus className={styles.plusIconLarge} />
                 </div>
                 <h3 className={styles.vacantTitle}>
-                  {t('newAd')} ({ads.length + 1} / 3)
+                  {t('newAd')} ({ads.length + 1} / {maxSelfAds})
                 </h3>
                 <p className={styles.vacantSubtitle}>
                   {isArabic ? 'مساحة متاحة لإعلانك الترويجي' : t('availableSlot')}
@@ -192,8 +201,8 @@ export function CaptainAdsManagerModal({
         <div className="p-4 sm:p-5 border-t border-white/10 bg-[#070D19]/95 flex items-center justify-between shrink-0">
           <div className="text-xs text-slate-400 font-sans">
             {isArabic
-              ? 'الحد الأقصى 3 إعلانات ترويجية نشطة'
-              : 'Max 3 active promotional ads'}
+              ? `الحد الأقصى لمقاعد النشر الذاتي: ${maxSelfAds} إعلانات ترويجية نشطة · ${AD_SPREAD_LEGAL_DISCLOSURES.ar.temporaryAdSpaceStandalone}`
+              : `Max ${maxSelfAds} active self-publishing promotional ads · ${AD_SPREAD_LEGAL_DISCLOSURES.en.temporaryAdSpaceStandalone}`}
           </div>
           <button
             type="button"

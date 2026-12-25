@@ -12,6 +12,8 @@ export function getLocalizedActionLabel(item: LegalDeclarationRecord, isArabic: 
     if (item.actionType === 'VEHICLE_UPDATE' || label === 'Vehicle Details Update') return 'تعديل بيانات المركبة';
     if (item.actionType === 'PROFILE_UPDATE' || label === 'Account Details Update') return 'تعديل بيانات الحساب';
     if (item.actionType === 'ADMIN_NOTIFICATION' || label === 'Official Admin Notice Acknowledged') return 'إشعار إداري رسمي مقروء';
+    if (item.actionType === 'CAPTAIN_GROUP_JOIN_CONSENT_GRANTED') return 'موافقة انضمام لمجموعة كباتن إعلانية';
+    if (item.actionType === 'CAPTAIN_GROUP_LEFT_OR_SWITCHED') return 'إقرار انسحاب أو انتقال من مجموعة كباتن إعلانية';
     return label;
   }
 
@@ -34,6 +36,12 @@ export function getLocalizedActionLabel(item: LegalDeclarationRecord, isArabic: 
   }
   if (item.actionType === 'ADMIN_NOTIFICATION' || label === 'إشعار إداري رسمي مقروء') {
     return 'Official Admin Notice Acknowledged';
+  }
+  if (item.actionType === 'CAPTAIN_GROUP_JOIN_CONSENT_GRANTED') {
+    return 'Captain Advertising Group Join Consent';
+  }
+  if (item.actionType === 'CAPTAIN_GROUP_LEFT_OR_SWITCHED') {
+    return 'Captain Advertising Group Leave / Switch Deed';
   }
   return label;
 }

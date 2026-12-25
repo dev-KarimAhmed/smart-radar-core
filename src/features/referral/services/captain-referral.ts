@@ -8,9 +8,9 @@ export * from './referral-activity';
 export * from './captain-favorite-riders';
 
 /**
- * Claims a captain referral link for the currently authenticated rider.
- * Automatically creates mutual favorites between Rider and Captain.
- * Blocks if rider is already linked to another captain.
+ * Claims a captain invite link for the currently authenticated user.
+ * For first-time riders, seeds operational rider_favorite_captains ONLY (zero captain dominance).
+ * One-time network-wide for riders; blocks re-linking after prior subscription/withdrawal.
  */
 export async function claimCaptainReferral(captainRef: string): Promise<ClaimReferralResult> {
   const cleanRef = captainRef.trim();
@@ -60,14 +60,16 @@ export async function claimServerPendingReferral(): Promise<ClaimReferralResult>
 }
 
 /**
- * Unlinks the referral (soft archive on the server). Favorites are kept on both sides.
- * The user can link to any other captain right away.
+ * Withdraws from the invite link (soft archive on server, removes captain from rider favorites
+ * and removes rider from captain records, logging an anonymous weekly count).
+ * Rider remains free to re-add any captain manually via the green heart without a new invite link.
  */
 export async function removeCaptainReferral(): Promise<{
   success: boolean;
   removed_captain_id?: string;
   removed_captain_name?: string;
   favorites_kept?: boolean;
+  favorite_removed?: boolean;
   error?: string;
 }> {
   const { data, error } = await supabase.rpc('remove_captain_referral');
@@ -81,10 +83,25 @@ export async function removeCaptainReferral(): Promise<{
     removed_captain_id?: string;
     removed_captain_name?: string;
     favorites_kept?: boolean;
+    favorite_removed?: boolean;
     error?: string;
   };
 
-  // Favorites are independent of the referral (audit RC-01): the local favorites cache is kept as is.
+  if (result.success && result.removed_captain_id) {
+    try {
+      await dexieDb.favoriteCaptainIds.delete(result.removed_captain_id);
+    } catch {
+      // offline cache cleanup only
+    }
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.removeItem(`radar_preferred_captain_${result.removed_captain_id}`);
+      } catch {
+        // ignore storage errors
+      }
+    }
+  }
+
   if (result.success && typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('radar_favorites_updated'));
   }

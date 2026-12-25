@@ -16,6 +16,7 @@ import { useDashboardLanguage } from '@/hooks/use-dashboard-language';
 import { cn } from '@/lib/utils';
 import { useAdminViewPermissions } from '../hooks/use-admin-view-permissions';
 import { AdminPermissionsProvider } from '../context/admin-permissions-context';
+import { LinksSectorAdminPanel } from './admin/panels/links-sector/links-sector-admin-panel';
 import { AdminViewTabsList } from './admin/parts/admin-view-tabs-list';
 import { PlatformAdsAdminPanel } from './admin/panels/platform-ads-admin-panel';
 
@@ -101,6 +102,15 @@ export function AdminViewTab() {
           <TabsContent value="ads" className="space-y-6">
             <SovereignErrorBoundary>
               <PlatformAdsAdminPanel />
+            </SovereignErrorBoundary>
+          </TabsContent>
+        )}
+
+        {/* قطاع الروابط والانتشار الإعلاني */}
+        {isGeneral && (
+          <TabsContent value="links_sector" className="space-y-6">
+            <SovereignErrorBoundary>
+              <LinksSectorAdminPanel />
             </SovereignErrorBoundary>
           </TabsContent>
         )}

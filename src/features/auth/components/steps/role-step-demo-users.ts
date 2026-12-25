@@ -12,7 +12,7 @@ export const demoUsers: Array<{
     description: 'Requests, wallet, ride history',
     user: {
       uid: 'demo-rider-001',
-      serial_id: 'P-1001',
+      serial_id: 'R-1001',
       phone: '+962790000001',
       role: 'rider',
       name: 'Demo Rider',
@@ -35,7 +35,7 @@ export const demoUsers: Array<{
     description: 'Driver radar, pricing, hours',
     user: {
       uid: 'demo-driver-001',
-      serial_id: 'D-1001',
+      serial_id: 'C-1001',
       phone: '+962790000002',
       role: 'driver',
       name: 'Demo Captain',
@@ -91,7 +91,7 @@ export const demoUsers: Array<{
     description: 'Field onboarding cockpit',
     user: {
       uid: 'demo-delegate-001',
-      serial_id: 'M-1001',
+      serial_id: 'D-1001',
       phone: '+962790000004',
       role: 'delegate',
       name: 'Demo Delegate',

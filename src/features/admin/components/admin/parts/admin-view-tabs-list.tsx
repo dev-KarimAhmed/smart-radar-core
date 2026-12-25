@@ -14,6 +14,7 @@ import {
   ShieldAlert,
   MessageSquare,
   HelpCircle,
+  Network,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useTranslations } from "next-intl";
@@ -109,6 +110,16 @@ export function AdminViewTabsList({
             >
               <Megaphone className="w-4 h-4" />
               <span>{t('ads')}</span>
+            </TabsTrigger>
+          )}
+
+          {isGeneral && (
+            <TabsTrigger
+              value="links_sector"
+              className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-bold transition-all data-[state=active]:bg-[#14B8A6] data-[state=active]:text-[#0B0F19] text-slate-300 hover:text-white cursor-pointer"
+            >
+              <Network className="w-4 h-4" />
+              <span>{isArabic ? 'قطاع الروابط' : 'Links sector'}</span>
             </TabsTrigger>
           )}
 

@@ -26,6 +26,13 @@ export async function runSovereign72hPurge(): Promise<PurgeResult> {
   let requestsDeleted = 0;
   let offersDeleted = 0;
 
+  // Keep the anonymous rank counts before the source rows are purged. Never blocks the purge.
+  try {
+    await supabaseAdmin.rpc('links_take_rank_snapshot');
+  } catch (err) {
+    console.warn('[72h Purge] rank snapshot skipped:', err);
+  }
+
   try {
     // 1. Purge trips_72h_ledger via RPC and direct delete
     try {
@@ -57,7 +64,7 @@ export async function runSovereign72hPurge(): Promise<PurgeResult> {
       if (process.env.NODE_ENV !== 'production') console.warn('[72h Purge] Notifications purge warning:', err);
     }
 
-    // 3. Purge ride requests older than 72 hours and their offers/reviews
+    // 3. Purge ride requests older than 72 hours and their offers. Ratings are kept: they build the captain's record
     try {
       const { data: oldRequests } = await supabaseAdmin
         .from('ride_requests')
@@ -67,13 +74,6 @@ export async function runSovereign72hPurge(): Promise<PurgeResult> {
 
       if (oldRequests && oldRequests.length > 0) {
         const reqIds = oldRequests.map((r: any) => r.id);
-
-        try {
-          await supabaseAdmin
-            .from('reviews')
-            .delete()
-            .in('trip_id', reqIds);
-        } catch {}
 
         const { count: offCount } = await supabaseAdmin
           .from('ride_offers')

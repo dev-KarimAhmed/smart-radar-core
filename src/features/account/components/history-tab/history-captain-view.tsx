@@ -9,6 +9,7 @@ import type { useHistoryState } from './use-history-state';
 import { HistoryFilterBar, type HistoryCategoryKey } from './history-filter-bar';
 import { HistoryCaptainTrips } from './history-captain-trips';
 import { HistoryTripNotifications } from './history-trip-notifications';
+import { LinksActivityLog } from '@/features/links/components/contract';
 import { HistoryLegalDeclarations } from './history-legal-declarations';
 import { HistoryFinancialReceipts } from './history-financial-receipts';
 import { HistoryRanksPoints } from './history-ranks-points';
@@ -112,7 +113,10 @@ export function HistoryCaptainView({
 
           {/* Section 3: Activity Log */}
           {(activeCategory === 'all' || activeCategory === 'activity') && (
-            <HistoryTripNotifications isArabic={isArabic} t={t} />
+            <>
+              <HistoryTripNotifications isArabic={isArabic} t={t} />
+              <LinksActivityLog isArabic={isArabic} />
+            </>
           )}
 
           {/* Section 4: Customers Log */}

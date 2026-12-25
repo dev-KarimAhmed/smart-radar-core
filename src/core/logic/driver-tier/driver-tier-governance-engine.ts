@@ -3,76 +3,118 @@ import {
   DriverTierEvaluationInput,
   DriverTierEvaluationResult,
   RankTierCapability,
+  TierGovernanceConfig,
 } from './driver-tier-types';
 import {
   MIN_EVALUATION_RATINGS_THRESHOLD,
+  SAFETY_SHIELD_DURATION_DAYS,
   resolveDownwardTransition,
 } from './driver-tier-safety-shield';
 
+/** Unified Single Source of Truth rank ladder: BRONZE < SILVER < GOLD < PLATINUM < DIAMOND */
 export const RANK_ORDER: CaptainRankTier[] = ['BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'DIAMOND'];
+
+/** Unified Single Source of Truth rank weights for offer sorting, favorites sorting, and governance. */
+export const RANK_WEIGHTS: Readonly<Record<CaptainRankTier, number>> = Object.freeze({
+  BRONZE: 1,
+  SILVER: 2,
+  GOLD: 3,
+  PLATINUM: 4,
+  DIAMOND: 5,
+});
 
 export function normalizeTierRank(rank: unknown): CaptainRankTier {
   const normalized = String(rank || '').toUpperCase().trim();
-  if (normalized === 'DIAMOND' || normalized === 'PLATINUM' || normalized === 'GOLD' || normalized === 'SILVER') {
-    return normalized as CaptainRankTier;
-  }
+  if (normalized.includes('DIAMOND') || normalized.includes('ماس')) return 'DIAMOND';
+  if (normalized.includes('PLATINUM') || normalized.includes('بلات')) return 'PLATINUM';
+  if (normalized.includes('GOLD') || normalized.includes('ذهب')) return 'GOLD';
+  if (normalized.includes('SILVER') || normalized.includes('فض')) return 'SILVER';
   return 'BRONZE';
+}
+
+export function getCaptainRankWeight(rank: unknown): number {
+  return RANK_WEIGHTS[normalizeTierRank(rank)];
 }
 
 export const TIER_CAPABILITIES: Record<CaptainRankTier, RankTierCapability> = {
   BRONZE: {
     rank: 'BRONZE',
+    rankWeight: 1,
     nameAr: 'البرونزي',
     nameEn: 'Bronze',
+    selfPublishSeatsCap: 4,
     adCapacityMin: 5,
     adCapacityMax: 10,
     dispatchPrioritySeconds: 0,
     radarRangeKm: 1.5,
     geographicScope: 'basic',
+    slideDurationMode: 'UNIFIED',
+    groupParticipationMode: 'shared_groups_and_audiences',
+    createsAutomaticFinancialEntitlement: false,
   },
   SILVER: {
     rank: 'SILVER',
+    rankWeight: 2,
     nameAr: 'الفضي',
     nameEn: 'Silver',
+    selfPublishSeatsCap: 4,
     adCapacityMin: 10,
     adCapacityMax: 15,
     dispatchPrioritySeconds: 1.0,
     radarRangeKm: 1.5,
     geographicScope: 'district_and_adjacent',
+    slideDurationMode: 'UNIFIED',
+    groupParticipationMode: 'shared_groups_and_audiences',
+    createsAutomaticFinancialEntitlement: false,
   },
   GOLD: {
     rank: 'GOLD',
+    rankWeight: 3,
     nameAr: 'الذهبي',
     nameEn: 'Gold',
+    selfPublishSeatsCap: 4,
     adCapacityMin: 10,
     adCapacityMax: 15,
     dispatchPrioritySeconds: 1.0,
     radarRangeKm: 2.0,
     geographicScope: 'governorate_and_adjacent',
+    slideDurationMode: 'UNIFIED',
+    groupParticipationMode: 'centrally_organized_groups',
     cabinScreensEnabled: true,
+    createsAutomaticFinancialEntitlement: false,
   },
   PLATINUM: {
     rank: 'PLATINUM',
+    rankWeight: 4,
     nameAr: 'البلاتيني',
     nameEn: 'Platinum',
+    selfPublishSeatsCap: 4,
     adCapacityMin: 10,
     adCapacityMax: 20,
     dispatchPrioritySeconds: 2.5,
     radarRangeKm: 2.5,
     geographicScope: 'governorate_and_adjacent',
-    governorateNucleusEnabled: true,
+    slideDurationMode: 'UNIFIED',
+    groupParticipationMode: 'centrally_organized_groups',
+    cabinScreensEnabled: true,
+    createsAutomaticFinancialEntitlement: false,
   },
   DIAMOND: {
     rank: 'DIAMOND',
+    rankWeight: 5,
     nameAr: 'الماسي',
     nameEn: 'Diamond',
+    selfPublishSeatsCap: 4,
     adCapacityMin: 20,
     adCapacityMax: 50,
     isFlexibleCapacity: true,
     dispatchPrioritySeconds: 3.5,
     radarRangeKm: 4.0,
     geographicScope: 'nationwide',
-    independentNucleusEnabled: true,
+    slideDurationMode: 'UNIFIED',
+    groupParticipationMode: 'centrally_organized_groups',
+    cabinScreensEnabled: true,
+    createsAutomaticFinancialEntitlement: false,
   },
 };
 
@@ -84,34 +126,82 @@ export const UPWARD_TARGET_FAVORITES: Record<CaptainRankTier, number> = {
   DIAMOND: 100,
 };
 
-export function calculateUpwardScore(input: DriverTierEvaluationInput): number {
+/**
+ * Default baseline governance config for hybrid evaluation (overridable via Admin Config in DB).
+ * Note: Production rank assignment currently executes in Postgres (`public.calculate_sovereign_rank`);
+ * hybrid evaluation runs strictly from Admin-approved `TierGovernanceConfig` without unapproved constants.
+ */
+export const DEFAULT_TIER_GOVERNANCE_CONFIG: TierGovernanceConfig = {
+  minEvaluationRatingsThreshold: MIN_EVALUATION_RATINGS_THRESHOLD,
+  minEvaluatedTripsThreshold: 5,
+  safetyShieldDurationDays: SAFETY_SHIELD_DURATION_DAYS,
+  upwardWeights: { favorites: 0.4, activity: 0.35, rating: 0.25 },
+  downwardWeights: { negativeRating: 0.6, inactivity: 0.3, favoriteRemoval: 0.1 },
+  upwardTargetFavorites: UPWARD_TARGET_FAVORITES,
+  upwardScoreThresholds: { SILVER: 30, GOLD: 50, PLATINUM: 70, DIAMOND: 85 },
+  downwardBreachScore: 40,
+  promotionMaxDownwardScore: 30,
+};
+
+function mergeGovernanceConfig(override?: Partial<TierGovernanceConfig>): TierGovernanceConfig {
+  if (!override) return DEFAULT_TIER_GOVERNANCE_CONFIG;
+  return {
+    ...DEFAULT_TIER_GOVERNANCE_CONFIG,
+    ...override,
+    upwardWeights: { ...DEFAULT_TIER_GOVERNANCE_CONFIG.upwardWeights, ...override.upwardWeights },
+    downwardWeights: { ...DEFAULT_TIER_GOVERNANCE_CONFIG.downwardWeights, ...override.downwardWeights },
+    upwardTargetFavorites: { ...DEFAULT_TIER_GOVERNANCE_CONFIG.upwardTargetFavorites, ...override.upwardTargetFavorites },
+    upwardScoreThresholds: { ...DEFAULT_TIER_GOVERNANCE_CONFIG.upwardScoreThresholds, ...override.upwardScoreThresholds },
+  };
+}
+
+export function calculateUpwardScore(
+  input: DriverTierEvaluationInput,
+  configOverride?: Partial<TierGovernanceConfig>,
+): number {
+  const cfg = mergeGovernanceConfig(configOverride);
   const { uniqueRiderFavoritesCount, fieldActivityAndBroadcastScore, positivePassengerRatingScore } = input.upward;
-  const favTarget = UPWARD_TARGET_FAVORITES.DIAMOND;
+  const favTarget = Math.max(1, cfg.upwardTargetFavorites.DIAMOND);
   const favNorm = Math.min(1.0, Math.max(0, uniqueRiderFavoritesCount / favTarget));
   const activityNorm = Math.min(1.0, Math.max(0, fieldActivityAndBroadcastScore));
   const ratingNorm = Math.min(1.0, Math.max(0, positivePassengerRatingScore));
 
-  const composite = (favNorm * 0.40) + (activityNorm * 0.35) + (ratingNorm * 0.25);
+  const composite =
+    favNorm * cfg.upwardWeights.favorites +
+    activityNorm * cfg.upwardWeights.activity +
+    ratingNorm * cfg.upwardWeights.rating;
   return Number((composite * 100).toFixed(2));
 }
 
-export function calculateDownwardScore(input: DriverTierEvaluationInput): number {
+export function calculateDownwardScore(
+  input: DriverTierEvaluationInput,
+  configOverride?: Partial<TierGovernanceConfig>,
+): number {
+  const cfg = mergeGovernanceConfig(configOverride);
   const { documentedNegativeRatingScore, inactivityScore, favoriteRemovalScore } = input.downward;
   const negNorm = Math.min(1.0, Math.max(0, documentedNegativeRatingScore));
   const inactNorm = Math.min(1.0, Math.max(0, inactivityScore));
   const favRemNorm = Math.min(1.0, Math.max(0, favoriteRemovalScore));
 
-  const composite = (negNorm * 0.60) + (inactNorm * 0.30) + (favRemNorm * 0.10);
+  const composite =
+    negNorm * cfg.downwardWeights.negativeRating +
+    inactNorm * cfg.downwardWeights.inactivity +
+    favRemNorm * cfg.downwardWeights.favoriteRemoval;
   return Number((composite * 100).toFixed(2));
 }
 
-export function evaluateDriverTier(input: DriverTierEvaluationInput): DriverTierEvaluationResult {
+export function evaluateDriverTier(
+  input: DriverTierEvaluationInput,
+  configOverride?: Partial<TierGovernanceConfig>,
+): DriverTierEvaluationResult {
+  const cfg = mergeGovernanceConfig(configOverride);
   const nowMs = input.currentTimeMs ?? Date.now();
-  const upwardScore = calculateUpwardScore(input);
-  const downwardScore = calculateDownwardScore(input);
+  const upwardScore = calculateUpwardScore(input, cfg);
+  const downwardScore = calculateDownwardScore(input, cfg);
 
   const isDataSufficient =
-    input.ratingsCount >= MIN_EVALUATION_RATINGS_THRESHOLD || input.evaluatedTripsCount >= 5;
+    input.ratingsCount >= cfg.minEvaluationRatingsThreshold ||
+    input.evaluatedTripsCount >= cfg.minEvaluatedTripsThreshold;
 
   if (!isDataSufficient) {
     return {
@@ -131,20 +221,18 @@ export function evaluateDriverTier(input: DriverTierEvaluationInput): DriverTier
     };
   }
 
-  // Determine potential rank by upward score & unique favorites
   let candidateRank: CaptainRankTier = 'BRONZE';
   const favs = input.upward.uniqueRiderFavoritesCount;
 
-  if (upwardScore >= 85 && favs >= UPWARD_TARGET_FAVORITES.DIAMOND) candidateRank = 'DIAMOND';
-  else if (upwardScore >= 70 && favs >= UPWARD_TARGET_FAVORITES.PLATINUM) candidateRank = 'PLATINUM';
-  else if (upwardScore >= 50 && favs >= UPWARD_TARGET_FAVORITES.GOLD) candidateRank = 'GOLD';
-  else if (upwardScore >= 30 && favs >= UPWARD_TARGET_FAVORITES.SILVER) candidateRank = 'SILVER';
+  if (upwardScore >= cfg.upwardScoreThresholds.DIAMOND && favs >= cfg.upwardTargetFavorites.DIAMOND) candidateRank = 'DIAMOND';
+  else if (upwardScore >= cfg.upwardScoreThresholds.PLATINUM && favs >= cfg.upwardTargetFavorites.PLATINUM) candidateRank = 'PLATINUM';
+  else if (upwardScore >= cfg.upwardScoreThresholds.GOLD && favs >= cfg.upwardTargetFavorites.GOLD) candidateRank = 'GOLD';
+  else if (upwardScore >= cfg.upwardScoreThresholds.SILVER && favs >= cfg.upwardTargetFavorites.SILVER) candidateRank = 'SILVER';
 
   const currentIndex = RANK_ORDER.indexOf(input.currentRank);
   const candidateIndex = RANK_ORDER.indexOf(candidateRank);
 
-  // Promotion
-  if (candidateIndex > currentIndex && downwardScore < 30) {
+  if (candidateIndex > currentIndex && downwardScore < cfg.promotionMaxDownwardScore) {
     return {
       captainId: input.captainId,
       currentRank: input.currentRank,
@@ -162,14 +250,15 @@ export function evaluateDriverTier(input: DriverTierEvaluationInput): DriverTier
     };
   }
 
-  // Downward breach check (high downward score or lower candidate rank)
-  if (downwardScore >= 40 || candidateIndex < currentIndex) {
-    const targetRank = candidateIndex < currentIndex ? candidateRank : (currentIndex > 0 ? RANK_ORDER[currentIndex - 1] : 'BRONZE');
+  if (downwardScore >= cfg.downwardBreachScore || candidateIndex < currentIndex) {
+    const targetRank =
+      candidateIndex < currentIndex ? candidateRank : currentIndex > 0 ? RANK_ORDER[currentIndex - 1] : 'BRONZE';
     const transition = resolveDownwardTransition({
       currentRank: input.currentRank,
       targetRank,
       activeShield: input.activeShield,
       nowMs,
+      safetyShieldDurationDays: cfg.safetyShieldDurationDays,
     });
 
     return {
@@ -183,13 +272,12 @@ export function evaluateDriverTier(input: DriverTierEvaluationInput): DriverTier
       safetyShield: transition.safetyShield,
       capabilities: TIER_CAPABILITIES[transition.effectiveRank],
       explanation: {
-        ar: 'مؤشرات التراجع نشطة؛ تم تفعيل درع الأمان لمدة 7 أيام والمراجعة البشرية لمنع الهبوط الفوري.',
-        en: 'Downward metrics active; 7-day safety shield and human review enabled.',
+        ar: `مؤشرات التراجع نشطة؛ تم تفعيل درع الأمان (${cfg.safetyShieldDurationDays} أيام) والمراجعة البشرية لمنع الهبوط الفوري.`,
+        en: `Downward metrics active; ${cfg.safetyShieldDurationDays}-day safety shield and human review enabled.`,
       },
     };
   }
 
-  // Normal maintenance
   return {
     captainId: input.captainId,
     currentRank: input.currentRank,

@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useState } from 'react';
 import { AdStage } from '@/features/ads/ad-stage/contract';
+import { LinksSectorAds } from '@/features/links/components/contract';
 import { AppHeader } from '@/shared/components/layout/app-header';
 import { BottomNav } from '@/shared/components/layout/bottom-nav';
 import { RouteErrorBoundary } from '@/shared/components/layout/route-error-boundary';
@@ -186,6 +187,7 @@ export function RiderShell() {
               audience="rider"
               isFullScreen
             />
+            <LinksSectorAds isArabic={dashboardLanguage.isArabic} className={styles.sectorAds} />
           </div>
         ) : null}
         <div className={cn(styles.content, isHome ? styles.contentHome : styles.contentInner, isStandby && styles.contentHidden)}>

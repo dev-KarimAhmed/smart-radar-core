@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import {
@@ -21,6 +21,7 @@ import {
   type LinkedCaptainInfo,
 } from '../services/captain-referral';
 import { useToast } from '@/hooks/use-toast';
+import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
 
 interface LinkedCaptainCardProps {
   isArabic?: boolean;
@@ -35,7 +36,7 @@ export function LinkedCaptainCard({ isArabic = true, onUnlinkSuccess }: LinkedCa
   const [isUnlinking, setIsUnlinking] = useState(false);
   const { toast } = useToast();
 
-  const loadLinkedCaptain = async () => {
+  const loadLinkedCaptain = useCallback(async () => {
     try {
       const data = await getRiderLinkedCaptain();
       setCaptainInfo(data);
@@ -44,13 +45,13 @@ export function LinkedCaptainCard({ isArabic = true, onUnlinkSuccess }: LinkedCa
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     void loadLinkedCaptain();
-  }, []);
+  }, [loadLinkedCaptain]);
 
-  const handleConfirmUnlink = async () => {
+  const handleConfirmUnlink = useCallback(async () => {
     setIsUnlinking(true);
     try {
       const result = await removeCaptainReferral();
@@ -61,8 +62,7 @@ export function LinkedCaptainCard({ isArabic = true, onUnlinkSuccess }: LinkedCa
             window.sessionStorage.removeItem('radar_just_linked_captain_name');
             window.localStorage.removeItem('radar_rider_last_activity_sync');
           } catch {}
-          // Unlinking does not remove the captain from favorites (audit RC-01): just ask lists to refresh.
-          window.dispatchEvent(new CustomEvent('radar_favorites_updated'));
+          // removeCaptainReferral() already dispatches 'radar_favorites_updated' once upon atomic server unlink.
         }
         toast({
           title: t('unlinkSuccessTitle'),
@@ -87,7 +87,11 @@ export function LinkedCaptainCard({ isArabic = true, onUnlinkSuccess }: LinkedCa
     } finally {
       setIsUnlinking(false);
     }
-  };
+  }, [onUnlinkSuccess, t, toast]);
+
+  const handleOpenUnlinkDialog = useCallback(() => {
+    setIsUnlinkDialogOpen(true);
+  }, []);
 
   if (loading || !captainInfo?.is_linked) {
     return null;
@@ -114,6 +118,7 @@ export function LinkedCaptainCard({ isArabic = true, onUnlinkSuccess }: LinkedCa
                   #{captainInfo.captain_serial}
                 </span>
               )}
+              <CqmHelpButton topic="riderLinkedCaptainHelp" size="xs" />
             </div>
             <p className="text-[10px] text-slate-400 mt-0.5 flex items-center gap-1">
               <Sparkles className="h-3 w-3 text-[#14F5D5]" />
@@ -127,7 +132,7 @@ export function LinkedCaptainCard({ isArabic = true, onUnlinkSuccess }: LinkedCa
           type="button"
           variant="outline"
           size="sm"
-          onClick={() => setIsUnlinkDialogOpen(true)}
+          onClick={handleOpenUnlinkDialog}
           className="shrink-0 h-8 px-3 rounded-xl border border-rose-500/25 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20 hover:text-rose-200 transition-all font-black text-xs flex items-center gap-1.5 cursor-pointer shadow-sm"
         >
           <Unlink className="h-3.5 w-3.5 text-rose-400" />

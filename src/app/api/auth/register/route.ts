@@ -37,6 +37,7 @@ export async function POST(req: Request) {
       districtId,
       captainProfile,
       referralRef,
+      linksInviteToken,
     } = input;
 
     // 2. Uniqueness checks
@@ -165,6 +166,21 @@ export async function POST(req: Request) {
         }
       } catch (pendingErr) {
         console.warn('[Registration API] Failed to store pending referral:', pendingErr);
+      }
+    }
+
+    // Links sector invite (?invite=). Kept server-side like the referral above; the account claims it
+    // with links_claim_pending_attribution() on its first session. Harmless while the sector flag is off.
+    if (linksInviteToken) {
+      try {
+        const { error: inviteErr } = await supabaseAdmin
+          .from('links_pending_attributions')
+          .upsert({ user_id: userId, token: linksInviteToken }, { onConflict: 'user_id' });
+        if (inviteErr) {
+          console.warn('[Registration API] Failed to store links invite:', inviteErr.message);
+        }
+      } catch (inviteErr) {
+        console.warn('[Registration API] Failed to store links invite:', inviteErr);
       }
     }
 

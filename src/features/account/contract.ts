@@ -5,3 +5,11 @@ export {
   fetchFavoriteCaptainIds,
   setFavoriteCaptain,
 } from './services/favorite-captains';
+export {
+  addCaptainFavoriteRider,
+  fetchFavoriteRiderIds,
+  getCaptainFavoriteRiders,
+  isCaptainFavoriteRider,
+  setCaptainFavoriteRider,
+  type FavoriteRiderRecord,
+} from './services/captain-favorite-riders';

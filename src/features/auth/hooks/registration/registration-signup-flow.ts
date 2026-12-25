@@ -16,6 +16,7 @@ import type { AffiliationType } from '@/core/types';
 import type { AuthMode, PersonalRegistrationState } from '../../types/registration-context-types';
 import { claimPendingRiderReferralIfNeeded } from './registration-referral-helper';
 import { createCaptainProfileAndWelcomeCredit } from './registration-captain-signup-service';
+import { buildSafeFallbackSerial } from '@/shared/lib/atomic-serial';
 
 export interface ExecuteRegistrationSignUpParams {
   normalizedPhone: { phone: string };
@@ -180,7 +181,7 @@ export async function executeRegistrationSignUp({
   } else if (signUpResult.user?.id) {
     void recordLegalDeclaration({
       userId: signUpResult.user.id,
-      userSerialId: (signUpResult.user as any)?.serial_id || ('U-' + signUpResult.user.id.slice(0, 6).toUpperCase()),
+      userSerialId: (signUpResult.user as any)?.serial_id || buildSafeFallbackSerial(role, signUpResult.user.id),
       actionType: 'NEW_ACCOUNT',
       actionLabel: lang === 'ar' ? 'تسجيل حساب جديد' : 'New Account Registration',
       isArabic: lang === 'ar',

@@ -48,3 +48,18 @@ test('partitionCaptainsForLoadBalancing clusters captains geographically and sta
   assert.equal(batches[1].delayOffsetMs, 30_000);
   assert.equal(batches[2].delayOffsetMs, 60_000);
 });
+
+test('formatWeeklyDigestNotification surfaces weekly freeze/review notices with zero PII', () => {
+  const reviewDigest = formatWeeklyDigestNotification({
+    captainId: 'cap-88',
+    favoritesDelta: 0,
+    positiveRatingsCount: 4,
+    vehicleNegativeCount: 0,
+    captainNegativeCount: 2,
+    governanceDecision: 'ELIGIBILITY_REVIEW',
+  });
+  assert.match(reviewDigest.messageAr, /مراجعة تأهيل بشرية قبل أي تعديل/);
+  assert.match(reviewDigest.messageEn, /Human Eligibility Review Pending/);
+  assert.doesNotMatch(reviewDigest.messageAr, /7 أيام|راكب|هاتف/);
+});
+

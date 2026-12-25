@@ -42,17 +42,17 @@ export const QUICK_FAQ_SCOPES_BY_ROLE: Record<QuickFaqRole, QuickFaqScopeMeta[]>
     },
     {
       value: 'referral',
-      labelAr: 'الرابط',
-      labelEn: 'Referral Link',
-      descAr: 'رابط الكابتن المعلن، إحالة المستخدمين، والترشيح للمفضلة',
-      descEn: 'Captain referral link, user referrals & favorite nominations',
+      labelAr: 'رابط الدعوة',
+      labelEn: 'Invite Link',
+      descAr: 'رابط الدعوة من الكابتن للراكب وعلاقة المفضلة التشغيلية',
+      descEn: 'Captain-to-rider invite link & operational favorites',
     },
     {
       value: 'advertiser',
       labelAr: 'المعلن',
       labelEn: 'Advertiser & Ads',
-      descAr: 'رفع الإعلانات، الرتب، المحفظة، النواة الإعلانية، والتسويق',
-      descEn: 'Ad uploads, ranks, wallet, ad-core & commercial marketing',
+      descAr: 'رفع الإعلانات، الرتب، المحفظة الإعلانية، والتسويق',
+      descEn: 'Ad uploads, ranks, ad wallet & commercial marketing',
     },
     {
       value: 'captain_user',

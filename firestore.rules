@@ -14,7 +14,8 @@ service cloud.firestore {
 
     // دالة مساعدة: التحقق من أن الطلب قادم من الخادم المركزي (Admin SDK)
     function isServer() {
-      return isAuthenticated() && request.auth.token.firebase.sign_in_provider == 'google.com'; 
+      // الخادم يستخدم Admin SDK الذي يتجاوز هذه القواعد، وأي شخص يملك حساب Google ليس خادماً
+      return false;
     }
 
     // دالة مساعدة: جلب وتحقق الدور التشغيلي للمستخدم من قاعدة البيانات لتجنب تعارض الهويات
@@ -54,7 +55,15 @@ service cloud.firestore {
         (hasRole('rider') && resource != null && 'role' in resource.data && resource.data.role == 'driver') ||
         (hasRole('driver') && resource != null && 'role' in resource.data && resource.data.role == 'rider')
       );
-      allow write: if isAuthenticated() && request.auth.uid == userId;
+      // المستخدم يعدل بياناته فقط، ولا يمنح نفسه دوراً إدارياً ولا يرفع الحظر أو يشحن رصيده
+      allow create: if isAuthenticated() && request.auth.uid == userId &&
+                     !(request.resource.data.get('role', 'rider') in ['admin', 'owner', 'delegate']);
+      allow update: if isAuthenticated() && request.auth.uid == userId &&
+                     !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+                       'role', 'isBanned', 'banReason', 'immunityScore', 'paidHoursRemaining',
+                       'subscriptionHours', 'reviveSovereignToken'
+                     ]);
+      allow delete: if false;
     }
 
     match /promos/{promoId} {

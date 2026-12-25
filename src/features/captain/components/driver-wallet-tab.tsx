@@ -10,6 +10,8 @@ import { DriverWalletBalanceCard } from './wallet/driver-wallet-balance-card';
 import { CaptainAdsSeatsManager } from './captain-ads-seats-manager';
 import { DriverWalletRechargeSection } from './wallet/driver-wallet-recharge-section';
 import { DriverWalletDelegateCard } from './wallet/driver-wallet-delegate-card';
+import { CaptainAdWalletCard } from './captain-ad-wallet-card';
+import { CaptainTemporalReportCard } from './captain-temporal-report-card';
 import { CaptainAdPackageModal } from './ads-seats/captain-ad-package-modal';
 import {
   getCaptainAdPackage,
@@ -175,6 +177,10 @@ export function DriverWalletTab({
 
       {/* 5. Captain Promotional Ad Seats Manager (مكان رفع ونشر الإعلانات) */}
       <CaptainAdsSeatsManager user={user} language={language} totalUsableMinutes={wallet.totalUsableMinutes} />
+
+      {/* تقرير الكابتن ومحفظة الإعلانات: hidden until their flags are turned on */}
+      <CaptainAdWalletCard language={language} />
+      <CaptainTemporalReportCard language={language} />
 
       {/* 6. Captain Ad Package Modal (الباقة الافتتاحية) */}
       <CaptainAdPackageModal

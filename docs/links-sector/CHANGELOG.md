@@ -1,0 +1,27 @@
+# سجل التغييرات
+
+- fix(wa-groups): admin group minutes are the captains' available time; free-month minutes recorded without deduction and left out of the reward
+- feat(links): clicks in the admin view, clearer refusal of bad numbers, note when the publishing quota is used up
+- fix(links): admin settings and rank formula saves failed on Supabase (UPDATE without WHERE)
+- feat(links): advertising activity log in the captain records, and the weekly digest behind the flag
+- fix(links): keep a pending invite until sign-up succeeds
+- 5edc3c44 feat(links): advertiser portal on the real campaigns path behind the flag
+- 3c8f8cf4 feat(links): rank recommendations in shadow mode and advisory AI screening
+- 0a4f1d6a docs(links): name the two calls that stay open with the flag off
+- e210d038 docs(links): install, rollback, security note, phase report and manifest
+- 74cef804 fix(links): show the rider's sector ad on the standby home where it is actually seen
+- 9dd4af13 feat(ranks): one order, BRONZE below SILVER (needs approval before release)
+- 056b3add fix(offers): DIAMOND captains no longer sort as the lowest rank in the offer gallery
+- 9d88ee0c feat(links): admin screen for the links sector (general admin only)
+- decdb49a wip(links): captain nucleus and campaign tabs, rider sector ads
+- c8b8311d feat(links): quotas, campaigns, central distribution and admin functions
+- 2cef7aa5 Merge remote-tracking branch 'origin/claude/project-thread-wdrdv7' into claude/links-sector-phase3
+- 65dd2cd8 feat(links): rank policies and advertising nuclei (backend only)
+- ae456006 feat(links): only new accounts count as invited
+- 2c6d0129 fix(favorites): adding a favorite was always refused
+- 694b0fd4 fix(auth): captain login rejected when single-session columns are missing
+- e7f40920 fix(links): keep network dialog inside the screen on mobile
+- 5f94c142 test(links): check that unfavoriting removes a rider from the captain audience
+- 987f74d8 feat(links): phase 3 invite links, direct invitations, structural groups and audience summary
+- a583471e chore(links): make phase1 baseline idempotent without unconditional DROP
+- d1f94753 fix(links-phase1): document live ad_campaigns/serial_id schema, close anon ad metrics, drop admin role flip

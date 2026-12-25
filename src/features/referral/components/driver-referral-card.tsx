@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef, type MouseEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { Copy, Check, Users, Link2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
@@ -9,6 +9,7 @@ import { ReferredRidersModal } from './referred-riders-modal';
 import type { User } from '@/core/types';
 import { useAuth } from '@/hooks/use-auth';
 import { CqmHelpButton } from '@/shared/components/cqm/cqm-help-button';
+import { resolveInviteCaptainIdentifier } from '@/shared/lib/atomic-serial';
 
 function WhatsAppIcon({ className = 'h-4 w-4' }: { className?: string }) {
   return (
@@ -38,10 +39,16 @@ export function DriverReferralCard({ user, isArabic = true }: DriverReferralCard
   const [loadingRiders, setLoadingRiders] = useState(false);
   const [ridersModalOpen, setRidersModalOpen] = useState(false);
 
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { user: authUser } = useAuth();
   const effectiveUser = user || authUser;
-  const captainIdentifier = effectiveUser?.serial_id || effectiveUser?.uid || 'CAPTAIN';
-  const referralLink = typeof window !== 'undefined' ? buildCaptainReferralLink(captainIdentifier) : `/?ref=${captainIdentifier}`;
+  const referralLink = useMemo(() => {
+    const captainIdentifier = resolveInviteCaptainIdentifier(effectiveUser?.serial_id, effectiveUser?.uid);
+    if (!captainIdentifier) return '';
+    return typeof window !== 'undefined'
+      ? buildCaptainReferralLink(captainIdentifier)
+      : `/register/rider?ref=${captainIdentifier}`;
+  }, [effectiveUser?.serial_id, effectiveUser?.uid]);
 
   useEffect(() => {
     let mounted = true;
@@ -71,10 +78,12 @@ export function DriverReferralCard({ user, isArabic = true }: DriverReferralCard
     return () => {
       mounted = false;
       window.removeEventListener('radar_favorites_updated', handleUpdated);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
   }, [user?.uid]);
 
-  const handleCopy = async () => {
+  const handleCopy = useCallback(async () => {
+    if (!referralLink) return;
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard) {
         await navigator.clipboard.writeText(referralLink);
@@ -91,7 +100,8 @@ export function DriverReferralCard({ user, isArabic = true }: DriverReferralCard
         title: t('copySuccessTitle'),
         description: t('copySuccessDesc'),
       });
-      setTimeout(() => setCopied(false), 3000);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 3000);
     } catch {
       toast({
         variant: 'destructive',
@@ -99,15 +109,23 @@ export function DriverReferralCard({ user, isArabic = true }: DriverReferralCard
         description: t('copyErrorDesc'),
       });
     }
-  };
+  }, [referralLink, t, toast]);
 
-  const handleWhatsAppShare = () => {
-    const text = t('whatsAppShareMessage', { link: referralLink });
-    const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
-    if (typeof window !== 'undefined') {
-      window.open(url, '_blank');
-    }
-  };
+  const whatsAppShareUrl = useMemo(
+    () => (referralLink ? `https://wa.me/?text=${encodeURIComponent(t('whatsAppShareMessage', { link: referralLink }))}` : '#'),
+    [referralLink, t],
+  );
+
+  const handleOpenRidersModal = useCallback(() => {
+    setRidersModalOpen(true);
+  }, []);
+
+  const handleWhatsAppClick = useCallback(
+    (e: MouseEvent<HTMLAnchorElement>) => {
+      if (!referralLink) e.preventDefault();
+    },
+    [referralLink],
+  );
 
   return (
     <>
@@ -122,14 +140,14 @@ export function DriverReferralCard({ user, isArabic = true }: DriverReferralCard
               <Link2 className="h-4.5 w-4.5" />
             </div>
             <h4 className="flex items-center gap-2 text-base sm:text-lg font-black text-white">
-              <span>{isArabic ? 'رابط المعلن' : t('title')}</span>
+              <span>{t('title')}</span>
               <CqmHelpButton topic="captainReferralCard" size="xs" />
             </h4>
           </div>
 
           <button
             type="button"
-            onClick={() => setRidersModalOpen(true)}
+            onClick={handleOpenRidersModal}
             className="flex items-center gap-1.5 shrink-0 rounded-full border border-teal-500/30 bg-teal-500/10 hover:bg-teal-500/25 hover:border-teal-400 active:scale-95 px-3 py-1.5 text-xs font-bold text-[#14F5D5] transition-all cursor-pointer shadow-sm"
             title={isArabic ? 'عرض قائمة الركاب' : 'View riders list'}
           >
@@ -155,6 +173,7 @@ export function DriverReferralCard({ user, isArabic = true }: DriverReferralCard
         <div className="mt-3 grid grid-cols-2 gap-2.5">
           <button
             type="button"
+            disabled={!referralLink}
             onClick={handleCopy}
             className="flex h-11 items-center justify-center gap-2 rounded-xl border border-[#14F5D5]/70 bg-[#14F5D5]/15 hover:bg-[#14F5D5]/25 text-[#14F5D5] active:scale-[0.98] transition-all cursor-pointer font-black text-xs sm:text-sm shadow-sm"
           >
@@ -171,16 +190,19 @@ export function DriverReferralCard({ user, isArabic = true }: DriverReferralCard
             )}
           </button>
 
-          <button
-            type="button"
-            onClick={handleWhatsAppShare}
+          <a
+            href={whatsAppShareUrl}
+            target={referralLink ? '_blank' : undefined}
+            rel={referralLink ? 'noopener noreferrer' : undefined}
+            aria-disabled={!referralLink}
+            onClick={handleWhatsAppClick}
             title={t('whatsAppTooltip')}
             aria-label="WhatsApp"
             className="flex h-11 items-center justify-center gap-2 rounded-xl border border-[#10B981]/70 bg-[#10B981]/15 hover:bg-[#10B981]/25 text-[#25D366] active:scale-[0.98] transition-all cursor-pointer font-black text-xs sm:text-sm shadow-sm"
           >
             <WhatsAppIcon className="h-4.5 w-4.5 fill-current text-[#25D366]" />
             <span className="select-none">{t('whatsAppTooltip')}</span>
-          </button>
+          </a>
         </div>
       </div>
 

@@ -1,8 +1,9 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { dexieDb } from '@/lib/dexie-db';
 import { fetchFavoriteCaptainIds, setFavoriteCaptain } from '../../../services/favorite-captains';
 import { getRiderLinkedCaptain, type LinkedCaptainInfo } from '@/features/referral/services/captain-referral';
 import { useToast } from '@/hooks/use-toast';
+import { getCaptainRankWeight } from '@/core/logic/driver-tier';
 import type { HistoricalTrip } from '../history-shared';
 
 interface UseHistoryFavoritesProps {
@@ -23,7 +24,11 @@ export function useHistoryFavorites({
   const [linkedCaptain, setLinkedCaptain] = useState<LinkedCaptainInfo | null>(null);
   const { toast } = useToast();
 
+  const loadingFavoritesRef = useRef(false);
+
   const loadFavorites = useCallback(async () => {
+    if (loadingFavoritesRef.current) return;
+    loadingFavoritesRef.current = true;
     try {
       const ids = await fetchFavoriteCaptainIds();
       if (isPassenger) {
@@ -40,6 +45,8 @@ export function useHistoryFavorites({
       } catch {}
     } catch (e) {
       console.error('Failed to load favorites:', e);
+    } finally {
+      loadingFavoritesRef.current = false;
     }
   }, [isPassenger]);
 
@@ -130,14 +137,6 @@ export function useHistoryFavorites({
       }
     }
 
-    const rankWeight: Record<string, number> = {
-      DIAMOND: 5,
-      PLATINUM: 4,
-      GOLD: 3,
-      BRONZE: 2,
-      SILVER: 1,
-    };
-
     return [...byCaptain.entries()]
       .map(([captainId, trip]) => ({
         ...trip,
@@ -145,10 +144,10 @@ export function useHistoryFavorites({
         captainId,
       }))
       .sort((a, b) => {
-        const aRank = rankWeight[String(a.captainRank || '').toUpperCase()] ?? 1;
-        const bRank = rankWeight[String(b.captainRank || '').toUpperCase()] ?? 1;
+        const aRank = getCaptainRankWeight(a.captainRank);
+        const bRank = getCaptainRankWeight(b.captainRank);
         if (aRank !== bRank) {
-          return bRank - aRank; // Higher rank first (Diamond > Platinum > Gold > Bronze > Silver)
+          return bRank - aRank; // Unified SSOT ladder: Diamond > Platinum > Gold > Silver > Bronze
         }
         return (a.timestamp || 0) - (b.timestamp || 0); // Seniority: earlier addition first
       });
@@ -210,8 +209,9 @@ export function useHistoryFavorites({
 
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('radar_favorites_updated'));
+    } else {
+      void loadFavorites();
     }
-    void loadFavorites();
   };
 
   return {

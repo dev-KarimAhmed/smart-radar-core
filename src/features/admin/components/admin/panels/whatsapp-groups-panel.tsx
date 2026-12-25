@@ -66,6 +66,7 @@ const styles = {
 export function WhatsappGroupsPanel() {
   const t = useTranslations('adminWhatsappGroups');
   const { isArabic, direction } = useDashboardLanguage();
+  const rewards = useAdminGroupLinkRewards(isArabic);
   const {
     captains, leaderGroupCounts, summary, totalGroupsOverall, activeGroupsOverall, totalMembersOverall, displayActiveCaptains, displayActiveRiders, hasActiveFilters, canResetFilters, schemaReady, monthlySchemaReady,
     filteredCards, governorateOptions, districtOptions,
@@ -75,8 +76,7 @@ export function WhatsappGroupsPanel() {
     setSearchTerm, setGovernorateFilter, setDistrictFilter, setActivityFilter, setSortMode,
     setModalOpen, openModal, filterAll, filterActive, filterInactive, resetZoneFilters, cancelDeactivate,
     loadData, handleGroupCreated, handleCopy, handleToggleStatus,
-  } = useAdminWhatsAppGroups();
-  const rewards = useAdminGroupLinkRewards(isArabic);
+  } = useAdminWhatsAppGroups({ minutesByGroup: rewards.minutesByGroup });
 
   const onToggleItem = (item: AdminWhatsAppGroupLinkItem) => { void handleToggleStatus(item); };
   const onRefresh = () => { void loadData(); void rewards.reload(); };

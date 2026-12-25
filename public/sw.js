@@ -1,5 +1,5 @@
 // bynkcom Standalone Sovereign Service Worker (V3.0 - Zero External Worker Dependency)
-const CACHE_VERSION = 'bynkcom-pwa-v3';
+const CACHE_VERSION = 'bynkcom-pwa-v4';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const PAGES_CACHE = `${CACHE_VERSION}-pages`;

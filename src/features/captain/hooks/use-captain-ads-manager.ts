@@ -20,6 +20,7 @@ import {
   type CaptainOperatingEligibility,
 } from '../services/captain-ads-service';
 import { executeCaptainPackageActivation } from '../services/captain-package-activation-flow';
+import { syncCaptainAdPackageFromDb } from '../services/captain-package-sync';
 import { styles } from '../components/ads-seats/captain-ads-styles';
 
 interface UseCaptainAdsManagerProps {
@@ -90,6 +91,17 @@ export function useCaptainAdsManager({ user, t, totalUsableMinutes = 0 }: UseCap
       window.removeEventListener('radar_captain_ad_package_updated', onPkgUpdated);
     };
   }, [captainId, refreshAds]);
+
+  // A captain on a new device has nothing in localStorage: ask the database before locking the upload.
+  useEffect(() => {
+    let active = true;
+    void syncCaptainAdPackageFromDb(captainId).then((synced) => {
+      if (active && synced) setAdPackage(synced);
+    });
+    return () => {
+      active = false;
+    };
+  }, [captainId]);
 
   const resetForm = (ad: CaptainAdItem | null = null, seatNum = 1) => {
     setEditingAd(ad);

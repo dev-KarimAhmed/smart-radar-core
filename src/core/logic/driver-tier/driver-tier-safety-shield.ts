@@ -28,8 +28,16 @@ export function activateSafetyShield(params: {
   reasonCode: string;
   nowMs: number;
   existingShield?: DriverTierSafetyShieldRecord | null;
+  safetyShieldDurationDays?: number;
 }): DriverTierSafetyShieldRecord {
-  const { currentRank, demotionTargetRank, reasonCode, nowMs, existingShield } = params;
+  const {
+    currentRank,
+    demotionTargetRank,
+    reasonCode,
+    nowMs,
+    existingShield,
+    safetyShieldDurationDays = SAFETY_SHIELD_DURATION_DAYS,
+  } = params;
 
   // If an active shield already exists for the same rank drop, keep original activation window
   if (existingShield && isShieldGracePeriodActive(existingShield, nowMs)) {
@@ -40,10 +48,12 @@ export function activateSafetyShield(params: {
     };
   }
 
+  const durationMs = Math.max(0, safetyShieldDurationDays) * 24 * 60 * 60 * 1000;
+
   return {
     shieldActive: true,
     shieldActivatedAtMs: nowMs,
-    shieldExpiresAtMs: nowMs + SAFETY_SHIELD_DURATION_MS,
+    shieldExpiresAtMs: nowMs + durationMs,
     threatenedRank: currentRank,
     targetDemotionRank: demotionTargetRank,
     reasonCode,
@@ -61,12 +71,20 @@ export function resolveDownwardTransition(params: {
   activeShield?: DriverTierSafetyShieldRecord | null;
   nowMs: number;
   humanReviewApprovedDemotion?: boolean;
+  safetyShieldDurationDays?: number;
 }): {
   effectiveRank: CaptainRankTier;
   decision: TierGovernanceDecision;
   safetyShield: DriverTierSafetyShieldRecord | null;
 } {
-  const { currentRank, targetRank, activeShield, nowMs, humanReviewApprovedDemotion } = params;
+  const {
+    currentRank,
+    targetRank,
+    activeShield,
+    nowMs,
+    humanReviewApprovedDemotion,
+    safetyShieldDurationDays = SAFETY_SHIELD_DURATION_DAYS,
+  } = params;
 
   // Case 1: Manual human review formally approved demotion after the objection window
   if (humanReviewApprovedDemotion) {
@@ -77,7 +95,7 @@ export function resolveDownwardTransition(params: {
     };
   }
 
-  // Case 2: Shield is currently active (within 7-day grace window)
+  // Case 2: Shield is currently active (within Config-governed grace window)
   if (isShieldGracePeriodActive(activeShield, nowMs)) {
     return {
       effectiveRank: currentRank,
@@ -86,13 +104,14 @@ export function resolveDownwardTransition(params: {
     };
   }
 
-  // Case 3: Initial trigger of downward transition -> activate 7-day safety shield immediately
+  // Case 3: Initial trigger of downward transition -> activate Config-governed safety shield immediately
   const newShield = activateSafetyShield({
     currentRank,
     demotionTargetRank: targetRank,
     reasonCode: 'DOWNWARD_METRICS_BREACH',
     nowMs,
     existingShield: activeShield,
+    safetyShieldDurationDays,
   });
 
   return {

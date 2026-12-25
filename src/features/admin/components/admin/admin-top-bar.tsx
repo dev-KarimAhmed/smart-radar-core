@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
-import { adminFetch } from '@/features/admin/lib/admin-api-client';
+import { useAdminSession } from '@/features/admin/context/admin-session-context';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { LogOut, KeyRound, Languages, BarChart3 } from 'lucide-react';
@@ -27,30 +27,7 @@ export function AdminTopBar() {
     user?.phone === '+201551981977' ||
     user?.phone === '201551981977';
 
-  const [adminRank, setAdminRank] = useState<'GENERAL_ADMIN' | 'ASSISTANT_ADMIN'>(() => {
-    if (isSovereignPrimary) return 'GENERAL_ADMIN';
-    return user?.adminRank || 'GENERAL_ADMIN';
-  });
-
-  React.useEffect(() => {
-    if (isSovereignPrimary) {
-      setAdminRank('GENERAL_ADMIN');
-      return;
-    }
-    if (user?.adminRank) {
-      setAdminRank(user.adminRank);
-    }
-    adminFetch('/api/admin/list-admins')
-      .then((res) => res.json())
-      .then((data) => {
-        if (isSovereignPrimary) {
-          setAdminRank('GENERAL_ADMIN');
-        } else if (data?.callerRank) {
-          setAdminRank(data.callerRank);
-        }
-      })
-      .catch(() => {});
-  }, [user, isSovereignPrimary]);
+  const adminRank = useAdminSession()?.rank ?? 'ASSISTANT_ADMIN';
 
   const adminDisplayName = isSovereignPrimary
     ? t('sovereignAdmin')
