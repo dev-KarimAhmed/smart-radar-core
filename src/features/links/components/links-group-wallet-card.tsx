@@ -36,14 +36,14 @@ export function LinksGroupWalletCard({ wallet, ads, isArabic, busy, run }: Links
       </div>
       <p className={styles.hint}>
         {wallet.capacity === 0
-          ? t('الإعلانات المشتركة بتفتح لما يبقى فيه كابتنين على الأقل من نفس اللواء.', 'Shared ads open once two captains of the same district are in the group.')
-          : `${t('كل كابتن من نفس اللواء بيزود مكان لإعلان. ركاب المجموعة: ', 'Each captain of your district adds one ad seat. Riders reached: ')}${wallet.audience}`}
+          ? t('الإعلانات المشتركة بتفتح لما يبقى فيه كابتنين معلنين على الأقل من نفس اللواء.', 'Shared ads open once two advertising captains of the same district are in the group.')
+          : `${t('كل كابتن معلن من نفس اللواء بيزود مكان لإعلان. مستخدمين المجموعة: ', 'Each advertising captain of your district adds one ad seat. Users reached: ')}${wallet.audience}`}
       </p>
 
       <div className={styles.members}>
         {wallet.members.length === 0 && <p className={styles.hint}>{wallet.layer === 'WHITE'
-          ? t('الكابتن اللي دعاك لسه ما بدأش المجموعة. أول ما يبدأها هتظهروا لبعض.', 'The captain who invited you has not started the group yet. You will see each other once they do.')
-          : t('لسه مفيش كباتن هنا. ابعت رابط دعوة كابتن من تبويب الروابط.', 'No captains here yet. Send a captain invite link from the links tab.')}</p>}
+          ? t('الكابتن المعلن اللي دعاك لسه ما بدأش المجموعة. أول ما يبدأها هتظهروا لبعض.', 'The advertising captain who invited you has not started the group yet. You will see each other once they do.')
+          : t('لسه مفيش كباتن معلنين هنا. ابعت رابط دعوة كابتن معلن من تبويب الروابط.', 'No advertising captains here yet. Send an advertising captain invite link from the links tab.')}</p>}
         {wallet.members.map((member) => (
           <div key={member.captain_id} className={styles.member}>
             <span className={styles.grow}>{member.display_name}{member.white_role === 'ANCHOR' ? t(' (صاحب الدعوة)', ' (invited you)') : ''}</span>
@@ -56,7 +56,7 @@ export function LinksGroupWalletCard({ wallet, ads, isArabic, busy, run }: Links
         const ad = ads.find((x) => x.ad_id === item.ad_id);
         const views = item.caller_opted_in && ad ? `${t(' · شافه ', ' · seen by ')}${ad.views}` : '';
         return (
-          <LinksGroupAdRow key={item.ad_id} ad={ad} isArabic={isArabic} detail={`${t('كباتن مشاركين: ', 'Captains carrying it: ')}${item.participants_count}${views}`}>
+          <LinksGroupAdRow key={item.ad_id} ad={ad} isArabic={isArabic} detail={`${t('كباتن معلنين مشاركين: ', 'Advertising captains carrying it: ')}${item.participants_count}${views}`}>
             <button type="button" disabled={busy} className={item.caller_opted_in ? styles.ghostBtn : styles.primaryBtn} onClick={() => void set(item.ad_id, !item.caller_opted_in)}>
               {item.caller_opted_in ? t('إيقاف مشاركتي', 'Stop') : t('شارك', 'Carry it')}
             </button>

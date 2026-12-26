@@ -20,7 +20,7 @@ interface LinksGroupAdRowProps {
 }
 
 export function LinksGroupAdRow({ ad, detail, isArabic, children }: LinksGroupAdRowProps) {
-  const title = ad?.title || (isArabic ? 'إعلان كابتن' : 'Captain ad');
+  const title = ad?.title || (isArabic ? 'إعلان كابتن معلن' : 'Advertising captain ad');
   return (
     <div className={styles.wrap}>
       {ad?.image_url && <img src={ad.image_url} alt="" className={styles.thumb} />}

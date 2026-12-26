@@ -72,16 +72,16 @@ export function LinksNetworkDialog({ open, onOpenChange, isArabic, state }: Link
   };
 
   const kindTitle = (kind: LinksInviteKind) =>
-    kind === 'RIDER' ? (isArabic ? 'رابط دعوة راكب' : 'Rider invite link') : (isArabic ? 'رابط دعوة كابتن' : 'Captain invite link');
+    kind === 'RIDER' ? (isArabic ? 'رابط دعوة مستخدم' : 'User invite link') : (isArabic ? 'رابط دعوة كابتن معلن' : 'Advertising captain invite link');
   const kindHint = (kind: LinksInviteKind) =>
     kind === 'RIDER'
-      ? (isArabic ? 'الراكب بيتسجل من الرابط ده. هيبقى من جمهورك لما يضيفك للمفضلة بنفسه.' : 'Riders sign up with this link. They join your audience only when they favorite you.')
-      : (isArabic ? 'الكابتن اللي يتسجل من الرابط ده توصله دعوة لمجموعتك، ويدخلها لو وافق. ما بتاخدش أي صلاحية على حسابه.' : 'Captains who sign up with this link are invited to your group and join if they agree. You get no control over their account.');
+      ? (isArabic ? 'المستخدم بيتسجل من الرابط ده. هيبقى من جمهورك لما يضيفك للمفضلة بنفسه.' : 'Users sign up with this link. They join your audience only when they favorite you.')
+      : (isArabic ? 'الكابتن المعلن اللي يتسجل من الرابط ده توصله دعوة لمجموعتك، ويدخلها لو وافق. ما بتاخدش أي صلاحية على حسابه.' : 'Advertising captains who sign up with this link are invited to your group and join if they agree. You get no control over their account.');
 
   const stats = [
     { value: network?.audience_size ?? 0, label: isArabic ? 'جمهورك (فضّلوك)' : 'Audience (favorited you)' },
-    { value: network?.invited_riders ?? 0, label: isArabic ? 'ركاب دعيتهم' : 'Riders invited' },
-    { value: network?.invited_captains ?? 0, label: isArabic ? 'كباتن دعيتهم' : 'Captains invited' },
+    { value: network?.invited_riders ?? 0, label: isArabic ? 'مستخدمين دعيتهم' : 'Users invited' },
+    { value: network?.invited_captains ?? 0, label: isArabic ? 'كباتن معلنين دعيتهم' : 'Advertising captains invited' },
   ];
   const members = network?.group_members ?? [];
 
@@ -142,10 +142,10 @@ export function LinksNetworkDialog({ open, onOpenChange, isArabic, state }: Link
             ))}
 
             <div>
-              <p className={styles.sectionTitle}>{isArabic ? 'كباتن سجلوا من رابطك' : 'Captains who joined through your link'}</p>
+              <p className={styles.sectionTitle}>{isArabic ? 'كباتن معلنين سجلوا من رابطك' : 'Advertising captains who joined through your link'}</p>
               <div className={styles.memberList}>
                 {members.length === 0 ? (
-                  <p className={styles.emptyText}>{isArabic ? 'لسه مفيش كباتن دخلوا من رابطك.' : 'No captains joined through your link yet.'}</p>
+                  <p className={styles.emptyText}>{isArabic ? 'لسه مفيش كباتن معلنين دخلوا من رابطك.' : 'No advertising captains joined through your link yet.'}</p>
                 ) : (
                   members.map((member) => (
                     <div key={`${member.serial_id}-${member.joined_at}`} className={styles.memberRow}>
