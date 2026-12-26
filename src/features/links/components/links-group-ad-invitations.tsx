@@ -35,8 +35,8 @@ export function LinksGroupAdInvitations({ group, isArabic, busy, run }: LinksGro
     <>
       {group.incomingAds.length > 0 && (
         <div className={styles.card}>
-          <p className={styles.title}>{t('كباتن بيطلبوا تشارك إعلاناتهم', 'Captains asking you to carry their ads')}</p>
-          <p className={styles.hint}>{t('لو وافقت، الإعلان يظهر لركابك إنت. قرارك لوحدك ومفيش خصم لو رفضت.', 'If you accept, the ad is shown to your own riders. It is your decision only, and declining costs nothing.')}</p>
+          <p className={styles.title}>{t('كباتن معلنين بيطلبوا تشارك إعلاناتهم', 'Advertising captains asking you to carry their ads')}</p>
+          <p className={styles.hint}>{t('لو وافقت، الإعلان يظهر لركابك إنت. قرارك لوحدك ومفيش خصم لو رفضت.', 'If you accept, the ad is shown to your own users. It is your decision only, and declining costs nothing.')}</p>
           {group.incomingAds.map((item) => (
             <LinksGroupAdRow key={item.invitation_id} ad={adOf(item.ad_id)} isArabic={isArabic} detail={`${t('من ', 'From ')}${item.sender_name} ${item.sender_serial || ''}`}>
               <button type="button" disabled={busy} className={styles.primaryBtn} onClick={() => void run(() => respondCaptainGroupAdInvitation(item.invitation_id, true))}>{t('قبول', 'Accept')}</button>
@@ -47,7 +47,7 @@ export function LinksGroupAdInvitations({ group, isArabic, busy, run }: LinksGro
       )}
 
       <div className={styles.card}>
-        <p className={styles.title}>{t('ابعت إعلانك لمجموعة كابتن تاني', 'Send your ad to another captain’s group')}</p>
+        <p className={styles.title}>{t('ابعت إعلانك لمجموعة كابتن معلن تاني', 'Send your ad to another advertising captain’s group')}</p>
         {mine.length === 0 ? (
           <p className={styles.hint}>{t('محتاج إعلان شغال الأول. ضيفه من غرفة التحكم.', 'You need a running ad first. Add one from the control room.')}</p>
         ) : (
@@ -55,7 +55,7 @@ export function LinksGroupAdInvitations({ group, isArabic, busy, run }: LinksGro
             <select className={styles.input} aria-label={t('الإعلان', 'Ad')} value={selected?.ad_id ?? ''} onChange={(e) => setAdId(e.target.value)}>
               {mine.map((ad) => <option key={ad.ad_id} value={ad.ad_id}>{ad.title || t('إعلان بدون عنوان', 'Untitled ad')}</option>)}
             </select>
-            <input className={styles.input} value={memberRef} maxLength={40} dir="auto" onChange={(e) => setMemberRef(e.target.value)} placeholder={t('الرقم التعريفي للكابتن', 'Captain serial number')} />
+            <input className={styles.input} value={memberRef} maxLength={40} dir="auto" onChange={(e) => setMemberRef(e.target.value)} placeholder={t('الرقم التعريفي للكابتن المعلن', 'Advertising captain serial number')} />
             <select className={styles.input} aria-label={t('المجموعة', 'Group')} value={layer} onChange={(e) => setLayer(e.target.value as LinksGroupLayer)}>
               <option value="GREEN">{t('المجموعة بتاعته', 'Their own group')}</option>
               <option value="WHITE">{t('المجموعة اللي هو داخل فيها', 'The group they joined')}</option>

@@ -31,7 +31,7 @@ export function LinksGroupJoinRequests({ group, consent, isArabic, busy, run }: 
     <>
       {group.incomingJoins.length > 0 && (
         <div className={styles.card}>
-          <p className={styles.title}>{t('كباتن عايزين يدخلوا المجموعة', 'Captains asking to join')}</p>
+          <p className={styles.title}>{t('كباتن معلنين عايزين يدخلوا المجموعة', 'Advertising captains asking to join')}</p>
           <p className={styles.hint}>{t('أي عضو في المجموعة يقدر يوافق أو يرفض.', 'Any member of the group can approve or decline.')}</p>
           {group.incomingJoins.map((item) => (
             <div key={item.request_id} className={styles.row}>
@@ -44,10 +44,10 @@ export function LinksGroupJoinRequests({ group, consent, isArabic, busy, run }: 
       )}
 
       <div className={styles.card}>
-        <p className={styles.title}>{t('ادخل مجموعة كابتن تعرفه', 'Join the group of a captain you know')}</p>
+        <p className={styles.title}>{t('ادخل مجموعة كابتن معلن تعرفه', 'Join the group of an advertising captain you know')}</p>
         <p className={styles.hint}>{consent}</p>
-        {group.isMember && <p className={styles.hint}>{t('لو اتقبلت هتنتقل من مجموعتك الحالية، والكباتن اللي تحتك هيبقوا مستقلين.', 'If approved you move out of your current group, and captains under you become independent.')}</p>}
-        <input className={styles.input} value={memberRef} maxLength={40} dir="auto" onChange={(e) => setMemberRef(e.target.value)} placeholder={t('الرقم التعريفي للكابتن', 'Captain serial number')} />
+        {group.isMember && <p className={styles.hint}>{t('لو اتقبلت هتنتقل من مجموعتك الحالية، والكباتن المعلنين اللي تحتك هيبقوا مستقلين.', 'If approved you move out of your current group, and advertising captains under you become independent.')}</p>}
+        <input className={styles.input} value={memberRef} maxLength={40} dir="auto" onChange={(e) => setMemberRef(e.target.value)} placeholder={t('الرقم التعريفي للكابتن المعلن', 'Advertising captain serial number')} />
         <select className={styles.input} aria-label={t('المجموعة', 'Group')} value={layer} onChange={(e) => setLayer(e.target.value as LinksGroupLayer)}>
           <option value="GREEN">{t('المجموعة بتاعته', 'Their own group')}</option>
           <option value="WHITE">{t('المجموعة اللي هو داخل فيها', 'The group they joined')}</option>

@@ -51,9 +51,9 @@ export function LinksGroupPanel({ isArabic }: { isArabic: boolean }) {
         <div className={styles.card}>
           <p className={styles.title}>{t('ابدأ مجموعتك الإعلانية', 'Start your advertising group')}</p>
           {data.waitingCaptains > 0 && (
-            <p className={styles.errorBox}>{t(`كباتن وافقوا على دعوتك ومستنيينك تبدأ المجموعة: ${data.waitingCaptains}`, `Captains who accepted your invitation and are waiting for you to start: ${data.waitingCaptains}`)}</p>
+            <p className={styles.errorBox}>{t(`كباتن معلنين وافقوا على دعوتك ومستنيينك تبدأ المجموعة: ${data.waitingCaptains}`, `Advertising captains who accepted your invitation and are waiting for you to start: ${data.waitingCaptains}`)}</p>
           )}
-          <p className={styles.hint}>{t('الكباتن اللي تدعيهم يقدروا يدخلوا مجموعتك، وتشاركوا إعلانات بعض مع ركابكم.', 'Captains you invite can join your group, and you share each other’s ads with your riders.')}</p>
+          <p className={styles.hint}>{t('الكباتن المعلنين اللي تدعيهم يقدروا يدخلوا مجموعتك، وتشاركوا إعلانات بعض مع مستخدمينكم.', 'Advertising captains you invite can join your group, and you share each other’s ads with your users.')}</p>
           <p className={styles.hint}>{consent}</p>
           <button type="button" disabled={busy} className={styles.primaryBtn} onClick={() => void run(() => acceptCaptainGroupInvitation())}>{t('موافق، ابدأ مجموعتي', 'Agree and start')}</button>
         </div>
@@ -71,7 +71,7 @@ export function LinksGroupPanel({ isArabic }: { isArabic: boolean }) {
       )}
       {data.isMember && leaving && (
         <div className={styles.card}>
-          <p className={styles.hint}>{t('هتخرج من المجموعة، والكباتن اللي داخلين تحتك هيبقوا مستقلين عنك. مفيش أي خصم.', 'You will leave the group, and captains under you become independent. There is no cost.')}</p>
+          <p className={styles.hint}>{t('هتخرج من المجموعة، والكباتن المعلنين اللي داخلين تحتك هيبقوا مستقلين عنك. مفيش أي خصم.', 'You will leave the group, and advertising captains under you become independent. There is no cost.')}</p>
           <div className={styles.row}>
             <button type="button" disabled={busy} className={styles.primaryBtn} onClick={() => void leave()}>{t('أكيد، اخرج', 'Yes, leave')}</button>
             <button type="button" disabled={busy} className={styles.ghostBtn} onClick={() => setLeaving(false)}>{t('رجوع', 'Back')}</button>
